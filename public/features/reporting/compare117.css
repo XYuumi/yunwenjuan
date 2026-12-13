@@ -1,0 +1,41 @@
+#criteria:has(+ #reportBody #brComparison){display:none}
+#brComparison .brHead{margin-bottom:12px}
+.cmpPick{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:14px}
+.cmpPick label{display:flex;align-items:center;min-width:0;gap:10px;margin:0}
+.cmpPick strong{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--brand);color:white}
+.cmpPick label:last-child strong{background:#087f77}
+.cmpPick label>:last-child{width:100%;max-width:100%;min-width:0}
+#brSwap{font-size:20px;line-height:1;padding:9px 14px}
+#brComparison .brGrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,470px),1fr))}
+#brComparison .brCard h3 small{flex:none;white-space:nowrap}
+#brComparison h4{margin:20px 0 0;overflow-wrap:anywhere}
+#brComparison .hint,.cmpNotice{font-size:13px;line-height:1.65;overflow-wrap:anywhere}
+.cmpNotice{border-left:3px solid var(--brand);background:var(--soft);color:var(--ink);padding:10px 14px;border-radius:4px 10px 10px 4px}
+.cmpLine{display:grid;grid-template-columns:minmax(0,1.8fr) repeat(3,minmax(0,1fr));align-items:center;gap:10px;padding:11px 0;text-align:right;font-variant-numeric:tabular-nums;font-size:14px;overflow-wrap:anywhere}
+.cmpLine>:first-child{text-align:left}
+.cmpLine+.cmpLine{border-top:1px solid var(--line)}
+.cmpLine small{display:block;color:var(--muted);font-size:12px}
+.cmpLine.cmpHead{color:var(--muted);font-size:13px}
+.cmpLine.cmpHead>:nth-child(2),.cmpLine .cmpRise{color:var(--brand)}
+.cmpLine.cmpHead>:nth-child(3){color:#087f77}
+.cmpLine .cmpFall{color:#b64937}
+.cmpOption i{display:block;height:5px;margin-top:5px;border-radius:5px;background:var(--line)}
+.cmpOption em{display:block;height:100%;border-radius:inherit;background:var(--brand)}
+.cmpOption .cmpB em{background:#19b2a3}
+:root[data-theme=dark] .cmpLine.cmpHead>:nth-child(3){color:#64dfce}
+:root[data-theme=dark] .cmpLine .cmpFall{color:#ff9b87}
+:root[data-theme=dark] .cmpPick strong:first-child{background-color:#345fc6}
+:root[data-theme=dark] .cmpPick label:last-child strong{background-color:#087f77}
+@media(max-width:860px){
+ .cmpPick{grid-template-columns:minmax(0,1fr);gap:8px}
+ .cmpPick button{justify-self:center}
+}
+@media(max-width:560px){
+ #brComparison .box{padding:14px}
+ .cmpPick label{gap:6px}
+ .cmpPick strong{width:24px;height:24px;font-size:12px}
+ .cmpPick select{font-size:12px;padding-left:6px}
+ .cmpLine{grid-template-columns:minmax(0,1.1fr) repeat(2,minmax(0,1fr)) minmax(0,1.2fr);gap:4px;font-size:12px}
+ .cmpOption>:first-child{grid-column:1/-1;margin-bottom:6px}
+ .cmpOption>:nth-child(2){grid-column:2}
+}

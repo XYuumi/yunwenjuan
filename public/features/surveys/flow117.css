@@ -1,0 +1,34 @@
+dialog.flowDialog117{width:min(700px,94vw);max-height:94dvh;overflow:auto;padding:clamp(15px,3vw,28px)}
+#flow117{--alert117:#9e4911;overflow-wrap:anywhere;min-width:0}
+[data-theme=dark] #flow117{--alert117:#ffbd80}
+#flow117 p,#flow117 small{color:var(--muted)}
+#flow117 button,#flowOpen{white-space:normal;min-width:0;max-width:100%;overflow-wrap:anywhere}
+#flow117 .flowHead,#flow117 .flowBottom,#flow117 .flowChoices{display:flex;align-items:center;gap:8px}
+#flow117 .flowHead strong{flex:1;min-width:0}
+#flow117 .flowHead b{font-size:13px;padding:4px 8px;background:var(--soft);color:var(--deep);border-radius:7px}
+#flow117 ol{list-style:none;overflow:auto;max-height:53dvh;margin:12px 0;padding:4px 8px 4px 25px;overscroll-behavior:contain}
+#flow117 li{position:relative;border:1px solid var(--line);border-radius:14px;padding:14px}
+#flow117 li+li{margin-top:14px}
+#flow117 li:focus{outline:2px solid var(--brand);outline-offset:1px}
+#flow117 li:before{content:"";position:absolute;top:20px;left:-21px;width:12px;height:12px;box-sizing:border-box;border-radius:50%;border:3px solid var(--brand);background:var(--soft)}
+#flow117 li:not(:last-child):after{content:"";position:absolute;top:32px;left:-16px;height:calc(100% + 4px);border-left:2px solid var(--brand)}
+#flow117 li[data-path=skip]{border-style:dashed;background:var(--bg)}
+#flow117 li[data-path=skip]:before{border:2px solid var(--muted);background:var(--bg)}
+#flow117 li[data-path=skip]:after{border-left:2px dashed var(--muted)}
+#flow117 li[data-path=skip] .flowHead strong{color:var(--muted)}
+#flow117 li[data-path=active] .flowSkip{display:none}
+#flow117 .flowBottom,#flow117 .flowChoices{flex-wrap:wrap;margin-top:10px}
+#flow117 .flowIssue{color:var(--alert117);font-size:13px}
+#flow117 li button{font-size:13px;min-height:34px;padding:6px 11px;text-align:left}
+#flow117 .flowBottom button{margin-left:auto;padding:4px 0;min-height:26px}
+#flow117 .flowChoices button[aria-pressed=true]{border-color:var(--brand);color:var(--deep);background:var(--soft);font-weight:600}
+#flow117 button[data-flow-link]{color:var(--deep);background:var(--soft);border:0;margin:10px 6px 0 0}
+#flow117 button[data-flow-link]:hover{text-decoration:underline}
+@media(max-width:560px){
+ #flow117 li{padding:10px}
+ #flow117 li button{min-height:38px}
+ #flow117 .flowBottom button{min-height:32px}
+ #flow117 .flowHead small{max-width:25%}
+ #flow117 .flowHead button{max-width:46%}
+ #flow117 ol{max-height:49dvh;padding-right:4px}
+}

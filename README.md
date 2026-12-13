@@ -9,7 +9,7 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-4764cf"></a>
-  <a href="CHANGELOG.md"><img alt="Version 1.16.0" src="https://img.shields.io/badge/Version-v1.16.0-269663"></a>
+  <a href="CHANGELOG.md"><img alt="Version 1.17.0" src="https://img.shields.io/badge/Version-v1.17.0-269663"></a>
   <img alt="Python 3.10+" src="https://img.shields.io/badge/Python-3.10%2B-3977ab">
   <img alt="SQLite 3" src="https://img.shields.io/badge/SQLite-3-07889b">
   <img alt="7 languages" src="https://img.shields.io/badge/Languages-7-805bc4">
@@ -39,7 +39,9 @@
 
 | 发布前 | 收集中 | 回收后 |
 | :--- | :--- | :--- |
-| **检查问卷** · 定位重复题目、过长选项和跳题冲突 | **跟踪进度** · 按渠道分享多语言链接，在大屏查看汇总变化 | **复核答卷** · 按异常信号筛选，逐份查看后再决定如何处理 |
+| **逻辑视图** · 点选答案，查看哪些题目会显示或跳过 | **自定义大屏** · 选择展示布局、配色、轮播和刷新间隔 | **跨期对比** · 按日、周、月查看答卷变化，或对比已生成的报告 |
+
+在团队项目里，可以按成员和操作类型筛选动态，从一条记录直接定位问卷，也能从问卷返回相关动态。
 
 [查看完整更新日志](CHANGELOG.md) · [反馈问题](https://github.com/XYuumi/yunwenjuan/issues)
 
@@ -63,7 +65,17 @@
 
 ![云问卷数据大屏，左侧为最近 14 个收集日的回收趋势，右侧为当前题目的回答分布](docs/images/wall.png)
 
-<p align="center"><sub>每分钟更新汇总结果，可暂停刷新、切换题目。图中数据为演示样本。</sub></p>
+<p align="center"><sub>按设定间隔刷新汇总结果，可自动轮播题目。图中数据为演示样本。</sub></p>
+
+<details>
+<summary><strong>查看手机端逻辑视图和大屏设置</strong></summary>
+
+<p align="center">
+  <img alt="试走问卷跳题路径" src="docs/images/flow.png" width="42%">
+  <img alt="设置大屏布局、配色和轮播间隔" src="docs/images/wall-mobile.png" width="42%">
+</p>
+
+</details>
 
 ### 团队项目
 

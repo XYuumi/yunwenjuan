@@ -5,7 +5,7 @@ from datetime import datetime
 from backend.surveys.models import check
 from backend.platform.operations import log, date
 
-VERSION = '1.16.0'
+VERSION = '1.17.0'
 PRODUCT_DATES = {
     "1.0.0": "2025-06-24",
     "1.2.0": "2025-07-19",
@@ -36,6 +36,7 @@ PRODUCT_DATES = {
     "1.11.2": "2026-12-12",
     "1.11.3": "2026-12-13",
     "1.12.0": "2026-12-13",
+    "1.17.0": "2026-12-14",
     "1.16.0": "2026-12-14",
     "1.15.0": "2026-12-14",
     "1.14.0": "2026-12-14",
@@ -45,6 +46,7 @@ OPTIONS = dict(mode=('system','light','dark'),lang=('auto','zh-CN','zh-TW','en-U
                size=('normal','large','larger'),density=('compact','normal','roomy'),motion=('auto','reduce'))
 # The deployment log stays separate from editable public announcements.
 BUILTIN = [
+    ('1.17.0', '报告对比、逻辑视图与大屏设置', '并排查看两期报告，试走问卷分支，自定义大屏布局与轮播，在团队动态中定位问卷。', 'Report comparisons, logic maps and display settings', 'Compare two reports, trace survey paths, customize the live dashboard and find surveys in team activity.'),
     ('1.16.0', '发布检查、答卷复核与数据大屏', '检查题目与跳题路径，按提示复核答卷。新增自动刷新大屏、多语言分享链接和日志筛选导出。', 'Preflight checks, reviews and live dashboards', 'Check branching, review flagged responses and monitor results. Share localized links and export filtered activity logs.'),
     ('1.15.0', '团队模板、问卷设计与收集提醒', '复用项目模板，自定义问卷封面与跳题逻辑。支持收集提醒、地区分组和填写时长分析。', 'Team templates, design and alerts', 'Reuse templates, customize covers and skip logic, set collection alerts and analyze regions and response times.'),
     ('1.14.0', '数据看板与定期报告', '自选展示题目，生成周报和月报，按权限导出 PDF。交叉分析支持分组条形图。', 'Dashboards and scheduled reports', 'Choose questions, generate weekly and monthly reports and export PDFs with permission. Compare groups with bar charts.'),
@@ -69,6 +71,7 @@ BUILTIN = [
     ('1.11.0','分页设计、答题权限与交叉分析','编辑器支持拖拽排序、撤销重做和个人题库。新增滑块、排序、图片选择、签名和附件题。可设置答题口令和填写次数，按多项条件比较回答。修复模板卡片越界。','Survey design, access and cross-tabs','Reorder questions, undo edits, save questions and create pages. Use sliders, ranking, image choices, signatures and attachments. Set access rules and compare groups. Fixed overflowing template cards.')
 ]
 JAPANESE={
+ '1.17.0':('レポート比較・分岐図・表示設定','2期間の比較、分岐の確認、モニター設定とチーム履歴からの移動に対応しました。'),
  '1.16.0':('公開前チェック、回答確認とモニター','分岐の確認、回答の再確認、自動更新モニター、多言語リンクと操作ログ出力に対応しました。'),
  '1.15.0':('チームテンプレート・デザイン・通知','テンプレートの再利用、表紙と分岐の設定、収集通知、地域と回答時間の分析に対応しました。'),
  '1.14.0':('ダッシュボードと定期レポート','設問を選び、週報・月報を作成して権限に応じて PDF を出力できます。クロス集計にグループ別棒グラフを追加しました。'),

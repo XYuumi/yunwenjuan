@@ -1,6 +1,26 @@
 'use strict';
 ;(()=>{
- const translations=new Map(`发布检查|Preflight checks|公開前チェック|게시 전 확인|Vérifier avant publication|Comprobar antes de publicar
+ const translations=new Map(`报告对比、逻辑视图与大屏设置|Report comparisons, logic maps and display settings|レポート比較・分岐図・表示設定|보고서 비교, 분기 지도 및 화면 설정|Comparaison, parcours et affichage|Comparación, rutas y visualización
+并排查看两期报告，试走问卷分支，自定义大屏布局与轮播，在团队动态中定位问卷。|Compare two reports, trace survey paths, customize the live dashboard and find surveys in team activity.|2期間の比較、分岐の確認、モニター設定とチーム履歴からの移動に対応しました。|기간 비교, 설문 경로 확인, 대시보드 설정 및 팀 활동 검색을 지원합니다.|Comparez deux périodes, testez les parcours, configurez le tableau et retrouvez les enquêtes de votre équipe.|Compara dos períodos, prueba rutas, configura el panel y encuentra encuestas en la actividad del equipo.
+大屏设置|Display settings|モニター設定|화면 설정|Affichage|Pantalla
+大屏布局|Dashboard layout|レイアウト|레이아웃|Disposition|Diseño
+趋势与题目|Trend and question|推移と質問|추이 및 질문|Tendance et question|Tendencia y pregunta
+聚焦题目|Question only|質問のみ|질문만|Question seule|Solo pregunta
+大屏配色|Color palette|配色|색상|Palette|Paleta
+海蓝|Ocean|海色|바다|Océan|Océano
+青绿|Jade|翡翠|청록|Jade|Jade
+鸢紫|Iris|菖蒲|보라|Iris|Iris
+收集日|Days with responses|回答日数|응답일|Jours de collecte|Días de recogida
+自动轮播|Slide rotation|自動切替|자동 전환|Défilement|Rotación
+刷新间隔|Refresh interval|更新間隔|새로고침 간격|Intervalle|Intervalo
+设置保存在当前浏览器|Saved in this browser|このブラウザーに保存|이 브라우저에 저장|Enregistré dans ce navigateur|Guardado en este navegador
+恢复默认|Reset to defaults|初期設定に戻す|기본값 복원|Réinitialiser|Restablecer
+暂停轮播|Pause slides|切替を停止|전환 일시 중지|Mettre en pause|Pausar
+继续轮播|Resume slides|切替を再開|전환 재개|Reprendre|Reanudar
+最近 7 个收集日|Last 7 days with responses|直近の回答日（7日分）|최근 응답일 7일|7 derniers jours avec réponses|Últimos 7 días con respuestas
+报告订阅|Report subscriptions|レポート購読|보고서 구독|Abonnements|Suscripciones
+按项目选择想接收的报告和提醒。|Choose reports and reminders per project.|プロジェクト別にレポートと通知を選択します。|프로젝트별 보고서와 알림을 선택합니다.|Choisissez les rapports et rappels par projet.|Elige informes y avisos por proyecto.
+发布检查|Preflight checks|公開前チェック|게시 전 확인|Vérifier avant publication|Comprobar antes de publicar
 题目标题重复|Duplicate question title|質問のタイトルが重複しています|질문 제목 중복|Titre en double|Título de pregunta duplicado
 文字较长，请检查手机预览|Check long text on mobile|長文をスマホで確認してください|긴 텍스트를 모바일에서 확인하세요|Vérifiez les textes longs sur mobile|Comprueba el texto largo en móvil
 单页题目较多，建议分页|Consider splitting this page|ページの分割をおすすめします|페이지 분할 권장|Pensez à diviser cette page|Considera dividir la página

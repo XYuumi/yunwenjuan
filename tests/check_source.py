@@ -10,7 +10,7 @@ tracked = subprocess.check_output(["git", "ls-files", "-z"], cwd=root).decode().
 for name in filter(None, tracked):
     if not re.fullmatch(
         r"(?:(?:server|launch)\.py|backend/(?:[a-z]+/)?[\w-]+\.py|public/(?:[a-z0-9]+/){1,2}[\w-]+\.(?:css|js|svg)|public/(?:index\.html|questions\.json)"
-        r"|tests/[\w-]+\.(?:py|cjs)|docs/[\w.\-]+\.md|docs/images/(?:team|wall)\.png|\.github/workflows/source\.yml"
+        r"|tests/[\w-]+\.(?:py|cjs)|docs/[\w.\-]+\.md|docs/images/(?:team|wall|flow|wall-mobile)\.png|\.github/workflows/source\.yml"
         r"|LICENSE|CHANGELOG\.md|README\.md|\.gitignore|\.gitattributes|启动网站\.cmd|licenses/(?:Lucide|QR)-LICENSE\.txt|backend/audio/digits(?:-en)?\.bin)",
         name,
     ):

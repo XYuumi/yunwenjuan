@@ -62,7 +62,7 @@ const briefsUI=(()=>{
     <div class="spread"><small data-raw>${esc(s.days[0][0])}</small><small>仅显示有答卷的日期</small><small data-raw>${esc(s.days.at(-1)[0])}</small></div>`:empty('暂无回答')}</section>`
  }
  function mount(root,scope){
-  let edition,seq=0
+  let edition,pair,calendar,seq=0
   const team=!!scope.project,stop=new AbortController()
   if(team){
    const prior=disposeView
@@ -75,13 +75,32 @@ const briefsUI=(()=>{
    const id=++seq
    const oldPdf=root.querySelector('#brPdf')
    if(oldPdf)oldPdf.disabled=true
+   root.setAttribute('aria-busy','true')
    try{
-    const d=await request(update?'configure':'read',update)
+    const selection=pair
+    // Read both snapshots with the current project scope and the same access
+    // checks as a single edition. Keep the existing view until both resolve.
+    const live=calendar
+    const getPeriod=async id=>{
+     if(!live)return request('read',{edition:id})
+     const {mode,start}=live.find(e=>e.id===id)
+     const result=await request('period',{mode,start})
+     return {...result,editions:live}
+    }
+    const [d,other]=selection
+     ?await Promise.all(selection.map(getPeriod))
+     :[await request(update?'configure':'read',update)]
     if(id!==seq||!root.isConnected)return
-    if(team&&d.noCopy&&!root.classList.contains('guardedReport'))protectReport(stop.signal,root)
+    if(team&&(d.noCopy||other?.noCopy)&&!root.classList.contains('guardedReport'))protectReport(stop.signal,root)
+    if(selection){
+     return compare117.render(root,d,other,selection,next=>{pair=next;if(!next)calendar=undefined;load()},!!live)
+    }
     const s=d.summary,options=[['',scope.serials?'当前筛选结果':'全部在线答卷'],...d.editions.map(e=>[e.id,tr(e.mode==='week'?'周报':'月报')+' · '+e.start+' – '+e.end])]
+    const periods=!team&&!edition&&!scope.serials?compare117.calendar(s.days):[]
     root.innerHTML=`<div class="brHead"><h2>${raw(s.title)}</h2><div class="btns">
      <select id="brEdition" aria-label="报告范围">${optionsHTML(options,edition||'')}</select>
+     ${periods.length?'<button id="brInstant">收集期对比</button>':''}
+     ${d.editions.length>=2?'<button id="brCompare">跨期对比</button>':''}
      ${!team&&!edition&&!scope.serials?'<button id="liveScreen">数据大屏</button>':''}
      ${team?'<button id="brLink">复制看板链接</button>':''}
      ${d.manage?`<button id="brSettings">${icon('Settings',16)}自定义看板</button>`:''}
@@ -89,7 +108,11 @@ const briefsUI=(()=>{
      <p class="hint">${edition?'往期报告包含当期全部在线答卷，不受当前筛选影响。':'看板仅展示汇总数据，不含答卷原文。'}</p>
      ${timeline(s)}<div class="brGrid">${s.charts.map(chart).join('')}</div>`
     const screen=root.querySelector('#liveScreen')
-    if(screen)screen.onclick=()=>monitor116.screen(scope.kind)
+    if(screen)screen.onclick=()=>wall117.screen(scope.kind)
+    const instant=root.querySelector('#brInstant')
+    if(instant)instant.onclick=()=>{calendar=periods;pair=compare117.defaultPair(periods);load()}
+    const compare=root.querySelector('#brCompare')
+    if(compare)compare.onclick=()=>{calendar=undefined;pair=compare117.defaultPair(d.editions,edition);load()}
     const track=root.querySelector('.brTrack')
     if(track){
      const tip=track.querySelector('output')
@@ -104,8 +127,8 @@ const briefsUI=(()=>{
      track.onpointerover=track.onfocusin=track.onclick=show
      track.onpointerleave=track.onfocusout=track.querySelector('.brDays').onscroll=()=>{tip.hidden=true}
     }
-    root.querySelector('#brEdition').onchange=e=>{edition=Number(e.target.value)||undefined;load()}
-    if(d.manage)root.querySelector('#brSettings').onclick=()=>configure(d,u=>{edition=undefined;return load(u)})
+    root.querySelector('#brEdition').onchange=e=>{calendar=pair=undefined;edition=Number(e.target.value)||undefined;load()}
+    if(d.manage)root.querySelector('#brSettings').onclick=()=>configure(d,u=>{calendar=pair=edition=undefined;return load(u)})
     if(team)root.querySelector('#brLink').onclick=()=>copyLink(location.pathname+location.search)
     if(d.canExport)root.querySelector('#brPdf').onclick=async e=>{
      const b=e.currentTarget;b.disabled=true
@@ -120,9 +143,9 @@ const briefsUI=(()=>{
     if(root.isConnected&&seq===id){
      root.innerHTML='<p class="error"></p><button>刷新</button>'
      root.querySelector('p').textContent=err.message
-     root.querySelector('button').onclick=()=>{edition=undefined;load()}
+     root.querySelector('button').onclick=()=>{calendar=pair=edition=undefined;load()}
     }
-   }
+   }finally{if(seq===id)root.removeAttribute('aria-busy')}
   }
   return load()
  }

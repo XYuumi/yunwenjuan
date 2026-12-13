@@ -55,3 +55,5 @@ backend/**
 
 !docs/images/team.png
 !docs/images/wall.png
+!docs/images/flow.png
+!docs/images/wall-mobile.png

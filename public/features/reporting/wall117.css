@@ -1,0 +1,39 @@
+dialog.wall116{--sky:#63dbff;--wave:#3879f3;--panel:#132744e6;--glow:#204375;background:radial-gradient(ellipse at 85% 0,var(--glow),transparent 60%),#0b172c}
+dialog.wall116[data-palette=jade]{--sky:#5af2d1;--wave:#099c9b;--glow:#0b5257;--panel:#10333fe6}
+dialog.wall116[data-palette=iris]{--sky:#e5baff;--wave:#8461fa;--glow:#422f72;--panel:#25224be6}
+dialog.wall116 #wallData section,#wallPanel{background:var(--panel)}
+dialog.wall116 #wallData[data-layout=single]{grid-template-columns:1fr}
+#wallPanel:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));border:1px solid #52709c;border-radius:16px;padding:16px;gap:15px;margin-top:16px}
+#wallPanel .btns{margin-top:8px;gap:5px;flex-wrap:wrap}
+#wallPanel button{font-size:14px;min-height:36px;padding:6px 10px}
+#wallPanel b{font-size:14px}
+dialog.wall116 button:is([aria-pressed=true],[aria-expanded=true]){border-color:var(--sky);color:var(--sky);background:#12263e}
+dialog.wall116 button:disabled{background:#24374e!important;color:#a9bdd9!important;border-color:#345073!important}
+dialog.wall116 button:focus-visible{outline:2px solid var(--sky);outline-offset:3px}
+#wall116 h3{flex:1 1 180px}
+#wall116 .btns{flex-wrap:wrap;max-width:100%;min-width:0}
+#wall116 .btns button{min-width:0;overflow-wrap:anywhere}
+#wallData .slide117 h4{display:flex;gap:12px;align-items:baseline}
+#wallData .slide117 h4 span{color:white}
+#wallData .slide117 h4 .qno117{font-size:.85em;color:var(--sky);font-weight:600}
+#wallData .meter116 em{background:linear-gradient(90deg,var(--wave),var(--sky))}
+#wallData .trend116 button{padding:0;min-height:0;height:100%;background:none;border:0;white-space:nowrap}
+#wallData .trend116 i{background:linear-gradient(var(--sky),var(--wave))}
+#wallData .trend116 button:is(:hover,:focus-visible){background:#ffffff17}
+#wallData .trend117 output{font-size:13px;color:var(--sky);line-height:1.6}
+#wallData .trend117 .spread{min-height:2.8em;gap:4px}
+#wallData .trend117 .spread h4{font-size:16px}
+#wallData .trend117 .spread output:empty::before{content:"\00a0"}
+#wall116 .slide117{overflow-wrap:anywhere}
+@media(max-width:560px){
+ dialog.wall116{border-radius:16px}
+ #wall116 .btns{gap:6px}
+ #wall116 .btns button{font-size:13px;padding:7px 10px}
+ #wallData{gap:10px;margin:15px 0}
+ #wallData .trend116{height:150px}
+ #wallData .trend116 b{font-size:10px}
+ #wallData .trend116 button:nth-child(even):not(:last-child) b{visibility:hidden}
+ #wallPanel:not([hidden]){gap:10px}
+ #wallData .trend117 .spread{display:block}
+ #wallData output{display:block}
+}

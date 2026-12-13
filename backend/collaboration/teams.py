@@ -188,6 +188,23 @@ def describe_member(m,now):
                 permissions=json.loads(m['flags']),expires=m['expires'],state=state(m,now))
 
 
+def activity_page(db,p,user,before=None):
+    """Scope every page to the current member. Cursor uses the last returned event."""
+    owner=p['owner']==user
+    sql="""SELECT id,actor,event,kind,CASE WHEN ? THEN target ELSE '' END target,created
+           FROM team_events WHERE project=?"""
+    args=[owner,p['id']]
+    if not owner:
+        sql+=' AND actor=?'
+        args.append(user)
+    if before is not None:
+        sql+=' AND id<?'
+        args.append(check_id(before))
+    rows=db.execute(sql+' ORDER BY id DESC LIMIT 201',args).fetchall()
+    cursor=rows[199]['id'] if len(rows)>200 else None
+    return dict(activity=[{k:r[k] for k in r.keys() if k!='id'} for r in rows[:200]],activityBefore=cursor)
+
+
 def overview(db,user):
     projects,invites=[],[]
     now=operations.date()[:16]
@@ -225,10 +242,7 @@ def overview(db,user):
                 if template:
                     info['template']=dict(template)
             p['forms'].append(info)
-        # Non-owners see just their own activity, without membership targets.
-        p['activity']=[dict(r) for r in db.execute("""SELECT actor,event,kind,CASE WHEN ? THEN target ELSE '' END target,created
-                         FROM team_events WHERE project=? AND (? OR actor=?) ORDER BY id DESC LIMIT 200""",
-                         (owner,pid,owner,user))]
+        p.update(activity_page(db,p,user))
         projects.append(p)
     notices=[dict(r,read=bool(r['read'])) for r in db.execute("""SELECT n.id,n.event,n.project,p.name,n.actor,n.created,n.seen AS read
                FROM team_notices n JOIN team_projects p ON p.id=n.project
@@ -500,9 +514,13 @@ def handle(h,db,path,body,user,admin,post):
     if action in ('invite','export'):
         h.rate('teams-'+action,12)
     h.rate('teams',180)
-    db.execute('BEGIN' if action in ('preview','report','detail') else 'BEGIN IMMEDIATE')
+    db.execute('BEGIN' if action in ('preview','report','detail','activity') else 'BEGIN IMMEDIATE')
     check(enabled(db,user),DENIED,403)
-    if action in ('preview','report','detail','export'):
+    if action=='activity':
+        p=membership(db,user,check_id(body.get('project')))
+        check(p,FORBIDDEN,403)
+        result=activity_page(db,p,user,body.get('before'))
+    elif action in ('preview','report','detail','export'):
         result=report(db,user,action,body)
     else:
         reminders(db,user)

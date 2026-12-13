@@ -30,10 +30,10 @@ dialog.wall116 button:is(:hover,[aria-pressed=true]){background:#2758ca;border-c
 #wallData h4{font-size:clamp(17px,1.45vw,24px)}
 #wallData strong{font-size:clamp(40px,5vw,84px);letter-spacing:-.04em;display:block;margin-bottom:25px}
 .trend116{height:clamp(145px,23vh,310px);display:flex;gap:6px;margin-top:16px}
-.trend116 div{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:end;gap:8px;font-size:12px}
+.trend116 button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:end;gap:8px;font-size:12px}
 .trend116 i{display:block;width:min(74%,44px);border-radius:6px 6px 0 0;background:linear-gradient(#59d6ef,#3378f6)}
 .trend116 small{white-space:nowrap;font-size:11px}
-.trend116 div:nth-child(even):nth-last-child(n+2) small{visibility:hidden}
+.trend116 button:nth-child(even):not(:last-child) small{visibility:hidden}
 .meter116{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;margin:18px 0;overflow-wrap:anywhere}
 .meter116 i{background:#283f61;height:10px}
 .meter116 em{background:linear-gradient(90deg,#3679fc,#55e2d4)}
@@ -41,9 +41,9 @@ dialog.wall116 button:is(:hover,[aria-pressed=true]){background:#2758ca;border-c
  #wallData{grid-template-columns:1fr}
  #wallData section{max-height:none}
  .trend116{gap:2px}
- .trend116 div{font-size:10px}
- .trend116 div:not(:first-child):not(:last-child) small{display:block;visibility:hidden}
- .trend116 div:first-child small{align-self:start}
- .trend116 div:last-child small{align-self:end}
+ .trend116 button{font-size:10px}
+ .trend116 button:not(:first-child):not(:last-child) small{display:block;visibility:hidden}
+ .trend116 button:first-child small{align-self:start}
+ .trend116 button:last-child small{align-self:end}
  #logSearch>*{flex:1 1 140px}
 }

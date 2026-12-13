@@ -84,7 +84,7 @@ def summarize(db, kind, schema, pins, serials=None, window=None):
         check(len(answers)==len(serials),'数据已变化，请刷新',409)
     charts = [dict(id=i, **stats.aggregate(kind, fields[i], answers, False)) for i in pins]
     data = dict(title=schema['title'], total=len(answers), days=sorted(days.items()), charts=charts)
-    if window:
+    if window and previous is not None:
         data['previous'] = db.execute('SELECT count(*) FROM answers WHERE kind=? AND created>=? AND created<?',
                                       (kind,previous.isoformat(),start.isoformat())).fetchone()[0]
         data.update(start=start.isoformat(),end=(end-DAY).isoformat())
@@ -159,18 +159,37 @@ def handle(h,db,path,body,user,admin,post):
     check(post,'请使用 POST',405)
     check(user,'请先登录',401)
     action,kind,pid = body.get('action'),body.get('kind'),body.get('project')
-    check(action in ('read','configure','pdf','screen') and type(kind) is str)
+    check(action in ('read','configure','pdf','screen','period') and type(kind) is str)
     h.rate('briefs',100)
-    db.execute('BEGIN' if action in ('read','screen') else 'BEGIN IMMEDIATE')
+    db.execute('BEGIN' if action in ('read','screen','period') else 'BEGIN IMMEDIATE')
     check(db.execute('SELECT 1 FROM forms WHERE kind=?',(kind,)).fetchone() and not studio.trashed(db,kind),'问卷不存在',404)
     owner = operations.owner(db,kind)
     check(admin or teams.enabled(db,user),'无权访问此项目',403)
     personal = pid is None and (user==owner or admin)
-    if action=='screen':
+    if action in ('screen','period'):
         check(personal,'仅发布者可查看',403)
         schema = teams.definition(db,kind)
         pins = settings(db,kind,questions(schema))['pins']
-        summary = summarize(db,kind,schema,pins)
+        window = None
+        if action=='period':
+            # Compare live aggregates without creating or editing stored editions.
+            start, mode = body.get('start'),body.get('mode')
+            check(type(start) is str and len(start)==10 and mode in ('month','week','day'))
+            try:
+                start = date.fromisoformat(start)
+            except ValueError:
+                check(False,'日期无效')
+            check(2<=start.year<=9998)
+            if mode=='month':
+                check(start.day==1)
+                end=(start+31*DAY).replace(day=1)
+            elif mode=='week':
+                check(start.weekday()==0)
+                end=start+7*DAY
+            else:
+                end=start+DAY
+            window = (None,start,end)
+        summary = summarize(db,kind,schema,pins,window=window)
         db.commit()
         h.reply(dict(summary=summary))
         return True

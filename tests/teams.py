@@ -102,6 +102,18 @@ def run(db):
     request('external','remove',404,project=other,member=mids['viewer'])
     request('viewer','preview',project=pid,kind=EDIT)
     request('external','preview',403,project=pid,kind=EDIT)
+    request('external','activity',403,project=pid)
+    request('owner','activity',400,project=pid,before=-1)
+    request('owner','activity',400,project=pid,before=True)
+    db.executemany("INSERT INTO team_events(project,actor,event,kind,target,created) VALUES(?,?,?,?,?,?)",
+                   [(pid,'viewer','preview '+str(n),KIND,'private label','2026-04-01 12:00:00') for n in range(205)])
+    db.commit()
+    latest=request('viewer')['projects'][0]
+    assert len(latest['activity'])==200 and latest['activity'][0]['event']=='preview 204'
+    older=request('viewer','activity',project=pid,before=latest['activityBefore'])
+    assert older['activity'][0]['event']=='preview 4' and older['activityBefore'] is None
+    assert all(r['actor']=='viewer' and not r['target'] for r in latest['activity']+older['activity'])
+    assert request('owner','activity',project=pid)['activity'][0]['target']=='private label'
     report=dict(project=pid,kind=KIND)
     request('external','library:publish',403,category='Demo',**report)
     request('viewer','library:publish',403,category='Demo',**report)
@@ -139,6 +151,14 @@ def run(db):
     from datetime import date
     assert briefs.period(date(2024,3,1),'month')==(date(2024,1,1),date(2024,2,1),date(2024,3,1))
     assert briefs.period(date(2026,3,9),'week')[1]==date(2026,3,2)
+    request('analyst','brief:period',403,mode='month',start='2025-01-01',**report)
+    for mode,start in [('month','2025-01-02'),('week','2026-12-13'),('day','2026-02-30'),('day','9999-12-31')]:
+        request('owner','brief:period',400,mode=mode,start=start,kind=KIND)
+    for mode,start,count in [('month','2026-03-01',3),('week','2026-03-02',2),('day','2026-03-03',1),('day','2026-02-28',0)]:
+        live=request('owner','brief:period',mode=mode,start=start,kind=KIND)
+        assert live['summary']['total']==count
+        assert 'PrivateNote' not in str(live) and '192.0.2.' not in str(live)
+    assert not db.execute('SELECT 1 FROM brief_editions WHERE kind=?',(KIND,)).fetchone()
     request('','brief:screen',401,kind=KIND)
     request('analyst','brief:screen',403,**report)
     wall=request('owner','brief:screen',kind=KIND)
@@ -225,6 +245,7 @@ def run(db):
     request('analyst','export',403,**report)
     request('analyst','brief:pdf',403,**report)
     request('owner','remove',member=mids['editor'],project=pid)
+    request('editor','activity',403,project=pid,before=latest['activityBefore'])
     assert teams.can(db,'editor',EDIT,'edit') is None
     request('owner','invite',project=pid,user='editor',role='editor')
     old=request('editor')['invites'][0]

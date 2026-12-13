@@ -188,6 +188,7 @@ const teamWorkspace=(()=>{
       ${(f.filters||[]).map((r,j)=>`<div><a class="link" href="${esc(reportUrl(p.id,f.kind,r.id))}">${user(r.name)}</a>${owner||r.author===session.user?`<button class="plain" data-unshare="${i}:${j}" aria-label="删除筛选">${icon('X',14)}</button>`:''}</div>`).join('')}
       ${f.presets?.length?`<button class="link" data-share-team="${i}">${icon('Plus',15)}共享到项目</button>`:''}</div>`:''}
    </article>`).join(''):empty(owner?'选择已发布的问卷加入项目。':'项目中还没有问卷')
+  team117.forms(p,body,href)
   for(const b of $$('[data-template-team]'))b.onclick=()=>projects115.publish(p,p.forms[+b.dataset.templateTeam])
   for(const b of $$('[data-history-team]'))b.onclick=()=>window.revisionHistory(p.forms[+b.dataset.historyTeam].kind,p.id)
   for(const b of $$('[data-preview-team]'))b.onclick=async()=>{
@@ -231,6 +232,7 @@ const teamWorkspace=(()=>{
      <button class="plain tmDanger" data-tm-remove="${i}">${m.state==='pending'?'撤回邀请':'移除成员'}</button>
     </div>`:''}
    </div>`).join('')
+  if(owner)team117.members(p,body)
   for(const b of $$('[data-tm-link]'))b.onclick=()=>copyLink(href()+'&invite='+b.dataset.tmLink)
   for(const b of $$('[data-tm-edit]'))b.onclick=()=>assign(p,p.members[+b.dataset.tmEdit])
   for(const b of $$('[data-tm-remove]'))b.onclick=()=>{
@@ -238,24 +240,7 @@ const teamWorkspace=(()=>{
    ask(m.state==='pending'?'撤回邀请':'移除成员',m.user,()=>call('remove',{project:p.id,member:m.id}))
   }
  }
- function activity(p,body){
-  const actors=[...new Set(p.activity.flatMap(a=>[a.actor,a.target]).filter(Boolean))]
-  const forms=new Map(p.forms.map(f=>[f.kind,f.title]))
-  for(const a of p.activity)if(a.kind&&!forms.has(a.kind))forms.set(a.kind,a.kind)
-  body.innerHTML=`<div class="tmToolbar">
-   <select id="tmActor" aria-label="项目成员"><option value="">全部成员</option>${actors.map(v=>`<option data-raw value="${esc(v)}">${esc(v)}</option>`).join('')}</select>
-   <select id="tmKind" aria-label="项目问卷"><option value="">全部问卷</option>${[...forms].map(([k,v])=>`<option data-raw value="${esc(k)}">${esc(v)}</option>`).join('')}</select>
-   <input type="date" aria-label="日期" id="tmDay"><button id="tmClear">清除筛选</button></div><div id="tmTimeline"></div>`
-  function update(){
-   const who=$('#tmActor').value,kind=$('#tmKind').value,day=$('#tmDay').value
-   const events=p.activity.filter(a=>(!who||a.actor===who||a.target===who)&&(!kind||a.kind===kind)&&(!day||a.created.startsWith(day)))
-   $('#tmTimeline').innerHTML=events.map(a=>`<div class="tmEvent"><span>${icon('Activity',16)}</span><div><b>${esc(a.event)}</b>
-    <small data-raw>${[a.actor,a.target,forms.get(a.kind)].filter(Boolean).map(esc).join(' · ')}</small></div><time data-raw>${esc(a.created)}</time></div>`).join('')||empty('暂无操作记录')
-  }
-  $('.tmToolbar').onchange=update
-  $('#tmClear').onclick=()=>{$('#tmActor').value=$('#tmKind').value=$('#tmDay').value='';update()}
-  update()
- }
+ function activity(p,body){team117.activity(p,body,href,call)}
  function render(data){
   const id=Number(params.get('project'))
   if(!id)return home(data)
@@ -299,6 +284,16 @@ const teamWorkspace=(()=>{
 // These terms are registered alongside the other deferred UI language packs.
 ;(()=>{
  const terms=new Map([
+  ["搜索项目问卷",["Search project surveys","プロジェクト内を検索","프로젝트 설문 검색","Rechercher une enquête","Buscar encuestas"]],
+  ["搜索项目成员",["Search members","メンバーを検索","구성원 검색","Rechercher un membre","Buscar miembros"]],
+  ["全部状态",["All statuses","すべての状態","모든 상태","Tous les statuts","Todos los estados"]],
+  ["定位问卷",["Locate survey","アンケートを表示","설문 찾기","Voir l’enquête","Localizar encuesta"]],
+  ["查看动态",["View activity","履歴を表示","활동 보기","Voir l’activité","Ver actividad"]],
+  ["搜索已加载的动态",["Search loaded activity","読込済み履歴を検索","불러온 활동 검색","Rechercher dans les activités chargées","Buscar en la actividad cargada"]],
+  ["全部动态类型",["All event types","すべての種類","모든 활동 유형","Tous les types","Todos los tipos"]],
+  ["加载更早的动态",["Load older activity","以前の履歴を読み込む","이전 활동 불러오기","Charger les activités précédentes","Cargar actividad anterior"]],
+  ["没有匹配项",["No matches","一致する項目なし","일치 항목 없음","Aucun résultat","Sin coincidencias"]],
+  ["仅显示我的动态",["Only your activity is shown","自分の履歴のみ表示","내 활동만 표시","Votre activité uniquement","Solo tu actividad"]],
   ["可编辑",["Can edit","編集可能","편집 가능","Modification","Edición"]],
   ["可导出",["Can export","出力可能","내보내기 가능","Export autorisé","Exportación habilitada"]],
   ["团队项目",["Team projects","チームプロジェクト","팀 프로젝트","Projets d’équipe","Proyectos de equipo"]],
