@@ -10,9 +10,9 @@ BUNDLES = {
     "i18n": """release116 admin-en admin-ja editor-en editor-ja extra interface-i18n languages locales portal-en portal-ja report-en report-ja""",
     "features/surveys": """builder builder111 quality116 design115 collection distribute fill fill111 fill-guard studio flow117""",
     "features/portal": """demo gallery guard site template-forms updates""",
-    "features/reporting": """analysis111 monitor116 briefs brief-pdf export112 insights report stats compare117 wall117""",
-    "features/workspace": """access console permissions workspace""",
-    "features/collaboration": """revisions teams projects115 team117""",
+    "features/reporting": """analysis111 monitor116 briefs brief-pdf export112 insights report stats compare117 wall117 layout118""",
+    "features/workspace": """access console permissions workspace organize118 center118""",
+    "features/collaboration": """revisions teams projects115 team117 team118""",
 }
 
 MIME = {".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml"}

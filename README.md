@@ -9,7 +9,7 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-4764cf"></a>
-  <a href="CHANGELOG.md"><img alt="Version 1.17.0" src="https://img.shields.io/badge/Version-v1.17.0-269663"></a>
+  <a href="CHANGELOG.md"><img alt="Version 1.18.0" src="https://img.shields.io/badge/Version-v1.18.0-269663"></a>
   <img alt="Python 3.10+" src="https://img.shields.io/badge/Python-3.10%2B-3977ab">
   <img alt="SQLite 3" src="https://img.shields.io/badge/SQLite-3-07889b">
   <img alt="7 languages" src="https://img.shields.io/badge/Languages-7-805bc4">
@@ -39,9 +39,9 @@
 
 | 发布前 | 收集中 | 回收后 |
 | :--- | :--- | :--- |
-| **逻辑视图** · 点选答案，查看哪些题目会显示或跳过 | **自定义大屏** · 选择展示布局、配色、轮播和刷新间隔 | **跨期对比** · 按日、周、月查看答卷变化，或对比已生成的报告 |
+| **整理问卷** · 用文件夹与标签批量分类，从六套预设开始设计主题 | **协作跟进** · 围绕问卷讨论、分派任务，在消息中心订阅周报或月报 | **编排报告** · 逐题选择图表，设置配色、分栏和 PDF 分页 |
 
-在团队项目里，可以按成员和操作类型筛选动态，从一条记录直接定位问卷，也能从问卷返回相关动态。
+管理员可以在运营数据页查看回收趋势、填写转化和待办事项，按时间范围下载汇总数据。
 
 [查看完整更新日志](CHANGELOG.md) · [反馈问题](https://github.com/XYuumi/yunwenjuan/issues)
 
@@ -60,6 +60,10 @@
 简体中文 · 繁體中文 · English · 日本語 · 한국어 · Français · Español
 
 ## 界面预览
+
+### 主题设计
+
+![选择松林主题，实时预览标题对齐、选项圆角和题目间距](docs/images/theme.png)
 
 ### 数据大屏
 

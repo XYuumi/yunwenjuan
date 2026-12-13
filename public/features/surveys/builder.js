@@ -376,8 +376,7 @@ C. 其他
  $('#flowOpen').onclick=()=>flow117.open(items,()=>$('#logicOpen').click())
  function theme(){
   const head=$('.docHead')
-  head.querySelector('.cover115')?.remove()
-  if(model.design?.cover)head.insertAdjacentHTML('afterbegin','<img class="cover115" alt="" src="'+esc(model.design.cover)+'">')
+  design115.decorate(head,model.design)
   $('#skinOpen').style.borderColor=model.design?.accent||''
   $('.canvas').className='canvas theme-'+model.theme
   $$('[data-color]').forEach(b=>b.classList.toggle('picked',b.dataset.color===model.theme))

@@ -1,6 +1,57 @@
 'use strict';
 ;(()=>{
- const translations=new Map(`报告对比、逻辑视图与大屏设置|Report comparisons, logic maps and display settings|レポート比較・分岐図・表示設定|보고서 비교, 분기 지도 및 화면 설정|Comparaison, parcours et affichage|Comparación, rutas y visualización
+ const translations=new Map(`运营数据|Platform analytics|運営データ|운영 데이터|Statistiques du site|Estadísticas del sitio
+平台现状|Platform overview|プラットフォーム概要|플랫폼 현황|Vue d’ensemble|Resumen de la plataforma
+已开启定期报告|Scheduled reports|定期レポート有効|정기 보고서 활성|Rapports planifiés|Informes programados
+填写转化|Response funnel|回答の転換率|응답 전환|Parcours de réponse|Conversión de respuestas
+按首次打开时间统计访问记录，同一填写记录只计一次。|Each session is counted once, by first open date.|初回アクセス日を基準に各回答セッションを1回だけ集計します。|처음 연 날짜를 기준으로 세션당 한 번만 집계합니다.|Chaque session est comptée une seule fois à sa date d’ouverture.|Cada sesión se cuenta una vez según la fecha de apertura.
+问卷回收排行|Top surveys by responses|回答数ランキング|응답 수 순위|Enquêtes les plus renseignées|Encuestas con más respuestas
+运营待办|Pending actions|対応待ち|처리 대기|Actions en attente|Acciones pendientes
+较上期|vs. prior period|前期比|이전 기간 대비|Par rapport à la période précédente|Frente al periodo anterior
+导出 CSV|Export CSV|CSV 出力|CSV 내보내기|Exporter en CSV|Exportar CSV
+近 90 天|Last 90 days|過去90日間|최근 90일|90 derniers jours|Últimos 90 días
+报告订阅|Report subscriptions|レポート購読|보고서 구독|Abonnements aux rapports|Suscripciones a informes
+周报和月报|Weekly and monthly|週次・月次|주간 및 월간|Hebdomadaire et mensuel|Semanal y mensual
+订阅只更改本人的站内提醒。生成周期由问卷发布者设置。|Only your in-app alerts change. The survey owner sets the report schedule.|ご自身のサイト内通知のみ変更します。配信周期は作成者が設定します。|내 사이트 알림만 변경됩니다. 보고서 주기는 게시자가 정합니다.|Seules vos notifications sur le site changent. Le propriétaire définit la fréquence des rapports.|Solo cambian tus avisos en la web. El autor define la frecuencia del informe.
+搜索问卷或项目|Search surveys or projects|アンケート・プロジェクト検索|설문 또는 프로젝트 검색|Rechercher une enquête ou un projet|Buscar encuesta o proyecto
+生成周期|Report frequency|作成周期|생성 주기|Fréquence des rapports|Frecuencia del informe
+前往看板设置|Dashboard settings|ダッシュボード設定へ|대시보드 설정|Paramètres du tableau de bord|Ajustes del panel
+搜索消息|Search messages|メッセージ検索|메시지 검색|Rechercher des messages|Buscar mensajes
+消息类型|Message type|メッセージの種類|메시지 유형|Type de message|Tipo de mensaje
+全部消息|All messages|全メッセージ|모든 메시지|Tous les messages|Todos los mensajes
+团队任务|Team tasks|チームタスク|팀 작업|Tâches d’équipe|Tareas del equipo
+其他通知|Other alerts|その他の通知|기타 알림|Autres notifications|Otros avisos
+暂无匹配的消息|No matching messages|一致するメッセージなし|일치하는 메시지 없음|Aucun message trouvé|No hay mensajes coincidentes
+图表与排版|Charts and layout|グラフとレイアウト|차트 및 레이아웃|Graphiques et mise en page|Gráficos y diseño
+默认图表|Default chart|既定のグラフ|기본 차트|Graphique par défaut|Gráfico predeterminado
+数据表|Data table|データ表|데이터 표|Tableau de données|Tabla de datos
+报告配色|Report colors|レポート配色|보고서 색상|Couleurs du rapport|Colores del informe
+看板排版|Dashboard layout|表示レイアウト|대시보드 레이아웃|Disposition du tableau|Diseño del panel
+自动分栏|Automatic columns|自動段組み|자동 열|Colonnes automatiques|Columnas automáticas
+单列|Single column|1列|한 열|Une colonne|Una columna
+显示回收趋势|Show response trend|回答推移を表示|응답 추이 표시|Afficher la tendance|Mostrar tendencia
+PDF 每题另起一页|New PDF page per question|PDF で設問ごとに改ページ|PDF 질문별 새 페이지|Nouvelle page PDF par question|Nueva página PDF por pregunta
+逐题图表|Chart by question|設問別グラフ|질문별 차트|Graphique par question|Gráfico por pregunta
+跟随默认|Use default|既定に従う|기본값 사용|Par défaut|Predeterminado
+多选题保留条形图或数据表。设置仅保存在当前浏览器。|Multiple answers use bars or tables. Settings are saved only in this browser.|複数回答は棒グラフまたは表で表示します。設定はこのブラウザにのみ保存されます。|복수 응답은 막대나 표로 표시합니다. 설정은 이 브라우저에만 저장됩니다.|Les réponses multiples utilisent des barres ou un tableau. Réglages enregistrés dans ce navigateur uniquement.|Las respuestas múltiples usan barras o tablas. Los ajustes se guardan solo en este navegador.
+应用设置|Apply settings|設定を適用|설정 적용|Appliquer les réglages|Aplicar ajustes
+讨论与任务|Discussion and tasks|議論とタスク|토론 및 작업|Discussions et tâches|Debates y tareas
+分派任务|Assign task|タスクを割り当てる|작업 배정|Attribuer une tâche|Asignar tarea
+执行人|Assignee|担当者|담당자|Responsable|Responsable
+重开任务|Reopen task|再開|다시 열기|Rouvrir la tâche|Reabrir tarea
+完成任务|Complete task|完了にする|완료 처리|Terminer la tâche|Completar tarea
+发表评论|Post a comment|コメント投稿|댓글 작성|Commenter|Comentar
+仅评论|Comments only|コメントのみ|댓글만|Commentaires seuls|Solo comentarios
+我的待办|My pending tasks|未完了の担当タスク|내 대기 작업|Mes tâches en cours|Mis tareas pendientes
+讨论内容|Discussion|内容|토론 내용|Discussion|Debate
+写下讨论内容或工作要求|Write a comment or task description|コメントや作業内容を入力|댓글 또는 작업 내용 작성|Votre commentaire ou description de tâche|Escribe un comentario o una tarea
+项目成员可见，请勿填写答卷隐私信息。|Visible to project members. Omit private response data.|メンバーに公開されます。個人情報は入力しないでください。|프로젝트 멤버에게 공개됩니다. 개인정보를 입력하지 마세요.|Visible par les membres. Évitez toute donnée personnelle.|Visible para el equipo. Omite los datos personales.
+提交内容|Post|投稿|게시|Publier|Publicar
+暂无相关讨论或任务|No discussions or tasks found|関連する議論やタスクはありません|관련 토론이나 작업 없음|Aucune discussion ou tâche|No hay debates ni tareas
+项目中还没有问卷|No surveys in this project yet|アンケートがまだありません|설문이 아직 없습니다|Aucune enquête dans ce projet|Este proyecto no tiene encuestas
+问卷整理、团队任务与报告订阅|Survey folders, tasks and subscriptions|アンケート整理・チームタスク・レポート購読|설문 정리, 팀 작업 및 보고서 구독|Classement, tâches et abonnements|Organización, tareas y suscripciones
+批量整理问卷，分派团队任务，订阅周报和月报。新增报告排版、问卷主题预设和管理员运营数据。|Organize surveys in bulk, assign team tasks, subscribe to reports and customize layouts. New survey themes and platform metrics.|一括整理、タスクの割り当て、週報と月報の購読、レポートの書式、テーマと運営指標に対応しました。|일괄 관리, 작업 배정, 보고서 구독, 레이아웃, 설문 테마 및 운영 지표를 지원합니다.|Gérez les enquêtes par lots, attribuez des tâches et abonnez-vous aux rapports. Nouveaux thèmes, mises en page et indicateurs.|Organiza encuestas por lotes, asigna tareas y suscríbete a informes. Nuevos temas, diseños e indicadores.
+报告对比、逻辑视图与大屏设置|Report comparisons, logic maps and display settings|レポート比較・分岐図・表示設定|보고서 비교, 분기 지도 및 화면 설정|Comparaison, parcours et affichage|Comparación, rutas y visualización
 并排查看两期报告，试走问卷分支，自定义大屏布局与轮播，在团队动态中定位问卷。|Compare two reports, trace survey paths, customize the live dashboard and find surveys in team activity.|2期間の比較、分岐の確認、モニター設定とチーム履歴からの移動に対応しました。|기간 비교, 설문 경로 확인, 대시보드 설정 및 팀 활동 검색을 지원합니다.|Comparez deux périodes, testez les parcours, configurez le tableau et retrouvez les enquêtes de votre équipe.|Compara dos períodos, prueba rutas, configura el panel y encuentra encuestas en la actividad del equipo.
 大屏设置|Display settings|モニター設定|화면 설정|Affichage|Pantalla
 大屏布局|Dashboard layout|レイアウト|레이아웃|Disposition|Diseño

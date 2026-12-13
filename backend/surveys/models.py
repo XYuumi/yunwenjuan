@@ -51,6 +51,14 @@ def upload(value,signature):
     return value['name'],mime,data
 
 
+DESIGN_VALUES = {
+    'shape': ('soft', 'round', 'crisp'),
+    'spacing': ('normal', 'airy', 'compact'),
+    'align': ('left', 'center'),
+    'position': ('center', 'top', 'bottom'),
+}
+
+
 def custom_schema(body):
     qs=body.get('questions')
     check(valid_text(body.get('title'),64) and type(qs)==list and 1<=len(qs)<=30,'请填写标题，并设置 1 至 30 道题')
@@ -62,6 +70,7 @@ def custom_schema(body):
     accent,font,cover,back=(design.get(k,'') for k in ('accent','font','cover','back'))
     check(font in ('','sans','serif','mono') and back in ('','mist','paper','dots','plain'))
     check(type(accent)==str and (not accent or re.fullmatch(r'#[0-9a-fA-F]{6}',accent)) and type(cover)==str)
+    check(all(design[k] in values for k,values in DESIGN_VALUES.items() if k in design))
     items=[]
     total_bytes=len(decode_blob(cover,163840,('image/jpeg','image/png'))[1]) if cover else 0
     for i,q in enumerate(qs,1):
@@ -105,6 +114,8 @@ def custom_schema(body):
     schema=dict(title=body['title'],intro=intro,theme=theme,steps=[dict(name='问卷内容',questions=items)],total=len(items))
     if design:
         schema['design']=dict(accent=accent,font=font,cover=cover,back=back)
+        # Keep older designs intact when reopening snapshots or saving a copy.
+        schema['design'].update({k:design[k] for k in DESIGN_VALUES if k in design})
     return schema
 
 

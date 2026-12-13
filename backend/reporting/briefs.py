@@ -9,7 +9,7 @@ import time
 
 from backend.collaboration import teams
 from backend.platform import operations
-from backend.reporting import stats,reminders
+from backend.reporting import stats,reminders,subscriptions
 from backend.surveys import studio
 from backend.surveys.models import check, Problem, canonical
 
@@ -113,14 +113,16 @@ def generate(db, kind, today):
                       (SELECT id FROM brief_editions WHERE kind=? AND mode=? ORDER BY start DESC LIMIT 12)""",
                    (kind,mode,kind,mode))
         event = '问卷周报已生成' if mode=='week' else '问卷月报已生成'
-        operations.notify(db,owner,event,kind)
+        if subscriptions.cadence(db,owner,kind) in (mode,'both'):
+            operations.notify(db,owner,event,kind)
         if opt['shared'] and not stats.context(db,kind)[0]:
             for pid, in db.execute('SELECT project FROM team_forms WHERE kind=?',(kind,)):
                 teams.log(db,pid,owner,event,kind)
                 for member, in db.execute('SELECT user FROM team_members WHERE project=?',(pid,)):
                     p = teams.membership(db,member,pid)
                     if p and teams.attached(db,p,kind) and teams.effective(db,p,kind)['permissions']['stats']:
-                        teams.notify(db,pid,member,owner,event)
+                        if subscriptions.cadence(db,member,kind,pid) in (mode,'both'):
+                            teams.notify(db,pid,member,owner,event)
 
 
 def tick(connect):

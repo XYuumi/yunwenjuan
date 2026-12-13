@@ -7,7 +7,7 @@
 #skinSample>div,#logicCards section{border-radius:14px;padding:16px;border:1px solid var(--line);overflow-wrap:anywhere}
 #skinSample h2{color:var(--brand);font-size:21px;margin:8px 0}
 .sample115{display:inline-block;margin-top:12px;padding:8px 18px;border-radius:9px;background:var(--action,var(--brand));color:white}
-:root[data-theme=dark] .sample115{color:#14233b}
+:root[data-theme=dark] .custom115 .sample115,:root[data-theme=dark] .skin115.custom115 .primary:not(:disabled){color:#14233b}
 #skinSample{margin-top:14px}
 #skinPanel input[type=file][hidden]{display:none}
 #logicCards{max-height:55dvh;overflow:auto;overscroll-behavior:contain;margin:12px 0}
@@ -25,3 +25,62 @@ html .skin115.custom115{--brand:var(--ink115);--deep:var(--ink115);--action:var(
 .cover115{display:block;width:100%;max-height:250px;aspect-ratio:3.6/1;border-radius:12px;object-fit:cover;margin:14px auto}
 #skinSample .cover115{max-height:110px;margin:0}
 @media(max-width:480px){.skinLine{gap:8px}.skinLine>*{flex-basis:105px}.tools115 button{padding:8px;font-size:13px}.cover115{aspect-ratio:3/1}}
+
+#skinJump{display:none}
+dialog.themeDialog118{width:min(910px,95vw);max-height:94dvh;padding:24px;overflow:auto}
+#skinPanel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.16fr);gap:22px;align-items:start;margin-top:12px}
+#skinPanel>*{min-width:0}
+#skinPanel .skinControls .spread{gap:12px}
+#skinPanel .skinControls .spread b{overflow-wrap:anywhere}
+#skinPanel .skinControls button{white-space:normal;overflow-wrap:anywhere;line-height:1.3;min-width:0}
+#skinPanel .skinControls .btns{flex-wrap:wrap}
+#skinPanel .skinControls .btns button{padding:8px 12px;flex:1 1 125px}
+#skinPanel .skinControls .btns button svg{flex:none}
+#skinPanel .skinPresets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 18px}
+#skinPanel .skinPresets button{position:relative;padding:10px 8px;gap:6px;flex-direction:column;font-size:13px;border-radius:11px}
+#skinPanel .skinPresets i{display:block;border-radius:8px;width:100%;height:22px;background:linear-gradient(118deg,var(--tone) 0 56%,color-mix(in srgb,var(--tone) 55%,white) 56% 77%,color-mix(in srgb,var(--tone) 15%,white) 77%);background-color:var(--tone)}
+#skinPanel .skinPresets svg{position:absolute;top:14px;left:14px;color:white;opacity:0}
+#skinPanel .skinPresets [aria-pressed=true]{border-color:var(--brand);background:var(--soft);color:var(--brand)}
+#skinPanel .skinPresets [aria-pressed=true] svg{opacity:1}
+#skinPanel .skinFields{display:grid;gap:13px;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:16px}
+#skinPanel .skinFields label:not([hidden]){display:flex;flex-direction:column;justify-content:space-between;gap:6px;min-width:0;margin:0;overflow-wrap:anywhere;font-size:14px}
+#skinPanel .skinFields label[hidden]{display:none}
+#skinPanel .skinFields select{width:100%;text-overflow:ellipsis;min-width:0}
+#skinPanel .skinHue span{min-width:0;display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:9px;min-height:40px;padding:0 6px}
+#skinPanel .skinHue output{font-size:13px;font-family:monospace}
+#skinPanel #skinColor{width:34px;min-width:0;height:30px;padding:0;border:0;background:none;flex-shrink:1}
+#skinPanel #skinSample{position:sticky;top:0;z-index:1;margin:0;border-radius:15px;background:var(--bg);padding:14px}
+#skinPanel #skinSample>div{background-color:var(--panel,white);box-shadow:0 4px 18px #16366c0c;line-height:1.55}
+#skinSample>div>span{font-size:13px;color:var(--muted)}
+#skinSample>div>span:empty{display:none}
+#skinSample .skinExample{display:grid;gap:7px;font-size:14px}
+#skinSample .skinExample em{font-style:normal;color:var(--brand)}
+#skinSample .skinExample span{padding:8px 12px;border:1px solid var(--line);border-radius:8px;line-height:1.5}
+#skinSample .skinExample span:first-of-type{color:var(--brand);background:var(--soft);border-color:var(--brand)}
+#skinSample :is(h2,.skinExample span,.skinExample b){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#skinSample .skinExample span{-webkit-line-clamp:1}
+.skin115{--space118:26px;--curve118:9px}
+.skin115[data-spacing=airy]{--space118:36px}
+.skin115[data-spacing=compact]{--space118:16px}
+.skin115[data-shape=round]{--curve118:22px}
+.skin115[data-shape=crisp]{--curve118:3px}
+.skin115[data-align=center]>:is(h1,h2,#docTitle){text-align:center}
+.skin115[data-position=top]>.cover115{object-position:50% 0}
+.skin115[data-position=bottom]>.cover115{object-position:50% 100%}
+.skin115 .question{padding-block:var(--space118)}
+#skinSample .skinExample{padding-top:calc(.75 * var(--space118))}
+.skin115 :is(.options label,textarea,input[type=text],input[type=number],select,#next,#prev,.previewNav button,.cover115,.sample115),#skinSample .skin115 .skinExample span{border-radius:var(--curve118)}
+@media(max-width:740px){
+ dialog.themeDialog118{padding:16px}
+ #skinJump{display:inline-flex;margin-bottom:8px}
+ #skinPanel{grid-template-columns:minmax(0,1fr);gap:10px}
+ #skinPanel #skinSample{padding:6px;position:static}
+ #skinPanel .skinFields{gap:9px}
+ #skinSample .cover115{max-height:72px}
+ #skinPanel .skinControls .spread{gap:6px}
+ #skinPanel .skinControls .spread button{max-width:55%}
+}
+@media(max-width:400px){
+ #skinPanel .skinFields .skinHue output{font-size:11px}
+ #skinPanel .skinControls .btns button{flex-basis:105px;padding:7px}
+}

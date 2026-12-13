@@ -1,6 +1,6 @@
 'use strict'
 const runningVersion=document.querySelector('meta[name=application-version]').content
-const consoleRoutes={releases:()=>releaseManager(),trash:studioTrashView,favorites:()=>studioFavorites(),inbox:inboxPage,health:healthPage,policy:policyPage,journal:journalPage,cases:casePage}
+const consoleRoutes={metrics:()=>center118.metrics(),releases:()=>releaseManager(),trash:studioTrashView,favorites:()=>studioFavorites(),inbox:inboxPage,health:healthPage,policy:policyPage,journal:journalPage,cases:casePage}
 function studioTrashView(){studioTrash()}
 const opsDate=(days=0)=>new Date(clock()+28800000+days*86400000).toISOString().slice(0,10)
 const soonKeys=()=>owned.filter(k=>{const f=session.forms[k];return !f.paused&&!expired(f.deadline)&&timeOf(f.deadline)<clock()+3*86400000})
@@ -132,16 +132,8 @@ function decideRequest(id,state){
 async function inboxPage(){
  const [rows,teams]=await Promise.all([api('inbox'),platform?null:api('teams',{action:'list'})])
  if(view!=='inbox')return
- work().innerHTML=heading('消息中心','<button id="onlyUnread" aria-pressed="false">只看未读</button><button id="readAll">全部标为已读</button>')+teamWorkspace.inbox(teams)+`<section class="box">${soonKeys().map(k=>opLink('forms','CalendarClock',titles[k],fmt(deadline(k)),'&due=1')).join('')}${rows.map(r=>`<a class="opLine" data-inbox-id="${r.id}" data-seen="${r.seen}" href="${r.title.startsWith('收到新的')&&platform?route('cases'):r.title.endsWith('申请查看问卷结果')?route('approval'):r.kind&&session.forms[r.kind]?reportLink(r.kind):route('overview')}">${icon(r.seen?'Mail':'BellRing')}<span>${esc(r.title)}<small>${titles[r.kind]||''}　${r.created}</small></span>${r.seen?'':badge('未读')}</a>`).join('')||empty('暂无新的站内通知')}</section>`
- const unread=$('#onlyUnread')
- unread.onclick=()=>{
-  unread.ariaPressed=String(unread.ariaPressed!=='true')
-  const active=unread.ariaPressed==='true'
-  const messages=$$('[data-inbox-id]')
-  for(const a of messages)a.hidden=active&&a.dataset.seen==='1'
-  $('#allRead115')?.remove()
-  if(active&&!messages.some(a=>!a.hidden))unread.closest('.btns')?.parentElement?.insertAdjacentHTML('afterend','<p id="allRead115" role="status">暂无未读消息</p>')
- }
+ work().innerHTML=heading('消息中心',(platform?'':'<button id="subscribe118">报告订阅</button>')+'<button id="onlyUnread" aria-pressed="false">只看未读</button><button id="readAll">全部标为已读</button>')+center118.inboxTools()+'<div class="inbox118">'+teamWorkspace.inbox(teams)+`<section class="box">${soonKeys().map(k=>'<div class="inboxSoon118">'+opLink('forms','CalendarClock',titles[k],fmt(deadline(k)),'&due=1')+'</div>').join('')}${rows.map(r=>`<a class="opLine" data-inbox-id="${r.id}" data-seen="${r.seen}" href="${r.title.startsWith('收到新的')&&platform?route('cases'):r.title.endsWith('申请查看问卷结果')?route('approval'):r.kind&&session.forms[r.kind]?reportLink(r.kind):route('overview')}">${icon(r.seen?'Mail':'BellRing')}<span>${esc(r.title)}<small>${titles[r.kind]||''}　${r.created}</small></span>${r.seen?'':badge('未读')}</a>`).join('')}</section></div>`
+ center118.inbox(rows,teams)
  for(const a of $$('[data-inbox-id]'))a.onclick=async e=>{
   if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button||a.dataset.seen==='1')return
   e.preventDefault();e.stopPropagation()

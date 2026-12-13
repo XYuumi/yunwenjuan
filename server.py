@@ -11,7 +11,9 @@ from backend.reporting import insights
 from backend.reporting import history_import
 from backend.platform import site_config
 from backend.collaboration import teams, revisions
-from backend.reporting import briefs, reminders
+from backend.reporting import briefs, reminders, subscriptions
+from backend.platform import metrics
+from backend.surveys import organize
 from backend.collaboration import library
 from pathlib import Path
 import hashlib, hmac, ipaddress, json, os, re, secrets, sqlite3, threading, time
@@ -86,7 +88,7 @@ def setup():
                 db.execute("INSERT OR IGNORE INTO forms VALUES (?,'')",(kind,))
             elif db.execute("SELECT 1 FROM forms WHERE kind=?",(kind,)).fetchone():
                 raise RuntimeError(f'既有数据库缺少 {kind} 的配套工作簿，已停止启动，请核对数据目录。')
-        for module in (identity,operations,studio,distribute,insights,experience,locales,collection,bank,responses,stats,history_import,teams,revisions,briefs,library,reminders):
+        for module in (identity,operations,studio,distribute,insights,experience,locales,collection,bank,responses,stats,history_import,teams,revisions,briefs,library,reminders,subscriptions,metrics,organize):
             module.init(db)
         if not db.execute('SELECT 1 FROM config').fetchone():
             db.execute('INSERT INTO config VALUES (?)',(secrets.token_hex(32),))
@@ -244,6 +246,8 @@ class Handler(BaseHTTPRequestHandler):
             if user and db.execute("SELECT 1 FROM decisions d JOIN requests r USING(id) WHERE r.state='approved' AND d.until<>'' AND d.until<=? LIMIT 1",(now().strftime('%Y-%m-%dT%H:%M'),)).fetchone():
                 operations.expiry(db)
                 db.commit()
+            for module in (organize,subscriptions,metrics):
+                if module.handle(self,db,path,body,user,admin,post): return
             if library.handle(self,db,path,body,user,admin,post): return
             if reminders.handle(self,db,path,body,user,admin,post): return
             if briefs.handle(self,db,path,body,user,admin,post): return
@@ -414,7 +418,7 @@ class Handler(BaseHTTPRequestHandler):
                         f.update(author=owner or 'admin',online=num,migrated=migrated,original=META[k][2]-migrated if k in META else 0,
                                  total=definition['total'],created=created or '',quota=quota or 0)
 
-                return self.reply(dict(user=user,loginHint=identity.login_hint(db,user),teamUnread=teams.unread(db,user),forms=forms,preferences=experience.prefs(db,user),ops=operations.session(db,user,admin),studio=studio.summary(db,user,admin) if user and not admin else {},now=now().isoformat(),admin=admin,site=site_config.read(db)))
+                return self.reply(dict(user=user,loginHint=identity.login_hint(db,user),teamUnread=teams.unread(db,user),forms=forms,preferences=experience.prefs(db,user),ops=operations.session(db,user,admin),studio=organize.summary(db,user,admin) if user and not admin else {},now=now().isoformat(),admin=admin,site=site_config.read(db)))
             if path=='/api/guards' and post:
                 kind=body.get('kind')
                 db.execute('BEGIN IMMEDIATE')

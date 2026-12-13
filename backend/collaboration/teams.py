@@ -45,6 +45,23 @@ def init(db):
         id INTEGER PRIMARY KEY AUTOINCREMENT, project INTEGER NOT NULL, recipient TEXT NOT NULL,
         actor TEXT NOT NULL, event TEXT NOT NULL, created TEXT NOT NULL, seen INTEGER DEFAULT 0);
     CREATE INDEX IF NOT EXISTS team_inbox ON team_notices(recipient,seen,id);
+    CREATE TABLE IF NOT EXISTS team_threads(
+        id INTEGER PRIMARY KEY AUTOINCREMENT, project INTEGER NOT NULL, kind TEXT NOT NULL,
+        author TEXT NOT NULL, content TEXT NOT NULL, assignee TEXT NOT NULL,
+        done INTEGER NOT NULL DEFAULT 0, version INTEGER NOT NULL DEFAULT 1,
+        created TEXT NOT NULL, changed TEXT NOT NULL);
+    CREATE INDEX IF NOT EXISTS team_threads_by_form ON team_threads(project,kind,id);
+    CREATE TABLE IF NOT EXISTS team_notice_refs(
+        notice INTEGER PRIMARY KEY, thread INTEGER NOT NULL);
+    CREATE INDEX IF NOT EXISTS team_notice_thread ON team_notice_refs(thread);
+    CREATE TRIGGER IF NOT EXISTS team_thread_rename AFTER UPDATE OF name ON users BEGIN
+        UPDATE team_threads SET author=new.name WHERE author=old.name;
+        UPDATE team_threads SET assignee=new.name WHERE assignee=old.name;
+    END;
+    CREATE TRIGGER IF NOT EXISTS team_thread_cleanup AFTER DELETE ON published BEGIN
+        DELETE FROM team_notice_refs WHERE thread IN (SELECT id FROM team_threads WHERE kind=old.kind);
+        DELETE FROM team_threads WHERE kind=old.kind;
+    END;
     CREATE TABLE IF NOT EXISTS team_filters(
         id INTEGER PRIMARY KEY AUTOINCREMENT, project INTEGER, kind TEXT, author TEXT,
         name TEXT, payload TEXT, UNIQUE(project,kind,author,name));
@@ -77,8 +94,8 @@ def log(db, project, user, event, kind='', target=''):
 
 
 def notify(db, project, recipient, actor, event):
-    db.execute('INSERT INTO team_notices(project,recipient,actor,event,created) VALUES(?,?,?,?,?)',
-               (project,recipient,actor,event,operations.date()))
+    return db.execute('INSERT INTO team_notices(project,recipient,actor,event,created) VALUES(?,?,?,?,?)',
+               (project,recipient,actor,event,operations.date())).lastrowid
 
 
 def enabled(db,user):
@@ -244,9 +261,15 @@ def overview(db,user):
             p['forms'].append(info)
         p.update(activity_page(db,p,user))
         projects.append(p)
-    notices=[dict(r,read=bool(r['read'])) for r in db.execute("""SELECT n.id,n.event,n.project,p.name,n.actor,n.created,n.seen AS read
+    notices=[dict(r,read=bool(r['read'])) for r in db.execute("""SELECT n.id,n.event,n.project,p.name,n.actor,n.created,n.seen AS read,t.kind
                FROM team_notices n JOIN team_projects p ON p.id=n.project
+               LEFT JOIN team_notice_refs r ON r.notice=n.id
+               LEFT JOIN team_threads t ON t.id=r.thread AND t.project=n.project
                WHERE n.recipient=? ORDER BY n.id DESC LIMIT 100""",(user,))]
+    visible={(p['id'],f['kind']) for p in projects for f in p['forms'] if not f['paused']}
+    for n in notices:
+        if (n['project'],n['kind']) not in visible:
+            n.pop('kind')
     return dict(projects=projects,invites=invites,notifications=notices)
 
 
@@ -503,6 +526,71 @@ def report(db,user,action,b):
     return custom_export(None,headers,output),'问卷统计.xlsx'
 
 
+def thread(db,user,action,body):
+    """All current project members may discuss surveys they may preview.
+    Only owners can assign work. No survey answers are included in threads."""
+    pid,kind=body.get('project'),body.get('kind')
+    owner=authorize(db,user,pid,kind,'preview')
+    check(not studio.trashed(db,kind),DENIED,403)
+    if action=='thread':
+        scope=body.get('scope','all')
+        check(scope in ('all','comments','mine','open','done'))
+        sql=' FROM team_threads WHERE project=? AND kind=?'
+        args=[pid,kind]
+        if scope=='mine':
+            sql+=' AND assignee=? AND done=0'
+            args.append(user)
+        if scope=='comments':
+            sql+=" AND assignee=''"
+        if scope in ('open','done'):
+            sql+=" AND assignee<>'' AND done=?"
+            args.append(int(scope=='done'))
+        if 'before' in body:
+            sql+=' AND id<?'
+            args.append(check_id(body['before']))
+        rows=db.execute('SELECT id,author,content,assignee,done,version,created,changed'+sql+
+                        ' ORDER BY id DESC LIMIT 41',args).fetchall()
+        people=[]
+        if user==owner:
+            people=[owner]+[r[0] for r in db.execute("""
+                SELECT m.user FROM team_members m JOIN users u ON u.name=m.user
+                LEFT JOIN disabled d ON d.name=m.user
+                WHERE m.project=? AND m.token='' AND (m.expires='' OR m.expires>?)
+                AND d.name IS NULL ORDER BY m.user""",(pid,operations.date()[:16]))]
+        return dict(items=[dict(r) for r in rows[:40]],before=rows[39]['id'] if len(rows)>40 else None,
+                    people=people)
+    now=operations.date()
+    if action in ('comment','assign'):
+        content=body.get('content')
+        check(valid_text(content,600),'请输入 1 至 600 字的内容')
+        assignee=''
+        if action=='assign':
+            check(user==owner,FORBIDDEN,403)
+            assignee=body.get('assignee')
+            check(type(assignee) is str and membership(db,assignee,pid),'请选择有效项目成员',400)
+        tid=db.execute("""INSERT INTO team_threads(project,kind,author,content,assignee,created,changed)
+                        VALUES(?,?,?,?,?,?,?)""",(pid,kind,user,content.strip(),assignee,now,now)).lastrowid
+        recipient=assignee or owner
+        event='分派任务' if assignee else '发表评论'
+    else:
+        tid=check_id(body.get('id'))
+        row=db.execute("""SELECT * FROM team_threads WHERE project=? AND kind=? AND id=? AND assignee<>''""",
+                       (pid,kind,tid)).fetchone()
+        check(row and user in (owner,row['assignee']),FORBIDDEN,403)
+        version=check_id(body.get('version'))
+        done=body.get('done')
+        check(type(done) is bool)
+        check(row['version']==version and row['done']!=done,'内容已更新，请刷新重试',409)
+        db.execute('UPDATE team_threads SET done=?,version=version+1,changed=? WHERE id=?',(done,now,tid))
+        recipient=row['assignee'] if user==owner else owner
+        event='完成任务' if done else '重开任务'
+    log(db,pid,user,event,kind)
+    if recipient!=user and membership(db,recipient,pid):
+        notice=notify(db,pid,recipient,user,event)
+        db.execute('INSERT INTO team_notice_refs VALUES(?,?)',(notice,tid))
+    return dict(id=tid)
+
+
 def handle(h,db,path,body,user,admin,post):
     if path!='/api/teams':
         return False
@@ -511,12 +599,16 @@ def handle(h,db,path,body,user,admin,post):
     check(not admin,FORBIDDEN,403)
     action=body.get('action','list')
     check(type(action) is str)
+    if action in ('comment','assign','resolve'):
+        h.rate('team-post',30)
     if action in ('invite','export'):
         h.rate('teams-'+action,12)
     h.rate('teams',180)
-    db.execute('BEGIN' if action in ('preview','report','detail','activity') else 'BEGIN IMMEDIATE')
+    db.execute('BEGIN' if action in ('preview','report','detail','activity','thread') else 'BEGIN IMMEDIATE')
     check(enabled(db,user),DENIED,403)
-    if action=='activity':
+    if action in ('thread','comment','assign','resolve'):
+        result=thread(db,user,action,body)
+    elif action=='activity':
         p=membership(db,user,check_id(body.get('project')))
         check(p,FORBIDDEN,403)
         result=activity_page(db,p,user,body.get('before'))

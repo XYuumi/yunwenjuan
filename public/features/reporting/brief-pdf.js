@@ -1,9 +1,10 @@
 'use strict';
 // Render locally using the browser's own CJK fonts. Only aggregated fields are drawn.
-function downloadBriefPdf(s,range){
+function downloadBriefPdf(s,range,layout){
+ const hues=layout118.paletteOf(layout)
  const pages=[],canvas=document.createElement('canvas')
  canvas.width=1240;canvas.height=1754
- const ctx=canvas.getContext('2d'),ink='#12294e',blue='#285adb',muted='#526888'
+ const ctx=canvas.getContext('2d'),ink='#12294e',blue=hues[0],muted='#526888'
  const tr=t=>document.documentElement.lang==='zh-CN'?t:translateText(t)
  let y=0
  function text(t,x,top,size,color=ink,bold=false){
@@ -48,7 +49,7 @@ function downloadBriefPdf(s,range){
  if(s.previous!=null)metrics.push([tr('上期答卷'),s.previous])
  metrics.forEach(([k,v],i)=>{text(k,100+i*270,y+15,19,muted);text(v,100+i*270,y+56,32,blue,true)})
  y+=145
- if(s.days.length){
+ if(layout.trend&&s.days.length){
   const max=metrics[2][1],stride=1080/s.days.length
   text(tr('仅显示有答卷的日期'),80,y,22,muted)
   y+=165
@@ -62,17 +63,32 @@ function downloadBriefPdf(s,range){
   y+=106
  }
  for(const c of s.charts){
+  const type=layout.overrides[c.id]||layout.chart
+  if(layout.breaks)next()
   wrap('Q'+c.id+'   '+c.title,30,1060,ink,true,100)
   for(const g of c.groups||[c]){
    const avg=g.average!=null?'    '+tr('平均值')+' '+g.average+' '+(c.unit||''):''
    wrap((g.label?g.label+'   ':'')+tr('作答人数')+' '+g.answered+avg+(c.type==='rank'?'   '+tr('第一顺位'):''),23,1060,muted,false,60)
-   for(const o of g.options){
+   const ring=c.type!=='multi'&&layout118.ring(g,type)
+   if(ring){
+    fit(240)
+    let angle=-Math.PI/2
+    ctx.lineWidth=36
+    g.options.forEach((o,j)=>{
+     const end=angle+Math.PI*2*o.count/g.answered
+     ctx.beginPath();ctx.strokeStyle=hues[j%hues.length];ctx.arc(620,y+84,79,angle,end);ctx.stroke()
+     angle=end
+    })
+    ctx.textAlign='center';text(g.answered,620,y+92,25,ink,true);ctx.textAlign='left';y+=236
+   }
+   for(const [j,o] of g.options.entries()){
     if(y+62>1620){next();wrap('Q'+c.id+'   '+(g.label||c.title),24,1060,blue,true,60)}
     wrap(o.label,23,762,ink,false,22)
     const p=g.answered?o.count/g.answered:0
-    text(o.count,896,y-39,23,ink,true);text((100*p).toFixed(2)+'%',1040,y-39,23,blue)
-    box(80,y-22,1080,9,'#e5edfa');box(80,y-22,1080*p,9,blue)
-    y+=26
+    text(o.count,896,y-39,23,ink,true);text(g.answered?(100*p).toFixed(2)+'%':'—',1040,y-39,23,blue)
+    if(ring)box(852,y-55,16,16,hues[j%hues.length])
+    if(type==='table'||ring){box(80,y-22,1080,1,'#dce4ef');y+=9}
+    else{box(80,y-22,1080,9,'#e5edfa');box(80,y-22,1080*p,9,blue);y+=26}
    }
    y+=18
   }

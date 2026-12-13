@@ -24,7 +24,7 @@ function releaseArchive(){
   if(i===1&&archive)return plannedArchive(archive)
   if(i===2){
    const items=[
-    ["1.18", "报告订阅", "Report subscriptions", "按项目选择想接收的报告和提醒。", "Choose reports and reminders per project."]]
+    ["1.19", "问卷版本对比", "Survey version comparison", "查看两次修改间的题目和规则变化。", "Review question and logic changes between versions."]]
    body.innerHTML=`<h2>开发计划</h2><p class="archiveNote">${L('以下为拟开发方向，具体功能和发布时间可能调整。','Proposed features and timing may change.')}</p>`+items.map(([v,cn,en,desc,detail])=>`<article class="releaseItem"><div><span>v${v}</span></div><div class="releaseText"><b>${L(cn,en)}</b><p>${L(desc,detail)}</p></div></article>`).join('')
    return
   }

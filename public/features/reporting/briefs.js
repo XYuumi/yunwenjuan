@@ -63,6 +63,7 @@ const briefsUI=(()=>{
  }
  function mount(root,scope){
   let edition,pair,calendar,seq=0
+  const layout=layout118.read(scope.kind)
   const team=!!scope.project,stop=new AbortController()
   if(team){
    const prior=disposeView
@@ -103,10 +104,13 @@ const briefsUI=(()=>{
      ${d.editions.length>=2?'<button id="brCompare">跨期对比</button>':''}
      ${!team&&!edition&&!scope.serials?'<button id="liveScreen">数据大屏</button>':''}
      ${team?'<button id="brLink">复制看板链接</button>':''}
+     <button id="brLayout">图表与排版</button>
      ${d.manage?`<button id="brSettings">${icon('Settings',16)}自定义看板</button>`:''}
      ${d.canExport?`<button class="primary" id="brPdf">${icon('Download',16)}导出 PDF</button>`:''}</div></div>
      <p class="hint">${edition?'往期报告包含当期全部在线答卷，不受当前筛选影响。':'看板仅展示汇总数据，不含答卷原文。'}</p>
      ${timeline(s)}<div class="brGrid">${s.charts.map(chart).join('')}</div>`
+    layout118.decorate(root,s,layout)
+    root.querySelector('#brLayout').onclick=()=>layout118.edit(root,s,scope.kind,layout)
     const screen=root.querySelector('#liveScreen')
     if(screen)screen.onclick=()=>wall117.screen(scope.kind)
     const instant=root.querySelector('#brInstant')
@@ -134,7 +138,7 @@ const briefsUI=(()=>{
      const b=e.currentTarget;b.disabled=true
      try{
       const data=await request('pdf')
-      if(b.isConnected)downloadBriefPdf(data.summary,edition?s.start+' – '+s.end:tr(options[0][1]))
+      if(b.isConnected)downloadBriefPdf(data.summary,edition?s.start+' – '+s.end:tr(options[0][1]),layout)
      }catch(err){toast(err.message);if(err.status===403)load()}
      finally{b.disabled=false}
     }

@@ -21,9 +21,10 @@ for(const role of ['admin','survey_owner','guest']){
  const shot=async(name,el)=>{if(!process.env.SURVEY_SCREENSHOTS)return;const opts={path:path.join(process.env.SURVEY_SCREENSHOTS,name+'.png'),animations:'disabled'};if(el)await page.locator(el).screenshot(opts);else await page.screenshot(opts)}
  if(role==='guest'){
   await page.waitForSelector('.releaseItem')
-  assert.equal(await page.locator('.releaseItem').count(),17)
+  assert.equal(await page.locator('.releaseItem').count(),18)
   const entries=()=>page.locator('.releaseItem').evaluateAll(rows=>Object.fromEntries(rows.map(n=>[n.querySelector('span').textContent,n.querySelector('time').dateTime])))
   const released=await entries()
+  assert.equal(released['v1.18.0'],'2026-12-14')
   assert.equal(released['v1.17.0'],'2026-12-14')
   assert.equal(released['v1.16.0'],'2026-12-14')
   assert.equal(released['v1.15.0'],'2026-12-14')
@@ -34,17 +35,17 @@ for(const role of ['admin','survey_owner','guest']){
   assert.equal(released['v1.11.1'],'2026-12-10')
   assert.equal(released['v1.11.0'],'2026-12-07')
   await page.locator('[data-feed="1"]').click()
-  assert.equal(await page.locator('.releaseItem').count(),34)
+  assert.equal(await page.locator('.releaseItem').count(),35)
   const calendar=await entries(); for(const v in released)assert.equal(released[v],calendar[v]);assert.equal(calendar['v1.3.0'],'2025-09-11');assert.equal(released['v1.2.0'],'2025-07-19');assert.equal(released['v1.0.0'],'2025-06-24')
   await shot('timeline','#guideText .releaseItem:first-child')
   await page.locator('[data-year="2025"]').click()
   assert.equal(await page.locator('.releaseItem').count(),7)
   await shot('history')
   await page.locator('[data-year="2026"]').click()
-  assert.equal(await page.locator('.releaseItem').count(),27)
+  assert.equal(await page.locator('.releaseItem').count(),28)
   await page.setViewportSize({width:320,height:760})
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
-  console.log('PASS timeline 34 records, 2025 & 2026')
+  console.log('PASS timeline 35 records, 2025 & 2026')
   await ctx.close()
   continue
  }

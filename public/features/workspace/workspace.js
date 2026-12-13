@@ -19,7 +19,7 @@ function workspace(next,sameDesk){
  ['forms','Files',platform?'全部问卷':'我的问卷'],
  ...(!platform?[['create','FilePlus2','创建问卷']]:[]),
  ['results','ChartPie','统计分析'],['records','Table2','答卷明细'],
- ['approval','ShieldCheck','权限审批'],...(platform?[['users','UsersRound','用户管理'],['cases','MessageSquare','反馈与举报'],['journal','FileClock','操作日志'],['site','Monitor','网站设置'],['policy','SlidersHorizontal','平台策略'],['releases','FileClock','版本管理'],['health','Activity','系统维护']]:[['teams','UsersRound','团队项目'],['shared','Share2','与我共享'],['favorites','Star','模板收藏'],['trash','Trash2','回收站']]),
+ ['approval','ShieldCheck','权限审批'],...(platform?[['metrics','ChartBar','运营数据'],['users','UsersRound','用户管理'],['cases','MessageSquare','反馈与举报'],['journal','FileClock','操作日志'],['site','Monitor','网站设置'],['policy','SlidersHorizontal','平台策略'],['releases','FileClock','版本管理'],['health','Activity','系统维护']]:[['teams','UsersRound','团队项目'],['shared','Share2','与我共享'],['favorites','Star','模板收藏'],['trash','Trash2','回收站']]),
  ['inbox','Bell','消息中心'],['account','Settings','账号安全']]
  if(!navItems.some(x=>x[0]===view))view='overview'
  const name=platform?'平台管理员':esc(session.user),label=navItems.find(x=>x[0]===view)[2]
@@ -305,7 +305,10 @@ function listForms(keys,shared=false){
  for(const button of $$('#formList :is([data-manage],[data-organize])')){
   const organize=button.onclick,k=button.dataset.manage||button.dataset.organize
   button.onclick=()=>{
-   if(organize)organize()
+   if(organize){
+    organize()
+    $('#studioFolders').innerHTML=organize118.names('folder').map(name=>`<option value="${esc(name)}"></option>`).join('')
+   }
    else popup('管理问卷',`<h3 data-raw>${titles[k]}</h3><div class="btns">${view==='forms'?`<button data-transfer="${k}">${icon('UserRoundCheck',17)}转交问卷</button>`:''}</div>`)
    const group=modal.querySelector('.btns')
    group.classList.add('formManage')
@@ -333,12 +336,15 @@ function catalog(shared=false){
  const keys=shared?kinds.filter(k=>!session.forms[k].owner&&session.forms[k].request):params.has('due')?soonKeys():owned
  work().innerHTML=heading(shared?'与我共享':platform?'全部问卷':'我的问卷',shared?'<button id="requestLink">申请访问</button>':platform?'':createBtn)+`<section class="box"><div class="filters">${searchBox('搜索问卷名称或发布者')}<select id="filter" aria-label="状态">${optionsHTML(['全部状态',...(shared?Object.values(states):['收集中','未开放','已暂停','已过期','已满额',...(platform?['回收站']:[])])].map(v=>[v,v]))}</select>
  <select id="order" aria-label="排序"><option>最新发布</option><option>答卷最多</option></select></div>${platform?batchBar():!shared?studioToolbar():''}<div id="formList"></div></section>`
+ let organizer
  function refresh(){
   const x=$('.search input').value.trim().toLowerCase(),s=$('#filter').value
-  let items=keys.filter(k=>{const f=session.forms[k];return (f.title+(f.author||'')).toLowerCase().includes(x)&&(s==='全部状态'||s===(shared?states[f.request?.state]:statusOf(f)))})
+  let items=keys.filter(k=>{const f=session.forms[k];return (organizer?organize118.match(k,x):(f.title+(f.author||'')).toLowerCase().includes(x))&&(s==='全部状态'||s===(shared?states[f.request?.state]:statusOf(f)))})
   if($('#order').selectedIndex)items.sort((a,b)=>(session.forms[b].online+session.forms[b].original)-(session.forms[a].online+session.forms[a].original))
   try{sessionStorage.setItem(memoryKey,JSON.stringify([$('.search input').value,$('#filter').value,$('#order').selectedIndex,$('#studioFolder')?.value,$('#studioTag')?.value]))}catch{}
-  listForms(platform||shared?items:studioFilter(items),shared)
+  const visible=platform||shared?items:studioFilter(items)
+  listForms(visible,shared)
+  organizer?.rows(visible)
   if(platform)syncBatch()
   const changed=x||s!=='全部状态'||$('#studioFolder')?.value||$('#studioTag')?.value
   if(changed){
@@ -356,7 +362,7 @@ function catalog(shared=false){
   }
  }
  if(platform)bindBatch()
- else if(!shared)bindStudioToolbar(refresh)
+ else if(!shared){bindStudioToolbar(refresh);organizer=organize118.mount(refresh)}
  try{
   const saved=JSON.parse(sessionStorage.getItem(memoryKey))
   if(Array.isArray(saved)){

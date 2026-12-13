@@ -20,6 +20,8 @@ jobs:
         run: |
           python -B tests/standalone.py
           python -B tests/teams.py
+          python -B tests/organize.py
+          python -B tests/design118.py
           python -B tests/revisions.py
       - name: Browser flows with disposable accounts
         run: |

@@ -1,0 +1,34 @@
+#orgBar:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:12px 14px;border-radius:12px;background:var(--soft);margin:12px 0}
+#orgBar label{display:flex;align-items:center;gap:8px;margin:0;font-size:14px}
+#orgBar output{margin-right:auto;color:var(--muted);font-size:13px}
+#orgBar button,.orgLine button,.orgChoices button{font-size:13px;min-height:34px;white-space:normal;padding:6px 11px}
+#orgBar #orgAll,#formList .orgPick{width:18px;height:18px;min-height:18px;margin:0;flex:none;cursor:pointer}
+#formList .formRow:has(.orgPick)>.spot{display:none}
+#formList .formRow:has(.orgPick:checked){background:var(--soft);border-radius:10px;box-shadow:0 0 0 6px var(--soft)}
+#formList:not(.studioCards) .formRow:has(.orgPick)+.formRow{margin-top:12px}
+#orgManager .btns,.orgLine,.orgChoices{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#orgManager .btns,#orgForm .hint{margin:14px 0}
+#orgManager .btns button{white-space:normal}
+#orgCreate{margin-left:auto}
+.orgLine{padding:12px 0;border-bottom:1px solid var(--line)}
+.orgLine b{flex:1 1 110px;font-size:14px}
+.orgLine b,.orgChoices button,#orgForm strong{overflow-wrap:anywhere;min-width:0;max-width:100%}
+.orgChoices{max-height:28vh;overflow:auto;margin:12px 0}
+#orgForm .orgChoices button{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+#orgForm .orgChoices button:hover{border-color:var(--brand)}
+#orgForm .wide{margin-top:14px}
+.desk #formList.studioCards .formRow .rowCount{max-width:100%;flex-wrap:wrap;overflow-wrap:anywhere;text-align:left}
+.desk #formList.studioCards .rowCount a{max-width:100%;white-space:normal}
+@media(max-width:600px){
+ #orgBar:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #orgBar button{min-height:40px;overflow-wrap:anywhere;height:100%}
+ #orgBar #orgMove{grid-column:1/-1}
+ #orgBar output{justify-self:end;margin:0}
+ #orgBar label{overflow-wrap:anywhere;min-width:0}
+ #orgManager .orgLine b{flex:1 1 100%}
+ .desk .studioTools:has(#orgBatch)>button{flex:1 1 38%;white-space:normal;padding:7px;min-height:40px;overflow-wrap:anywhere}
+ .desk .studioTools:has(#orgBatch) select{flex:1 1 40%;min-width:0}
+}
+@media(max-width:430px){
+ html:is(:lang(en),:lang(es),:lang(fr)) .desk .studioTools:has(#orgBatch) select{flex:1 1 100%;max-width:100%}
+}

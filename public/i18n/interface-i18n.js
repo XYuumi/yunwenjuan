@@ -3235,6 +3235,7 @@
   "，精确到秒。可只填 IP 或提交时间，填写同一天的开始时间和提交时间，系统会自动计算填写时长。空白字段保留原值。":[". IP 및 제출 시간은 별도로 가져올 수 있습니다. 기간을 계산하기 위해 동일한 날짜에 두 번 입력합니다. 공백 필드는 기존의 값을 유지합니다.",". Les IP et les délais de soumission peuvent être importés séparément. Entrez les deux fois à la même date pour calculer la durée.",". Los IPs y los tiempos de envío pueden ser importados por separado. Ingrese ambos tiempos en la misma fecha para calcular la duración."]
  }
  const published={
+  "1.18.0":["问卷整理、团队任务与报告订阅", "批量整理问卷，分派团队任务，订阅周报和月报。新增报告排版、问卷主题预设和管理员运营数据。"],
   "1.17.0":["报告对比、逻辑视图与大屏设置", "并排查看两期报告，试走问卷分支，自定义大屏布局与轮播，在团队动态中定位问卷。"],
   "1.16.0":["发布检查、答卷复核与数据大屏", "检查题目与跳题路径，按提示复核答卷。新增自动刷新大屏、多语言分享链接和日志筛选导出。"],
   "1.15.0":["团队模板、问卷设计与收集提醒", "复用项目模板，自定义问卷封面与跳题逻辑。支持收集提醒、地区分组和填写时长分析。"],

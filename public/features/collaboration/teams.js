@@ -4,7 +4,7 @@ const teamWorkspace=(()=>{
  const roles={owner:'所有者',editor:'项目编辑',analyst:'分析员',viewer:'只读成员'}
  const grantNames={edit:'编辑草稿',publish:'发布修改',stats:'查看汇总',individual:'查看单份答卷',text:'查看开放题原文',ip:'查看 IP',export:'导出 Excel'}
  const members={active:'已加入',expired:'已过期',pending:'待接受'}
- const labels={forms:'项目问卷',templates:'团队模板库',members:'项目成员',activity:'项目动态'}
+ const labels={forms:'项目问卷',templates:'团队模板库',members:'项目成员',discuss:'讨论与任务',activity:'项目动态'}
  const entries=Object.entries
  const href=(id,tab='forms')=>route('teams')+(id?'&project='+id+'&section='+tab:'')
  const reportUrl=(id,kind,filter)=>href(id)+'&report='+encodeURIComponent(kind)+(filter?'&filter='+filter:'')
@@ -141,8 +141,8 @@ const teamWorkspace=(()=>{
   return `<section class="box tmInbox"><div class="spread"><h3>团队消息</h3><a href="${href()}" class="link">团队项目 ${icon('ChevronRight',16)}</a></div>${data.notifications.map(n=>{
    const invitation=data.invites.find(i=>i.project===n.project)
    const project=data.projects.find(p=>p.id===n.project)
-   const url=invitation?href()+'&invite='+invitation.id:project?href(project.id,'activity'):href()
-   return `<a class="opLine" data-inbox-id="${n.id}" data-team-notice data-seen="${Number(n.read)}" href="${esc(url)}">${icon(n.read?'Mail':'BellRing')}<span>${esc(n.event)}<small>${user(n.name)} · ${user(n.actor)} · ${esc(n.created)}</small></span>${n.read?'':badge('未读')}</a>`
+   const url=invitation?href()+'&invite='+invitation.id:project&&n.kind?href(project.id,'discuss')+'&survey='+encodeURIComponent(n.kind):project?href(project.id,'activity'):href()
+   return `<a class="opLine" data-inbox-id="${n.id}" data-team-notice data-team-event="${esc(n.event)}" data-team-task="${Number(['分派任务','完成任务','重开任务'].includes(n.event))}" data-seen="${Number(n.read)}" href="${esc(url)}">${icon(n.read?'Mail':'BellRing')}<span>${esc(n.event)}<small>${user(n.name)} · ${user(n.actor)} · ${esc(n.created)}</small></span>${n.read?'':badge('未读')}</a>`
   }).join('')}</section>`
  }
  function invitations(data){
@@ -178,7 +178,7 @@ const teamWorkspace=(()=>{
    <article class="tmRow tmForm">
     <div class="tmHead">${title(`<h3 data-raw>${esc(f.title)}</h3>${f.paused?'<small>问卷已暂停共享</small>':formTags(f)}`,['FileText','ChartColumnBig','ClipboardList','ListChecks'][i%4])}
      <div class="btns">
-     ${!f.paused?`<button data-preview-team="${i}">${icon('Eye',15)}预览</button>
+     ${!f.paused?`<a class="btn" data-tm-discuss href="${esc(href(p.id,'discuss')+'&survey='+encodeURIComponent(f.kind))}">讨论与任务</a><button data-preview-team="${i}">${icon('Eye',15)}预览</button>
       ${!preset(f.kind)&&f.permissions.edit?`<button data-history-team="${i}">${icon('FileClock',15)}修订历史</button>${f.editable?`<a class="btn" href="/create?edit=${esc(f.kind)}&project=${p.id}">${icon('SquarePen',15)}编辑草稿</a>`:''}`:''}
       ${f.permissions.stats?`<a class="primary" href="${esc(reportUrl(p.id,f.kind))}">${icon('ChartPie',15)}查看汇总</a><a class="btn" href="${esc(reportUrl(p.id,f.kind)+'&board=1')}">数据看板</a>`:''}`:''}
       ${owner&&!preset(f.kind)&&!f.noCopy&&!f.paused?`<button data-template-team="${i}">${f.template?'编辑分类':'存为模板'}</button>`:''}
@@ -272,11 +272,11 @@ const teamWorkspace=(()=>{
     <div class="btns"><button class="plain" id="tmRefresh" aria-label="刷新">${icon('RefreshCw',16)}</button>
     ${owner?`<button class="soft" id="tmInvite">${icon('UserPlus',16)}邀请成员</button><button class="primary" id="tmAttach">${icon('Plus',17)}加入问卷</button>`:''}</div>
    </div>
-   <nav class="tmTabs">${entries(labels).map(([k,v])=>`<a href="${href(p.id,k)}" ${k===tab?'aria-current="page"':''}>${v}${k==='activity'||k==='templates'||k==='members'&&!owner?'':' <span>'+(k==='forms'?p.forms.length:p.members.length+1)+'</span>'}</a>`).join('')}</nav>
+   <nav class="tmTabs">${entries(labels).map(([k,v])=>`<a href="${href(p.id,k)}" ${k===tab?'aria-current="page"':''}>${v}${k==='activity'||k==='discuss'||k==='templates'||k==='members'&&!owner?'':' <span>'+(k==='forms'?p.forms.length:p.members.length+1)+'</span>'}</a>`).join('')}</nav>
    <div id="tmPanel"></div></section>`
   $('#tmRefresh').onclick=()=>refreshView()
   if(owner){$('#tmInvite').onclick=()=>assign(p);$('#tmAttach').onclick=()=>attach(p)}
-  ;({forms,templates:projects115.templates,members:memberList,activity})[tab](p,$('#tmPanel'),owner)
+  ;({forms,templates:projects115.templates,members:memberList,discuss:(p,body,owner)=>team118.mount(p,body,owner,call,href),activity})[tab](p,$('#tmPanel'),owner)
  }
  return {render,inbox,shareControl}
 })()
@@ -284,6 +284,27 @@ const teamWorkspace=(()=>{
 // These terms are registered alongside the other deferred UI language packs.
 ;(()=>{
  const terms=new Map([
+  ["提交内容",["Post","投稿","게시","Publier","Publicar"]],
+  ["讨论与任务",["Discussion & tasks","コメントとタスク","토론 및 작업","Discussion et tâches","Debate y tareas"]],
+  ["发表评论",["Post a comment","コメント投稿","댓글 작성","Commenter","Comentar"]],
+  ["分派任务",["Assign task","タスクを割り当てる","작업 할당","Attribuer une tâche","Asignar tarea"]],
+  ["执行人",["Assignee","担当者","담당자","Responsable","Responsable"]],
+  ["完成任务",["Complete task","完了にする","작업 완료","Terminer","Completar tarea"]],
+  ["重开任务",["Reopen task","再開する","작업 다시 열기","Rouvrir","Reabrir tarea"]],
+  ["全部动态",["All entries","すべての投稿","전체 활동","Toutes les entrées","Todas las entradas"]],
+  ["仅评论",["Comments only","コメントのみ","댓글만","Commentaires","Solo comentarios"]],
+  ["我的待办",["My open tasks","自分の未完了タスク","내 미완료 작업","Mes tâches en cours","Mis pendientes"]],
+  ["待处理",["Open","未完了","대기 중","En attente","Pendiente"]],
+  ["已完成",["Completed","完了","완료","Terminé","Completado"]],
+  ["筛选",["Filter","絞り込み","필터","Filtrer","Filtrar"]],
+  ["讨论内容",["Message","内容","내용","Message","Mensaje"]],
+  ["写下讨论内容或工作要求",["Write a comment or describe a task","コメントや作業内容を入力","의견이나 업무 내용을 적어 주세요","Ajoutez un commentaire ou décrivez la tâche","Comenta o describe una tarea"]],
+  ["项目成员可见，请勿填写答卷隐私信息。",["Visible to project members. Omit private response data.","メンバーに公開されます。回答者の個人情報を含めないでください。","프로젝트 구성원에게 공개됩니다. 개인 정보를 제외하세요.","Visible par les membres. Évitez les données personnelles.","Visible para el equipo. Omite datos privados."]],
+  ["暂无相关讨论或任务",["No comments or tasks yet","該当する投稿はありません","해당 댓글이나 작업이 없습니다","Aucun commentaire ni tâche","Sin comentarios ni tareas"]],
+  ["请输入 1 至 600 字的内容",["Enter 1–600 characters","1〜600字で入力してください","1~600자로 입력하세요","Saisissez 1 à 600 caractères","Introduce de 1 a 600 caracteres"]],
+  ["请选择有效项目成员",["Choose an active member","有効なメンバーを選択","활성 구성원을 선택하세요","Choisissez un membre actif","Elige a un miembro activo"]],
+  ["加载失败，请刷新重试",["Could not load. Refresh to retry.","再読み込みしてください","새로고침하세요","Actualisez la page","Actualiza la página"]],
+  ["加载更多",["Load more","さらに読み込む","더 보기","Charger plus","Cargar más"]],
   ["搜索项目问卷",["Search project surveys","プロジェクト内を検索","프로젝트 설문 검색","Rechercher une enquête","Buscar encuestas"]],
   ["搜索项目成员",["Search members","メンバーを検索","구성원 검색","Rechercher un membre","Buscar miembros"]],
   ["全部状态",["All statuses","すべての状態","모든 상태","Tous les statuts","Todos los estados"]],

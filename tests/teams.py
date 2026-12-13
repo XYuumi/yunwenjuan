@@ -21,7 +21,7 @@ def request(actor,action='list',status=200,**body):
     h=object.__new__(server.Handler)
     h.command='POST'
     h.path='/api/platform/teams' if actor=='admin' else '/api/teams'
-    if action.startswith(('library:','reminders:')):
+    if action.startswith(('library:','reminders:','subscriptions:','metrics:')):
         route,action=action.split(':')
         h.path=h.path.replace('/teams','/'+route)
     if action.startswith('brief:'):
@@ -115,6 +115,30 @@ def run(db):
     assert all(r['actor']=='viewer' and not r['target'] for r in latest['activity']+older['activity'])
     assert request('owner','activity',project=pid)['activity'][0]['target']=='private label'
     report=dict(project=pid,kind=KIND)
+    # Discussion is scoped to one shared survey. Tasks require the owner to
+    # assign them, and can only be updated by the assignee or the owner.
+    request('external','thread',403,**report)
+    request('owner','comment',400,content=' ',**report)
+    request('viewer','assign',403,assignee='owner',content='Test',**report)
+    request('owner','assign',400,assignee='external',content='Test',**report)
+    request('viewer','comment',content='<title>PrivateNote</title>',**report)
+    notice=request('owner')['notifications'][0]
+    assert notice['event']=='发表评论' and notice['kind']==KIND and 'PrivateNote' not in str(notice)
+    assigned=request('owner','assign',assignee='viewer',content='Verify draft',**report)['id']
+    assert request('viewer')['notifications'][0]['event']=='分派任务'
+    assert not request('viewer','thread',project=pid,kind=EDIT)['items']
+    assert request('viewer','thread',scope='mine',**report)['items'][0]['id']==assigned
+    assert not request('viewer','thread',**report)['people']
+    assert 'viewer' in request('owner','thread',**report)['people']
+    assert len(request('viewer','thread',scope='comments',**report)['items'])==1
+    request('editor','resolve',403,id=assigned,version=1,done=True,**report)
+    request('owner','resolve',403,id=assigned,version=1,done=True,project=pid,kind=EDIT)
+    request('viewer','resolve',id=assigned,version=1,done=True,**report)
+    request('owner','resolve',409,id=assigned,version=1,done=True,**report)
+    assert request('owner','thread',scope='done',**report)['items'][0]['version']==2
+    request('owner','resolve',id=assigned,version=2,done=False,**report)
+    assert request('viewer','thread',scope='open',**report)['items'][0]['version']==3
+    assert not request('viewer','thread',scope='done',**report)['items']
     request('external','library:publish',403,category='Demo',**report)
     request('viewer','library:publish',403,category='Demo',**report)
     request('owner','library:publish',category='Service',**report)
@@ -170,6 +194,13 @@ def run(db):
     request('analyst','brief:read',403,serials=[1],**report)
     result=request('owner','brief:read',kind=KIND,serials=[2])
     assert result['summary']['total']==1 and result['summary']['charts'][0]['options'][1]['count']==1
+    request('analyst','subscriptions:set',403,project=pid,kind=KIND,cadence='off')
+    request('admin','subscriptions:list',403)
+    request('owner','metrics:read',403,days=7)
+    request('admin','metrics:read',400,days=5)
+    stats118=request('admin','metrics:read',days=0)
+    assert stats118['total']==3 and stats118['series']==[('2026-03',3)]
+    assert 'PrivateNote' not in str(stats118) and '192.0.2.' not in str(stats118)
     opts=dict(kind=KIND,pins=['2','1'],shared=False,cadence='both',version=0)
     request('owner','brief:configure',400,**dict(opts,pins=['1','1']))
     first=request('owner','brief:configure',**opts)
@@ -190,6 +221,19 @@ def run(db):
         briefs.generate(db,KIND,date(2026,4,1))
     march=db.execute("SELECT summary FROM brief_editions WHERE mode='month' AND start='2026-03-01'").fetchone()
     assert json.loads(march[0])['total']==3 and 'PrivateNote' not in march[0]
+    sub=dict(kind=KIND,project=pid)
+    assert any(r['kind']==KIND for r in request('analyst','subscriptions:list')['items'])
+    request('external','subscriptions:set',403,**sub,cadence='off')
+    request('analyst','subscriptions:set',**sub,cadence='week')
+    request('owner','subscriptions:set',kind=KIND,project=0,cadence='off')
+    before=db.execute('SELECT count(*) FROM messages').fetchone()[0]
+    last=db.execute('SELECT coalesce(max(id),0) FROM team_notices').fetchone()[0]
+    with db:
+        briefs.generate(db,KIND,date(2030,5,1))
+    assert db.execute('SELECT count(*) FROM messages').fetchone()[0]==before
+    assert [r[0] for r in db.execute("SELECT event FROM team_notices WHERE id>? AND recipient='analyst'",(last,))]==['问卷周报已生成']
+    request('owner','subscriptions:set',kind=KIND,project=0,cadence='both')
+    request('analyst','subscriptions:set',**sub,cadence='both')
     def update(**permissions):
         return request('owner','update',project=pid,member=mids['analyst'],role='analyst',
                        permissions=dict(stats=True,export=True,**permissions))
@@ -228,7 +272,7 @@ def run(db):
     request('viewer','library:copy',403,**report)
     db.execute('UPDATE survey_guards SET settings=?',(json.dumps(dict(privateResults=True)),))
     db.commit()
-    for action in ('report','detail','preview','export'):
+    for action in ('report','detail','preview','export','thread'):
         request('analyst',action,403,**report)
     db.execute('DELETE FROM survey_guards')
     soon=(datetime.now(server.TZ)+timedelta(hours=2)).strftime('%Y-%m-%d %H:%M')
@@ -241,11 +285,15 @@ def run(db):
     assert teams.unread(db,'analyst')==before+1
     db.commit()
     request('analyst','report',403,**report)
+    request('analyst','thread',403,**report)
+    request('owner','assign',400,assignee='analyst',content='Test',**report)
     request('analyst','detail',403,serial=1,**report)
     request('analyst','export',403,**report)
     request('analyst','brief:pdf',403,**report)
     request('owner','remove',member=mids['editor'],project=pid)
     request('editor','activity',403,project=pid,before=latest['activityBefore'])
+    request('editor','thread',403,**report)
+    request('editor','comment',403,content='Bye',**report)
     assert teams.can(db,'editor',EDIT,'edit') is None
     request('owner','invite',project=pid,user='editor',role='editor')
     old=request('editor')['invites'][0]
@@ -281,9 +329,11 @@ def run(db):
     assert not request('viewer')['projects']
     request('viewer','preview',403,**report)
     request('newViewer','preview',**report)
+    assert request('newViewer','thread',scope='mine',**report)['items'][0]['assignee']=='newViewer'
     db.execute("UPDATE published SET owner='external' WHERE kind=?",(KIND,))
     db.commit()
     request('newViewer','preview',403,**report)
+    request('newViewer','thread',403,**report)
     for table in ('brief_settings','brief_editions','collection_alerts','team_templates'):
         assert not db.execute('SELECT 1 FROM '+table+' WHERE kind=?',(KIND,)).fetchone()
     assert all('PrivateNote' not in str(tuple(r)) for r in db.execute('SELECT * FROM team_events'))
