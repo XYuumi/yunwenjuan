@@ -85,7 +85,8 @@ function questionMarkup(q,peak=true){
   if(['multi','one','yesno'].includes(q.kind))body=options(q,q.offseason&&!peak?q.offseason:q.options,id,q.kind==='multi')
   if(q.kind==='long')body=`<textarea ${q.placeholder?'data-raw':''} name="q${id}" maxlength="2000" placeholder="${esc(q.placeholder||'请输入回答')}"></textarea>`
   if(q.kind==='dropdown')body=`<select name="q${id}">${optionsHTML([['','请选择']])+editorRawOptions(q.options.map(v=>[v,v]))}</select>`
-  if(q.kind==='date'||q.kind==='email')body=`<input type="${q.kind}" name="q${id}" maxlength="254" placeholder="请输入邮箱">`
+  if(q.kind==='date')body=`<input type="date" name="q${id}" aria-labelledby="f111title${id}">`
+  if(q.kind==='email')body=`<input type="email" name="q${id}" maxlength="254" placeholder="请输入邮箱">`
   if(q.kind==='rating'||q.kind==='nps')body=`<div data-raw class="scale ${q.kind}">${choices(q).map(v=>`<label><input type="radio" name="q${id}" value="${v}">${q.kind==='rating'?icon('Star',22):''} ${v}</label>`).join('')}</div><div class="spread"><small data-raw>${q.kind==='rating'?'很不满意':'完全不推荐'}</small><small data-raw>${q.kind==='rating'?'非常满意':'非常推荐'}</small></div>`
   if(q.kind==='text')body=`<input type="text" maxlength="500" name="q${id}" placeholder="请输入回答">`
   if(q.kind==='cash')body=options(q,q.options,'10a')+'<h4 data-raw>近三年是否在淡季整月停业过？</h4>'+options(q,['是','否'],'10b')
@@ -236,7 +237,7 @@ async function form({editNow=false}={}){
    $('.form .back').insertAdjacentHTML('afterend',`<button class="link" id="share">${icon('Link2')}分享问卷</button>`)
    if(matchMedia('(max-width:760px)').matches)$('#dsFeedback').before($('#share'))
    $('#share').onclick=()=>{
-    if(!card.hideShare)respondentShare({...card,title:display.title||card.title},channel,chosen||contentLang)
+    if(!card.hideShare)respondentShare({...card,title:card.shareTitle||card.title},channel,chosen||contentLang)
    }
   }
   if(inWeChat&&!$('#dsWechat'))$('#time').insertAdjacentHTML('afterend','<p class="hint" id="dsWechat">可使用微信右上角菜单分享问卷。</p>')
@@ -257,6 +258,7 @@ async function form({editNow=false}={}){
   contentLang=versions[target]?target:chosen==='original'||preset(page)?'zh-CN':document.documentElement.lang
   display={...source,...versions[target]}
   card.shareLanguage=chosen||contentLang
+  card.shareTitle=card.title===info.form.title||card.title===source.title?display.title:card.title
   card.refreshShare?.()
   if($('#answerLanguage'))$('#answerLanguage').value=chosen
   const set=(selector,text)=>{const node=$(selector);if(node&&text!==undefined)node.textContent=text}
@@ -293,7 +295,12 @@ async function form({editNow=false}={}){
    }
   }
  }
- window.addEventListener('followinterface',()=>{chosen='';if($('#survey')){useText();remember()}},{signal:life.signal})
+ window.addEventListener('followinterface',event=>{
+  chosen=''
+  if(!$('#survey'))return
+  useText();remember()
+  if(event.detail?.urlChanged&&!card.hideShare)configureWeChat(card,channel)
+ },{signal:life.signal})
  window.addEventListener('languagechange',()=>{if($('#survey')){useText();applySurveyCopyPolicy(!!card.noCopy)}},{signal:life.signal})
  let step=0,answers={},end=info.deadline,count=0
  offset=Date.parse(info.now)-Date.now()
@@ -440,8 +447,7 @@ async function form({editNow=false}={}){
      const blocked=questions.find(q=>q.id===id).options[Number(option)-1]
      const full=info.fullOptions[id]||[]
      if(!full.includes(blocked))info.fullOptions[id]=[...full,blocked]
-     if(step!==target){step=target;render();remember()}
-     else useText()
+     step=target;clearFullOptions();render();remember()
      const box=$('#q'+id)
      box.querySelector('.error').textContent=logic119.t('full')
      box.scrollIntoView({block:'center'})
@@ -460,6 +466,24 @@ async function form({editNow=false}={}){
  }
  function pages(){
   return steps.map((s,i)=>s.questions.some(active)?i:-1).filter(i=>i>=0)
+ }
+ // The server exempts options already held by an editable response. A draft
+ // or an in-flight submission can still lose a place to another respondent.
+ function clearFullOptions(){
+  let changed=false
+  for(const [id,full] of Object.entries(info.fullOptions||{})){
+   const value=answers[id]
+   if(Array.isArray(value)){
+    const kept=value.filter(v=>!full.includes(v))
+    if(kept.length===value.length)continue
+    answers[id]=kept
+   }else if(full.includes(value))delete answers[id]
+   else continue
+   const target=steps.findIndex(s=>s.questions.some(q=>q.id===id))
+   if(target>=0)step=Math.min(step,target)
+   changed=true
+  }
+  return changed
  }
  function render(){
   const stage=steps[step],last=step===pages().at(-1)
@@ -638,10 +662,12 @@ async function form({editNow=false}={}){
   if(sequence===refreshSequence&&!busy&&!pending&&expired(end)&&$('#survey'))timeout(end)
  }
  live=true
+ const lostOption=clearFullOptions()
  if(!pages().includes(step))step=pages()[0]||0
  render()
  if(restored){
-  if(saved.scroll&&!resumeSensitive)window.scrollTo(0,saved.scroll)
+  if(lostOption)remember()
+  else if(saved.scroll&&!resumeSensitive)window.scrollTo(0,saved.scroll)
   toast(resumeSensitive?'已恢复进度，请重新签名或选择附件。':'已恢复本机保存的填写进度')
  }
  if(!card.hideShare)configureWeChat(card,channel)

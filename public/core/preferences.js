@@ -118,26 +118,29 @@
  let writing=false
  async function change(key,value){
   if(preview||writing||!fields[key].includes(value))return
-  const previous=current,previousLink=linkLanguage
+  const previous=current,previousLink=linkLanguage,previousForm=formLocale
   if(key==='lang'){
    linkLanguage=undefined
-   if(formLocale){
-    formLocale=undefined
-    window.dispatchEvent(new Event('followinterface'))
-   }
+   formLocale=undefined
   }
   current={...previous,[key]:value}
   writing=true;apply(current)
   try{
    if(identity)await api('preferences',{account:identity,prefs:current})
    store(storage,current)
-   if(key==='lang'&&previousLink){
-    const u=new URL(location.href);u.searchParams.delete('lang');history.replaceState(history.state,'',u)
-   }
-  }catch(e){current=previous;linkLanguage=previousLink;apply(current);toast(e.message)}
+   if(key==='lang')commitLanguage(previousForm)
+  }catch(e){current=previous;linkLanguage=previousLink;formLocale=previousForm;apply(current);toast(e.message)}
   finally{writing=false;entry()}
  }
 
+ function commitLanguage(previousForm){
+  const u=new URL(location.href),urlChanged=u.searchParams.has('lang')
+  if(urlChanged){
+   u.searchParams.delete('lang')
+   history.replaceState(history.state,'',u)
+  }
+  if(previousForm||urlChanged)window.dispatchEvent(new CustomEvent('followinterface',{detail:{urlChanged}}))
+ }
  let menu=null,anchor=null
  function closeLang(back=false){
   if(!menu)return
@@ -156,7 +159,7 @@
   const title=text('界面语言','Language','言語')
   menu.setAttribute('aria-label',title)
   const compact={'zh-CN':'简','zh-TW':'繁','en-US':'EN','ja-JP':'あ','ko-KR':'한','fr-FR':'FR','es-ES':'ES'}
-  const active=linkLanguage||current.lang
+  const active=formLocale||linkLanguage||current.lang
   menu.innerHTML=`<div class="langMenuHead">${glyph(settings,17)}${title}</div>`+fields.lang.map(k=>`<button type="button" role="menuitemradio" aria-checked="${active===k}" data-choice="${k}" tabindex="-1">
     <em>${compact[k]||glyph(glyphs.system,16)}</em><strong lang="${k==='auto'?root.lang:k}">${languages[k]||text('自动','Auto','自動')}</strong>
     ${k==='auto'?`<small>${languages[autoLang()]}</small>`:''}
@@ -225,17 +228,18 @@
  }
  function open(b){
   if(fly)return
-  const priorLink=linkLanguage
-  const next={...current,lang:linkLanguage||current.lang}
+  const priorLink=linkLanguage,priorForm=formLocale
+  const next={...current}
+  let languageChanged=false
   const focused=b||document.activeElement
   const scroll=[window.scrollX,window.scrollY]
-  preview=true;linkLanguage=undefined
+  preview=true
   const f=document.createElement('dialog')
   fly=f;f.id='appearancePanel';f.setAttribute('aria-labelledby','prefHeading')
   document.body.append(f)
   let saved=false,busy=false
   const draw=()=>{
-   const group=(key,cn,en,labels)=>`<fieldset class="pref-${key}"><legend>${text(cn,en)}</legend><div>${fields[key].map((v,i)=>`<button type="button" data-key="${key}" data-value="${v}" aria-pressed="${v===next[key]}">${key==='mode'?glyph(glyphs[v],18):key==='accent'?`<i class="sw-${v}"></i>`:''}${typeof labels[i]==='string'?labels[i]:text(...labels[i])}</button>`).join('')}</div></fieldset>`
+   const group=(key,cn,en,labels)=>`<fieldset class="pref-${key}"><legend>${text(cn,en)}</legend><div>${fields[key].map((v,i)=>`<button type="button" data-key="${key}" data-value="${v}" aria-pressed="${v===(key==='lang'?formLocale||linkLanguage||next.lang:next[key])}">${key==='mode'?glyph(glyphs[v],18):key==='accent'?`<i class="sw-${v}"></i>`:''}${typeof labels[i]==='string'?labels[i]:text(...labels[i])}</button>`).join('')}</div></fieldset>`
    f.innerHTML=`<div class="prefTitle"><h2 id="prefHeading">${text('外观与语言','Appearance & language')}</h2><button class="plain" id="prefClose" aria-label="${text('取消','Cancel')}">${glyph('M5 5l14 14M19 5L5 19')}</button></div>
    ${group('mode','外观','Theme',[['跟随系统','System'],['浅色','Light'],['深色','Dark']])}
    ${group('lang','界面语言','Interface language',[['自动','Auto'],...Object.values(languages)])}
@@ -268,13 +272,18 @@
    }
    if(key)next[key]=value
    else if(btn.id==='prefReset')Object.assign(next,defaults)
+   if(key==='lang'||btn.id==='prefReset'){
+    languageChanged=true
+    formLocale=linkLanguage=undefined
+   }
    apply(next);draw()
    f.querySelector(key?`[data-key="${key}"][data-value="${value}"]`:'#prefReset')?.focus({preventScroll:true})
   }
   f.oncancel=e=>{if(busy)e.preventDefault()}
   f.onclose=()=>{
    preview=false;fly=null;f.remove()
-   if(!saved)linkLanguage=priorLink
+   if(!saved){linkLanguage=priorLink;formLocale=priorForm}
+   else if(languageChanged)commitLanguage(priorForm)
    apply(current)
    if(focused?.isConnected)focused.focus({preventScroll:true})
    if(!saved)window.scrollTo(...scroll)

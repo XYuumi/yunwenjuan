@@ -178,7 +178,10 @@ html[data-theme=dark] #brandDrop:not(:hover,:focus-visible,.over){border-color:#
  .opsSplit .opLine{flex-wrap:wrap}
  .opsSplit .opLine span{min-width:90px}
  .bulk{gap:7px}
- .filters #logSearch,.filters input[type=date]{max-width:100%}
+ .filters input[type=date]{max-width:100%}
+ .platform :is(#users,#queue,#caseRows,#logSearch,#events,#notesAdmin,#siteSettings,.opsSplit,.accountBox,dialog.userDrawer) :is(button,.btn),
+ .platform #opDialog button[type=submit]{min-height:44px}
+ .platform #users .usrLine button{min-width:44px}
  .desk .filters{flex-wrap:wrap}
  .opLine span{overflow-wrap:anywhere}
 }

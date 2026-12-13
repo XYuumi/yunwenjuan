@@ -284,11 +284,24 @@ function recoveryDashboard(trends){
  panel.querySelectorAll('[data-chart]').forEach(b=>b.onclick=()=>{mode=b.dataset.chart;update()})
  update();observe.observe(stage)
 }
-function ring(values,total,label){
+function ringBackground(values,colors=palette){
+ // Do not send zero-width slices or a single full turn to WebKit's gradient renderer.
  const sum=values.reduce((a,b)=>a+b,0)
- let n=0
- const slices=values.map((v,i)=>{let start=n;n+=v/sum*100;return tint(i)+' '+start+'% '+n+'%'}).join(',')
- return `<div class="ring" style="background:${sum?'conic-gradient('+slices+')':'#e6ebf5'}"><div><b>${total}</b><span>${label}</span></div></div>`
+ if(!sum)return '#e6ebf5'
+ const stops=[]
+ let count=0
+ values.forEach((v,i)=>{
+  if(!v)return
+  const color=colors[i%colors.length],start=count
+  count+=v
+  stops.push(color+' '+start*100/sum+'% '+count*100/sum+'%')
+ })
+ if(stops.length===1)return colors[values.findIndex(Boolean)%colors.length]
+ return 'conic-gradient('+stops.join(',')+')'
+}
+function ring(values,total,label){
+ const fill=ringBackground(values)
+ return `<div class="ring" style="background:${fill}"><div><b>${total}</b><span>${label}</span></div></div>`
 }
 function listForms(keys,shared=false){
  $('#formList').innerHTML=keys.length?`<div class="formRows">${keys.map((k,i)=>{

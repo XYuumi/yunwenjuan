@@ -128,7 +128,8 @@ window.fill111=(()=>{
   const valid=()=>number.value!==''&&Number.isInteger(number.valueAsNumber)&&number.valueAsNumber>=0&&number.valueAsNumber<=100
   const rangeChange=()=>{number.value=range.value;changed()}
   range.oninput=()=>{number.value=range.value}
-  range.onclick=()=>{if(!number.value)rangeChange()}
+  // Touching the thumb at its initial position may emit neither input nor click.
+  range.onpointerup=range.onclick=()=>{if(!number.value)rangeChange()}
   number.oninput=()=>{if(valid())range.value=number.value}
   function reset(){number.value='';range.value=50}
   box.querySelector('[data-clear]').onclick=()=>{reset();changed()}

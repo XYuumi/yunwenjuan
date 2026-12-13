@@ -181,7 +181,8 @@ async function journalPage(){
   $('#logPrev').onclick=()=>draw(page-1).catch(errorText);$('#logNext').onclick=()=>draw(page+1).catch(errorText)
  }
  $('#logSearch').onsubmit=e=>{e.preventDefault();draw(1).catch(errorText)}
- $('#logSearch').onreset=()=>queueMicrotask(()=>draw(1).catch(errorText))
+ // A native reset button can run microtasks before the browser clears the fields.
+ $('#logSearch').onreset=()=>setTimeout(()=>{if(node.isConnected)draw(1).catch(errorText)},0)
  await draw(1)
 }
 async function healthPage(){
@@ -290,6 +291,7 @@ async function devicePanel(){
   if(result.seed){
    const btn=$('#opDialog button.primary')
    btn.insertAdjacentHTML('beforebegin',`<canvas id="otp119" aria-label="验证器二维码"></canvas><p>扫码或将密钥手动录入验证器，10 分钟内有效。</p><code data-raw class="seed119">${esc(result.seed)}</code><input name="seed" type="hidden" value="${result.seed}"><label>当前动态口令<input name="code" required inputmode="numeric"></label>`)
+   modal.addEventListener('close',()=>{if(!modal.open&&form.isConnected)form.remove()},{once:true})
    const issuer=site.name.replace(/:/g,'').slice(0,20)||'Survey'
    const label=encodeURIComponent(issuer)+':'+encodeURIComponent(session.user)
    shareCode($('#otp119'),`otpauth://totp/${label}?secret=${result.seed}&issuer=${encodeURIComponent(issuer)}`)

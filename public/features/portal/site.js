@@ -89,7 +89,7 @@ function websiteSettings(){
    <div class="contactList">${contacts(info)}</div>${legalLine(info)}`
  }
  preview();form.oninput=preview
- form.onreset=()=>{error.textContent='';queueMicrotask(preview)}
+ form.onreset=()=>{error.textContent='';setTimeout(()=>{if(form.isConnected)preview()},0)}
  form.onsubmit=async event=>{
   event.preventDefault()
   submit.disabled=true;error.textContent=''

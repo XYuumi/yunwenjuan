@@ -32,15 +32,11 @@ const layout118=(()=>{
    card.querySelectorAll('.brGroup').forEach((node,k)=>{
     const g=groups[k]
     if(c.type==='multi'||!ring(g,type))return
-    let count=0
-    const stops=g.options.map((o,j)=>{
-     const start=count;count+=o.count
-     return hues[j%hues.length]+' '+start*100/g.answered+'% '+count*100/g.answered+'%'
-    })
+    const fill=ringBackground(g.options.map(o=>o.count),hues)
     let line=node.nextElementSibling
     for(let j=0;j<g.options.length&&line;j++,line=line.nextElementSibling)
      line.firstElementChild.insertAdjacentHTML('afterbegin',`<em class="marker118" style="background:${hues[j%hues.length]}"></em>`)
-    node.insertAdjacentHTML('afterend',`<div class="ring118" aria-hidden="true" style="background:conic-gradient(${stops.join(',')})"><strong>${g.answered}</strong></div>`)
+    node.insertAdjacentHTML('afterend',`<div class="ring118" aria-hidden="true" style="background:${fill}"><strong>${g.answered}</strong></div>`)
    })
   })
  }

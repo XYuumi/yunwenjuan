@@ -841,7 +841,7 @@ function report(detail,{data,source:group}){
  let timeoutId
  $('#criteria').onchange=e=>{
   if(e.target.id==='presets'||(e.target===search&&search.value===stateSearch))return
-  if(e.target.type==='date')autoRange=false
+  if(e.target.matches('input[type=date]'))autoRange=false
   if(e.target.id==='groupBy')fillOptions()
   draw()
  }

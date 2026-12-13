@@ -63,14 +63,17 @@ function shareLinks(title,summary){
  <div><canvas aria-label="邀请海报" id="dsPoster"></canvas><a class="link" download="问卷邀请.png" id="dsSavePoster">下载海报</a></div>
  </div><input aria-label="填写链接" id="dsUrl" readonly><button type="button" class="primary wide" id="copyForm">${icon('Link2')}复制填写链接</button>
  <div class="share116"><button type="button" id="dsInvite">复制邀请语</button><button type="button" id="dsNative" hidden>系统分享</button><button type="button" id="dsLarge" aria-expanded="false">长按保存海报</button></div>
- <textarea id="dsManual" aria-label="邀请语" readonly hidden></textarea><img id="dsImage" alt="邀请海报" hidden>
+ <textarea id="dsManual" aria-label="邀请语" readonly hidden></textarea><img id="dsImage" alt="邀请海报" width="900" height="1280" hidden>
  ${local&&!site.domain?'<p>当前链接仅供本机访问，跨设备填写需使用已部署的域名。</p>':''}`
 }
 function bindShareLinks(path,card){
- const url=publicOrigin()+path,qr=$('#dsCode'),poster=$('#dsPoster')
- $('#dsUrl').value=url
- $('#dsUrl').onclick=e=>e.target.select()
- $('#copyForm').onclick=()=>copyLink(path)
+ const url=publicOrigin()+path,qr=$('#dsCode'),poster=$('#dsPoster'),link=$('#dsUrl')
+ link.value=url
+ link.onclick=()=>link.select()
+ $('#copyForm').onclick=async()=>{
+  try{await navigator.clipboard.writeText(url);toast('链接已复制')}
+  catch{link.focus();link.select()}
+ }
  const invite=[card.title,card.summary,url].filter(Boolean).join('\n')
  const manual=$('#dsManual'),image=$('#dsImage'),large=$('#dsLarge'),native=$('#dsNative')
  manual.hidden=image.hidden=true
@@ -149,18 +152,32 @@ async function shareSurvey(k){
  $('#copyResult').onclick=()=>copyLink('/results?q='+k)
  async function save(form,body){
   const button=form.querySelector('button:not([type=button])'),error=$('.ds-modal .error')
+  if(button.disabled)return
+  if(form===editor)file.disabled=true
   button.disabled=true;error.textContent=''
   try{
    const fresh=await api('distribution/'+k,body)
-   if(!form.isConnected)return
+   if(!form.isConnected||!modal.open)return
    card=fresh
    if(body.action==='channel'){channels(card.channels.at(-1).id);form.reset()}
-   else{channels(select.value);slides[0].click();toast('分享卡片已保存，可扫码测试')}
-  }catch(e){error.textContent=e.message}
-  finally{button.disabled=false}
+   else{
+    channels(select.value);slides[0].click()
+    $('#dsCode').scrollIntoView({block:'center'})
+    toast('分享卡片已保存，可扫码测试')
+   }
+  }catch(e){
+   if(!form.isConnected||form.closest('[hidden]'))return
+   form.after(error)
+   error.textContent=e.message
+   error.scrollIntoView({block:'nearest'})
+  }
+  finally{
+   if(form===editor)file.disabled=false
+   button.disabled=false
+  }
  }
  $('#dsNew').onsubmit=e=>{e.preventDefault();save(e.target,{action:'channel',name:$('#dsName').value.trim()})}
- const context=canvas.getContext('2d'),sliders=$$('#dsCrop input')
+ const context=canvas.getContext('2d'),sliders=$$('#dsCrop input'),submit=editor.querySelector('button.primary')
  let image=null,cover=card.cover.replace('/api/',apiRoot),reset=false
  function preview(){
   const data=new FormData(editor)
@@ -181,21 +198,31 @@ async function shareSurvey(k){
  sliders.forEach(s=>s.oninput=draw)
  file.onchange=async()=>{
   const f=file.files[0]
-  if(!f)return
-  if(!/^image\/(png|jpeg|webp)$/.test(f.type)||f.size>10485760)return toast('请选择 10 MB 以内的 JPG、PNG 或 WebP')
+  if(!f||submit.disabled)return
+  if(!/^image\/(png|jpeg|webp)$/.test(f.type)||f.size>10485760){
+   file.value=''
+   return toast('请选择 10 MB 以内的 JPG、PNG 或 WebP')
+  }
   const img=new Image(),url=URL.createObjectURL(f)
+  submit.disabled=file.disabled=true
   img.src=url
   try{
    await img.decode()
    if(f!==file.files[0]||!file.isConnected)return
    image=img;reset=false;crop.hidden=false
    sliders.forEach(s=>s.value=s.defaultValue);draw()
-  }catch{toast('无法读取图片，请换一张封面')}finally{URL.revokeObjectURL(url)}
+  }catch{
+   if(file.isConnected&&file.files[0]===f){file.value='';toast('无法读取图片，请换一张封面')}
+  }finally{
+   submit.disabled=file.disabled=false
+   URL.revokeObjectURL(url)
+  }
  }
  $('#dsReset').onclick=()=>{reset=true;image=null;crop.hidden=true;file.value='';cover='/logo.svg';preview()}
  editor.oninput=preview
  editor.onsubmit=e=>{
   e.preventDefault()
+  if(submit.disabled)return
   const body={action:'card',brand:readBrand(),...Object.fromEntries(new FormData(editor))}
   if(reset)body.pixels=''
   if(image){
@@ -213,8 +240,9 @@ const inWeChat=/MicroMessenger/i.test(navigator.userAgent)
 let wechatLibrary
 async function configureWeChat(card,channel){
  if(!inWeChat||!card.wxEnabled)return
- const current=location.href.split('#')[0],form=$('#survey')
- const stillHere=()=>form?.isConnected&&!card.hideShare&&location.href.split('#')[0]===current
+ const current=location.href.split('#')[0]
+ // Pagination replaces the form, even when the survey and SDK session stay the same.
+ const stillHere=()=>$('#survey')?.isConnected&&!card.hideShare&&location.href.split('#')[0]===current
  const failed=()=>{if(stillHere()&&$('#dsWechat'))$('#dsWechat').textContent='微信卡片暂不可用，可复制填写链接或保存二维码。'}
  const timer=setTimeout(failed,10000)
  try{
@@ -232,8 +260,9 @@ async function configureWeChat(card,channel){
    if(!stillHere())return
    const common={link:publicOrigin()+shareRoute(page,channel,card.shareLanguage),imgUrl:publicOrigin()+card.cover,fail:failed}
    try{
-    wx.updateAppMessageShareData({...common,title:card.title,desc:card.summary})
-    wx.updateTimelineShareData({...common,title:card.timeline})
+    const title=card.shareTitle||card.title
+    wx.updateAppMessageShareData({...common,title,desc:card.summary})
+    wx.updateTimelineShareData({...common,title:card.timeline===card.title?title:card.timeline})
    }catch{failed()}
   }
   card.refreshShare=null

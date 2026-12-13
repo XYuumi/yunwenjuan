@@ -1,5 +1,6 @@
 .ds-modal[open]{width:min(500px,94vw);max-height:90vh;max-height:90dvh;overflow:auto;overscroll-behavior:contain}
 .ds-modal [hidden],#dsResumeRow [hidden],#survey [hidden]{display:none!important}
+.ds-modal #dsImage{height:auto;max-width:56dvh}
 .ds-tabs{display:flex;gap:5px;padding:4px;background:#eff4fb;border-radius:11px;margin:14px 0}
 .ds-tabs button{flex:1;border:0;background:none;color:#405778;min-height:38px;padding:6px}
 .ds-tabs button[aria-pressed=true]{background:#fff;color:#1959db;box-shadow:0 2px 8px #11429915}
@@ -34,6 +35,9 @@
 #survey .question:focus{outline:2px solid #adcafa;outline-offset:5px}
 @media(max-width:640px){
  .ds-modal[open]{padding:18px}
+ .ds-modal>.spread:first-child{position:sticky;top:-18px;z-index:2;background:var(--panel,#fff);margin:-18px -18px 0;padding:12px 18px;border-bottom:1px solid var(--line)}
+ .ds-modal :is(.share116 button,#copyForm,#close){min-height:44px}
+ .ds-modal #close{min-width:44px}
  .ds-modal input,.ds-modal textarea,.ds-modal select,.ds-schedule input,#survey input,#survey textarea,#survey select{font-size:16px}
  #survey .matrix{display:block;overflow-wrap:anywhere}
  #survey .matrix .options{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-top:8px}

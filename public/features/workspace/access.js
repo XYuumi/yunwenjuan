@@ -98,19 +98,34 @@ function mailForm(reset){
  if(!session.ops.mail)return popup('账号帮助',`<p>本站尚未启用邮箱找回服务。请联系网站运营方核验身份。</p>${contacts(site)||`<span data-raw>${esc(site.company||site.name)}</span>`}`)
  popup(reset?'找回密码':'验证邮箱',`<form id="mailbox">${reset?'<label>账号<input name="name" required></label>':''}<label>邮箱<input type="email" name="address" required></label><div id="mailstep"></div><button class="primary wide">发送邮箱验证码</button></form>`)
  const f=$('#mailbox')
- if(reset)loadChallenge($('#mailstep'),'reset')
+ const btn=f.querySelector('button.primary')
+ const step=()=>f.querySelector('#mailstep')
+ const restart=()=>{
+  step().replaceChildren()
+  btn.textContent='发送邮箱验证码'
+  if(reset)loadChallenge(step(),'reset')
+ }
+ restart()
  f.onsubmit=async e=>{
   e.preventDefault()
-  const btn=f.querySelector('button.primary')
+  const data=Object.fromEntries(new FormData(f))
   btn.disabled=true
+  modal.querySelector('.error').textContent=''
   try{
-   const data=Object.fromEntries(new FormData(f))
    await api(reset?'reset':'mail',data)
+   if(!f.isConnected||!modal.open)return
    if(data.code){modal.close();if(reset)login();else refreshView();toast('验证成功');return}
-   $('#mailstep').innerHTML=`<label>邮箱验证码<input name="code" required maxlength="6" inputmode="numeric"></label>${passwordInput('password',reset?'新密码':'当前密码',reset)}`
+   step().replaceWith(Object.assign(document.createElement('div'),{id:'mailstep'}))
+   step().innerHTML=`<label>邮箱验证码<input name="code" required maxlength="6" pattern="[0-9]{6}" autocomplete="one-time-code" inputmode="numeric"></label>${passwordInput('password',reset?'新密码':'当前密码',reset)}`
    btn.textContent='确认提交'
    toast('若信息匹配，验证码将发送至邮箱')
-  }catch(e){errorText(e);$('#mailstep')?.refresh?.()}
+  }catch(e){
+   if(!f.isConnected||!modal.open)return
+   errorText(e)
+   // The server consumes the code on the first verification attempt.
+   if(data.code&&e.status===400)restart()
+   else step().refresh?.()
+  }
   finally{btn.disabled=false}
  }
 }

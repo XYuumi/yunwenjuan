@@ -9,7 +9,9 @@
   event.preventDefault()
   const pointer=event.type==='click'&&event.detail>0
   if(document.querySelector('.datePanel'))return
-  const time=field.type!=='date',date=field.type!=='time'
+  // Engines without native date controls report field.type as "text".
+  const type=field.getAttribute('type').toLowerCase()
+  const time=type!=='date',date=type!=='time'
   const lang=document.documentElement.lang
   const fmt=date?(time?'Y-m-d\\TH:i':'Y-m-d'):'H:i'
   const now=new Date(clock()+28800000).toISOString().slice(0,16)

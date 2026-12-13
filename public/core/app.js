@@ -15,7 +15,26 @@ const timeOf=d=>d?new Date(d+':00+08:00').getTime():Infinity
 const expired=d=>clock()>=timeOf(d)
 const fmt=d=>d?d.replace('T',' '):'不限期'
 const deadline=k=>session.forms[k].deadline
-function toast(s){let t=$('.toast');t.textContent=s;t.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('on'),3000)}
+function toast(s){
+ const dialog=$('dialog[open]'),global=$('body > .toast')
+ clearTimeout(toastTimer)
+ global.classList.remove('on')
+ $('#dialogNotice')?.remove()
+ // A body-level message is inert behind a modal's backdrop.
+ const t=dialog?global.cloneNode(false):global
+ if(dialog){t.id='dialogNotice';dialog.append(t)}
+ t.textContent=s;t.classList.add('on')
+ toastTimer=setTimeout(()=>dialog?t.remove():t.classList.remove('on'),3000)
+}
+// Do not leave a previous action's message across the next control or QR code.
+function dismissNotice(){
+ const notice=$('.toast.on')
+ if(!notice||notice.querySelector('.retry112'))return
+ if(notice.id==='dialogNotice')notice.remove()
+ else notice.classList.remove('on')
+}
+document.addEventListener('pointerdown',dismissNotice,true)
+document.addEventListener('keydown',dismissNotice,true)
 async function api(url,data,signal){
  const r=await fetch(apiRoot+url,data?{signal,method:'POST',headers:{'Content-Type':'application/json','X-Survey':'1'},body:JSON.stringify(data)}:{signal})
  const v=await r.json()
@@ -383,8 +402,8 @@ async function navigate(href,mode='push'){
   if(signal.aborted)return
   if(!initial&&[401,403].includes(error.status))return location.replace(url.href)
   if(!ready&&!initial&&(mode==='refresh'||mode==='push'&&location.href!==url.href)){
-   const notice=$('.toast')
    toast(L('页面加载失败','Unable to load the page','ページの読み込みに失敗しました'))
+   const notice=$('.toast.on')
    const retry=document.createElement('button')
    retry.className='retry112';retry.textContent=L('重试','Retry','再試行')
    retry.onclick=()=>{notice.classList.remove('on');navigate(href,mode)}
