@@ -47,6 +47,11 @@ with TemporaryDirectory() as folder:
                         assert zipped == (path.startswith("app.js") and enc=="gzip")
                         if zipped:
                             assert gzip.decompress(res.read())==server.ASSETS["app.js"].read_bytes()
+            logo = server.ASSETS["logo.png"].read_bytes()
+            assert logo.startswith(b"\x89PNG\r\n\x1a\n")
+            for name in ("logo.png", "logo.svg", "api/logo"):
+                with opener.open(f"http://127.0.0.1:{httpd.server_port}/{name}", timeout=5) as res:
+                    assert res.headers.get_content_type() == "image/png" and res.read() == logo
             for name, source in server.ASSETS.items():
                 assert get(name) == source.read_bytes(), name
         finally:

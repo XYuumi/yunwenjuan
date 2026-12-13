@@ -480,7 +480,7 @@ with tempfile.TemporaryDirectory() as folder:
   await guest.waitForSelector('.skin115[data-paper=dots][data-align=center][data-shape=round][data-spacing=airy] img.cover115')
   await fit(guest)
   await guest.evaluate(async()=>{
-   window.mockShare={wxEnabled:true,title:'Preview',timeline:'Title',cover:'/logo.svg',summary:'Summary',shareLanguage:'ja-JP'}
+   window.mockShare={wxEnabled:true,title:'Preview',timeline:'Title',cover:'/logo.png',summary:'Summary',shareLanguage:'ja-JP'}
    await configureWeChat(window.mockShare,'demo')
   })
   assert.match(await guest.evaluate(()=>window.chatLink),/ch=demo&lang=ja-JP$/)

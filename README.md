@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="public/assets/logo.svg" width="96" height="96" alt="云问卷标识">
+  <img src="public/assets/logo.png" width="96" height="96" alt="云问卷标识">
 </p>
 
 <h1 align="center">云问卷 · Yunwenjuan</h1>

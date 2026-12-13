@@ -218,7 +218,7 @@ async function shareSurvey(k){
    URL.revokeObjectURL(url)
   }
  }
- $('#dsReset').onclick=()=>{reset=true;image=null;crop.hidden=true;file.value='';cover='/logo.svg';preview()}
+ $('#dsReset').onclick=()=>{reset=true;image=null;crop.hidden=true;file.value='';cover='/logo.png';preview()}
  editor.oninput=preview
  editor.onsubmit=e=>{
   e.preventDefault()

@@ -208,7 +208,7 @@ function policyPage(){
  <section class="box"><h3>品牌标识</h3><p>用于官网、工作台和浏览器标签。上传图片会居中裁切为正方形。</p>
  <input type="file" id="chooseBrand" accept="image/jpeg,image/png,image/webp" hidden>
  <button type="button" id="brandDrop" aria-describedby="brandStatus">
-  <span class="logoTile"><img class="logoPreview" alt="图标预览" src="${o.branded?'/api/logo':'/logo.svg'}"></span>
+  <span class="logoTile"><img class="logoPreview" alt="图标预览" src="${o.branded?'/api/logo':'/logo.png'}"></span>
   <span class="brandPrompt"><strong>${icon('CloudUpload',19)}${L('选择图片','Choose image','画像を選択')}</strong><span>${L('也可拖放图片到这里','or drop an image here','ここに画像をドロップ')}</span><small>PNG · JPEG · WebP　≤ 5 MB</small></span>
  </button>
  <div id="brandStatus" role="status" hidden></div>
@@ -257,7 +257,7 @@ function policyPage(){
    await api('branding',{png:url?url.split(',')[1]:''})
    if(!drop.isConnected)return
    o.branded=!!url
-   original=url?'/api/logo?v='+Date.now():'/logo.svg'
+   original=url?'/api/logo?v='+Date.now():'/logo.png'
    logo=brand(site.name)
    $('.logoRow .brand img').src=$('link[rel=icon]').href=original
    selectImage()

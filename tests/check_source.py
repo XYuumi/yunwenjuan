@@ -9,7 +9,7 @@ public = root / "public"
 tracked = subprocess.check_output(["git", "ls-files", "-z"], cwd=root).decode().split("\0")
 for name in filter(None, tracked):
     if not re.fullmatch(
-        r"(?:(?:server|launch)\.py|backend/(?:[a-z]+/)?[\w-]+\.py|public/(?:[a-z0-9]+/){1,2}[\w-]+\.(?:css|js|svg)|public/(?:index\.html|questions\.json)"
+        r"(?:(?:server|launch)\.py|backend/(?:[a-z]+/)?[\w-]+\.py|public/(?:[a-z0-9]+/){1,2}[\w-]+\.(?:css|js|svg)|public/(?:index\.html|questions\.json|assets/logo\.png)"
         r"|tests/[\w-]+\.(?:py|cjs)|docs/[\w.\-]+\.md|docs/images/(?:team|wall|flow|wall-mobile|theme)\.png|\.github/workflows/source\.yml"
         r"|LICENSE|CHANGELOG\.md|README\.md|\.gitignore|\.gitattributes|启动网站\.cmd|licenses/(?:Lucide|QR)-LICENSE\.txt|backend/audio/digits(?:-en)?\.bin)",
         name,
@@ -24,7 +24,7 @@ for name in filter(None, tracked):
         subprocess.run(["node", "--check", str(path)], check=True)
 
 html = (public / "index.html").read_text("utf-8")
-assets = re.findall(r'(?:src|href)="/([^"?]+\.(?:css|js|svg))', html)
+assets = re.findall(r'(?:src|href)="/([^"?]+\.(?:css|js|svg|png))', html)
 import sys
 sys.path.insert(0, str(root))
 from backend.platform.assets import PATHS

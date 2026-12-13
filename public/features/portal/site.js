@@ -1,6 +1,6 @@
 // Public identity and the administrator's website settings.
 let site,logo
-const brand=(name)=>`<a class="brand" ${name==='云问卷'?'':'data-raw'} href="/" title="${esc(name)}"><img src="${session?.ops?.branded?'/api/logo':'/logo.svg'}" alt=""><b>${esc(name)}</b></a>`
+const brand=(name)=>`<a class="brand" ${name==='云问卷'?'':'data-raw'} href="/" title="${esc(name)}"><img src="${session?.ops?.branded?'/api/logo':'/logo.png'}" alt=""><b>${esc(name)}</b></a>`
 function updatePortalTitle(heading){
  const headingByPage={features:'产品功能',templates:'模板中心',results:'调查结果',about:'帮助中心',privacy:'隐私说明'}
  const cn=heading||headingByPage[page]
@@ -10,7 +10,7 @@ function updatePortalTitle(heading){
  document.title=cn?translate(cn)+' · '+name:name+' · '+tagline
 }
 function setIdentity(info){
- $('link[rel=icon]').href=session?.ops?.branded?'/api/logo':'/logo.svg'
+ $('link[rel=icon]').href=session?.ops?.branded?'/api/logo':'/logo.png'
  site=info
  logo=brand(site.name)
  $('meta[name="description"]').content=site.description

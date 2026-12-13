@@ -116,7 +116,7 @@ def handle(h,db,path,b,user,admin,post,key,root,owns):
     from backend.platform import identity
     if path=='/api/logo' and not post:
         row=db.execute('SELECT logo FROM branding').fetchone()
-        h.reply(row[0] if row else (root/'public'/'assets'/'logo.svg').read_bytes(),mime='image/png' if row else 'image/svg+xml')
+        h.reply(row[0] if row else (root/'public'/'assets'/'logo.png').read_bytes(),mime='image/png')
         return True
     if path=='/api/feedback' and post:
         h.rate('feedback',4)

@@ -5,7 +5,7 @@ from backend.surveys.survey import PUBLIC
 # Only leaf names are routed. No path supplied by a client is opened directly.
 BUNDLES = {
     "core": """app experience119 calendar experience112 navigation112 night preferences select style ui""",
-    "assets": """design.svg icons.svg logo.svg""",
+    "assets": """design.svg icons.svg logo.png""",
     "vendor": """flatpickr qr""",
     "i18n": """release116 admin-en admin-ja editor-en editor-ja extra interface-i18n languages locales portal-en portal-ja report-en report-ja""",
     "features/surveys": """builder builder111 quality116 logic119 editor119 design115 collection distribute fill fill111 fill-guard studio flow117""",
@@ -15,7 +15,7 @@ BUNDLES = {
     "features/collaboration": """revisions teams projects115 team117 team118""",
 }
 
-MIME = {".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml"}
+MIME = {".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png"}
 
 
 def load_assets():
@@ -37,4 +37,6 @@ def load_assets():
 
 
 PATHS = load_assets()
+# Cached clients may still request the original icon URL.
+PATHS["logo.svg"] = PATHS["logo.png"]
 TYPES = {name: MIME[item.suffix] for name, item in PATHS.items()}
