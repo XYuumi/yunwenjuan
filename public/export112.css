@@ -1,0 +1,44 @@
+.reportSource112{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;font-size:13px;background:var(--soft);color:var(--deep);border-radius:9px}
+.reportSource112::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.exportSplit112{display:inline-flex;align-items:stretch;max-width:100%;min-width:0}
+.exportSplit112 button.primary{min-height:40px;height:auto;line-height:1.35;white-space:normal;padding:8px 14px;overflow-wrap:anywhere}
+.exportSplit112 #download:not(:last-child){border-radius:10px 0 0 10px}
+.exportSplit112 #download:has(+[hidden]){border-radius:10px}
+.exportSplit112 #exportOptions{flex:none;min-width:40px;padding:0 9px;border-radius:0 10px 10px 0;border-left:1px solid #ffffff50}
+.exportSplit112 :focus-visible{outline:2px solid white;outline-offset:-4px}
+.exportSplit112 :disabled{cursor:not-allowed;opacity:.65}
+.exportSplit112 [aria-busy=true]{cursor:progress}
+dialog.exportDialog112{width:min(445px,94vw);max-height:90dvh;padding:20px 24px 24px;overscroll-behavior:contain;overflow-wrap:anywhere}
+.exportDialog112 .exportScope112{display:flex;justify-content:space-between;gap:10px;margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--soft);color:var(--deep);font-size:14px}
+.exportDialog112 .insExport label{min-height:46px;padding:10px 12px}
+.exportDialog112 .insExport strong{flex:none;font-variant-numeric:tabular-nums}
+.exportDialog112 .exportFields{gap:4px;padding:5px 8px 10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.exportDialog112 .exportFields label{padding:6px;min-height:42px;border-radius:8px}
+.exportDialog112 .exportFields label:has(:checked){background:var(--soft)}
+.exportDialog112 .exportFields label:has([value=suggestions]){grid-column:1/-1}
+.exportDialog112 #confirmDownload{min-height:44px;margin-top:12px;white-space:normal;line-height:1.4;height:auto;padding-block:10px}
+.exportDialog112 #exportHint112{line-height:1.6;margin:0}
+.exportDialog112 [hidden],.exportSplit112 [hidden]{display:none!important}
+.exportDialog112 .error:empty{display:none}
+#insPane[aria-busy=true]{opacity:1;pointer-events:auto}
+#insPane .insDetailHead{position:relative}
+#insPane[aria-busy=true] .insDetailHead::after{content:"";height:2px;position:absolute;inset:auto 0 0;background:var(--brand);animation:reportWaiting112 .8s ease-in-out both}
+@keyframes reportWaiting112{from{opacity:0;transform:scaleX(0)}20%{opacity:0}to{opacity:1;transform:scaleX(1)}}
+@media(max-width:780px){
+ .insPhone[open].detailDialog{height:100dvh;max-height:100dvh;scrollbar-gutter:auto}
+ .insPhone .detailNav button,.exportSplit112 button.primary,.exportDialog112 .exportFields label,.exportDialog112 #close{min-height:44px}
+ .exportSplit112 #exportOptions,.exportDialog112 #close{min-width:44px}
+ .desk .heading:has(.exportSplit112){flex-wrap:wrap}
+ .desk .heading:has(.exportSplit112) .btns{max-width:100%}
+}
+@media(max-width:540px){
+ dialog.exportDialog112{margin:auto 0 0;inset:0;width:100%;max-width:none;border-radius:20px 20px 0 0;padding:12px 16px calc(16px + env(safe-area-inset-bottom))}
+ .reportHeader .reportTools #surveySelect{width:100%}
+ .exportDialog112 .exportFields label{padding:5px;font-size:13px}
+}
+@media(max-width:540px) and (prefers-reduced-motion:no-preference){
+ html:not([data-motion=reduce]) dialog.exportDialog112[open]{animation:exportUp112 .2s cubic-bezier(.2,.74,.22,1)}
+ @keyframes exportUp112{from{transform:translateY(14px);opacity:.85}to{transform:none;opacity:1}}
+}
+@media(prefers-reduced-motion:reduce){#insPane[aria-busy=true] .insDetailHead::after{animation:none}}
+html[data-motion=reduce] #insPane[aria-busy=true] .insDetailHead::after{animation:none}

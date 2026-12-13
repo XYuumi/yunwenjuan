@@ -1,0 +1,197 @@
+/* Report workspace, exports and response review. */
+#criteria,#reportBody,.insChannels,.insReview,.insConditions{font-variant-numeric:tabular-nums}
+.insFilter.box{padding:18px 20px 12px;margin-bottom:16px}
+.insFilter .filters{margin:0}
+.insFilter .reportFilters{padding-bottom:14px}
+.insFilter .insActions{border-top:1px solid var(--line);padding-top:12px}
+.insFilter .search{width:220px;flex:1 1 190px}
+.insFilter .search input{width:100%;min-width:0}
+.insFilter .filters select{max-width:min(221px,100%);height:40px}
+.insFilter .insActions select{border:0;color:var(--deep);background-color:var(--soft)}
+.insFilter .insActions button{min-height:36px;padding:0 12px}
+.insFilter #matches{margin-left:auto;color:var(--text);font-size:13px}
+.insRange{display:flex;gap:10px;align-items:center;min-width:0}
+.insRange b{font-size:13px;color:var(--text);font-weight:500;white-space:nowrap}
+.insRange .dateBox input{height:40px;padding:6px;max-width:148px}
+.insRange .dateBox{min-width:0}
+#reportBody .chartNav select{min-width:0;max-width:min(100%,420px)}
+#reportBody .insPlot{background-color:transparent;color:var(--text);border:1px solid var(--line);padding:0;min-width:36px;min-height:36px}
+#reportBody .insPlot:hover{background:var(--soft);color:var(--brand)}
+.breakdown.many:not(.withPie) .barrow{grid-template-columns:minmax(150px,30%) 1fr 64px 80px 80px}
+.insPeriods{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:16px}
+.insPeriods>div,.insFunnel>div{padding:18px 20px;border-radius:10px;color:#264ca9;background:linear-gradient(115deg,#e6efff,#f4f8ff)}
+.insPeriods>div:nth-child(2),.insFunnel>div:nth-child(3){background:linear-gradient(115deg,#daf5f2,#f3fbfb);color:#057568}
+.insPeriods b,.insFunnel b{font-size:18px;display:block;margin-bottom:6px}
+.insPeriods .hint{grid-column:1/-1;margin:0}
+.insCompare{margin-top:18px}
+.insCompare>div{display:grid;grid-template-columns:minmax(0,1fr) 17% 17% 25%;gap:6px;padding:13px 16px;border-bottom:1px solid #edf1f7;overflow-wrap:anywhere;text-align:right}
+.insCompare>div:first-child{background:#f6f8fc;border-radius:8px;color:var(--text)}
+.insCompare span:first-child{text-align:left}
+.insCompare b{color:var(--deep)}
+.insFunnel{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0}
+.insFunnel b{font-size:27px;margin:9px 0}
+.insFunnel>div:nth-child(2){background:linear-gradient(115deg,#e4eafd,#f7f7ff);color:#44419f}
+.insFunnel span{font-size:13px}
+.insChannelsList article{display:grid;grid-template-columns:1.5fr repeat(6,1fr) auto;gap:10px;align-items:center;border-top:1px solid var(--line);padding:17px 0;overflow-wrap:anywhere}
+.insChannelsList small{display:block;font-size:12px;margin-bottom:6px;color:var(--muted)}
+.insChannelsList b{font-size:15px}
+.insMobileRows{display:none}
+.insStatus{display:inline-flex;font-weight:500;font-size:12px;border-radius:6px;padding:4px 9px;background:#ecf0f7;color:#50647e}
+.insStatus.follow{background:#fff0d7;color:#955100}
+.insStatus.ok{background:#e5f8f1;color:#007c5d}
+.insStatus.flagged{background:#ffede9;color:#b53a29}
+.insReview{margin:16px 0;padding:16px;border-radius:12px;border:1px solid var(--line)}
+.insReview h3{font-size:15px}
+.insReview p,.insConditions p{margin:9px 0;font-size:13px}
+.insReview summary,.insConditions summary{cursor:pointer;padding:6px 0;color:var(--deep)}
+.insReview details>div{margin:9px 0;border-left:3px solid #91acff;padding-left:12px;overflow-wrap:anywhere}
+.insReview form{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:7px 0 0}
+.insReview form :is(select,input,button){font-size:14px;min-height:42px;margin:0}
+.insReview form input{flex:1 1 160px;min-width:0}
+.insReview form select{width:auto}
+.insExport{display:grid;gap:10px;margin:18px 0}
+.insExport label{margin:0;display:flex;flex-direction:row;align-items:center;gap:10px;padding:13px 14px;border-radius:10px;border:1px solid var(--line);cursor:pointer}
+.insExport label:has(:checked){border-color:var(--brand);background:#f5f8ff}
+.insExport label:has(:disabled){opacity:.6;cursor:default}
+.insExport span{flex:1;font-weight:600}
+.insExport strong{font-size:14px;color:var(--deep)}
+.insExport small{font-weight:400;display:block;margin-top:3px;color:var(--text);line-height:1.5}
+.insExport input[type=radio]{width:17px;height:17px;margin:0;accent-color:var(--brand)}
+.insConditions{background:var(--bg);border-radius:10px;padding:14px;overflow-wrap:anywhere}
+.insConditions details[open]{max-height:180px;overflow:auto}
+.insConditions span{display:inline-block;margin:2px;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:white}
+@media(max-width:1080px){
+ .insChannelsList article{grid-template-columns:repeat(3,1fr)}
+ .insChannelsList b{grid-column:1/3}
+ .insChannelsList button{grid-column:3;grid-row:1;justify-self:end}
+}
+@media(max-width:780px){
+ .insFilter.box{padding:14px}
+ .insFilter .filters select{max-width:100%;flex:1 1 120px}
+ .insFilter .insActions button{padding:0 8px}
+ .insFilter .search{flex:1 1 100%}
+ .insFilter #matches{margin-left:0}
+ .insFilter .filters :is(select,input,button),#reportBody button,.detailDialog button,.tabs button{min-height:44px}
+ #reportBody .insPlot{min-width:44px;min-height:44px}
+ #reportBody .chartNav select{flex-basis:100%;max-width:100%}
+ .insRange{width:100%;display:block}
+ .insRange b{display:block;margin:6px 0}
+ .insRange .dateBox input{width:0;max-width:none;flex:1 1 0;font-size:13px}
+ .insFunnel>div,.insPeriods>div{padding:11px;font-size:13px}
+ .insFunnel{gap:6px}
+ .insFunnel span{font-size:12px}
+ .insFunnel b{font-size:21px}
+ .insCompare>div{font-size:12px;padding:11px 0;gap:4px;grid-template-columns:1fr 20% 20% 23%}
+ .insPeriods b{font-size:15px}
+ .breakdown.many:not(.withPie) .barrow,.withPie.many .barrow{grid-template-columns:minmax(0,1fr) 44px 55px 55px;font-size:12px;gap:4px;padding:10px 1px}
+ .breakdown.many .barrow .track{grid-column:1/-1;grid-row:2;height:6px}
+ .breakdown.many .barrow.legendHead span:nth-child(2){display:none}
+ .insMobileRows{display:grid;gap:12px;margin:10px 0}
+ .insMobileRows button{display:grid;width:100%;justify-content:stretch;gap:9px;padding:13px;text-align:left;border-radius:12px;white-space:normal;overflow-wrap:anywhere}
+ .insMobileRows button span{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px}
+ .insMobileRows button b{font-size:15px;color:var(--ink)}
+ .insMobileRows button strong{font-weight:500;color:var(--deep);white-space:nowrap}
+ .insMobileRows small{color:var(--text)}
+ #full,.insDesktopRows{display:none}
+ dialog.detailDialog{inset:0;width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;padding:0 16px;border-radius:0;overscroll-behavior:contain}
+ .detailDialog>.spread:first-child{top:0;margin:0;padding:calc(7px + env(safe-area-inset-top)) 0 7px}
+ .detailDialog .detailNav{bottom:0;margin:0;padding:10px 0 calc(10px + env(safe-area-inset-bottom))}
+ .detailDialog #close{width:44px}
+ .insReview form select,.insReview form input,.insReview form button{flex:1 1 100%}
+}
+@media(max-width:480px){
+ .reportHeader+.tabs{gap:0;justify-content:space-between;flex-wrap:wrap}
+ .reportHeader+.tabs button{font-size:clamp(12px,3.6vw,14px);padding-inline:1px}
+ .factor>.spread{flex-wrap:wrap}
+ .insPeriods{grid-template-columns:1fr}
+ .insFilter .insActions select{flex-basis:100%}
+ .insFilter #matches{flex-basis:100%;padding-top:4px}
+ .insExport label{padding:11px}
+ .insFunnel>div{padding:9px 6px}
+ .insFunnel span{display:block;overflow-wrap:anywhere}
+ #reportBody .questionHead{flex-wrap:wrap}
+ #reportBody .questionHead small{display:none}
+ #reportBody .questionHead h3{align-self:center}
+ #reportBody .chartNav{position:static}
+}
+@media print{
+ #criteria,.insPlot{display:none!important}
+ .insMobileRows{display:none}
+ .insDesktopRows{display:block}
+}
+
+/* Review workspace. Keep the page and the two panes independently scrollable. */
+.insBrowse,.insSplit,.insQueue,.insResponse,#insPane,#insList{min-width:0;overflow-wrap:anywhere}
+#insList{scroll-margin-top:80px}
+.insQueue .pager{gap:8px;flex-wrap:wrap}
+.insQueue .pager button{height:40px;width:40px;padding:0;margin:0}
+.insQueue .pager>div{display:flex;align-items:center;gap:9px;white-space:nowrap}
+.insQueue [aria-current=true]{border-color:var(--brand);background:var(--soft);box-shadow:inset 3px 0 var(--brand)}
+.insQueue [aria-current=true] td{background:var(--soft)}
+.insResponse .insReview details>div{white-space:pre-wrap}
+.insResponse .qa>div>div,.insResponse .qa h4{white-space:pre-wrap;overflow-wrap:anywhere}
+.insResponse .qa>div .spread{gap:10px;flex-wrap:wrap}
+.insResponse .detailMeta{grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr))}
+.insResponse .detailMeta b{font-variant-numeric:tabular-nums}
+.insResponse .hint{line-height:1.65}
+.insResponse .insReview form>*{min-width:0;max-width:100%}
+.insResponse .insReview button{min-height:44px}
+.insResponse .insReview .spread{flex-wrap:wrap}
+.insResponse .insReview summary{line-height:1.5}
+.insResponse .insReview summary:hover{text-decoration:underline}
+.insSplit .insStatus,.insPhone .insStatus{white-space:normal;overflow-wrap:anywhere}
+.insPhone .detailNav{gap:6px;flex-wrap:wrap}
+.insPhone .detailNav button{padding:0 10px}
+.insPhone .detailNav span{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(min-width:781px){
+ .insSplit{display:grid;grid-template-columns:clamp(245px,30%,360px) minmax(0,1fr);gap:18px;margin-top:16px;height:clamp(470px,75dvh,960px)}
+ .insSplit.insFull{grid-template-columns:minmax(0,46%) minmax(0,1fr)}
+ .insQueue,#insPane{display:flex;min-height:0;flex-direction:column;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+ .insQueue{background:var(--bg)}
+ #insList,.insResponse{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--muted) transparent}
+ #insList .insMobileRows{display:grid;gap:8px;padding:10px}
+ #insList .insMobileRows button{display:grid;justify-content:stretch;gap:8px;text-align:left;white-space:normal;overflow-wrap:anywhere;padding:13px 15px;border-radius:10px}
+ #insList .insMobileRows button>span{display:flex;justify-content:space-between;align-items:center;gap:5px;font-size:13px;flex-wrap:wrap}
+ #insList .insMobileRows button b{font-size:15px;color:var(--ink)}
+ #insList .insMobileRows small{color:var(--text);font-variant-numeric:tabular-nums}
+ #insList .insMobileRows button strong{font-size:12px;font-weight:500;color:var(--deep)}
+ #insList .insDesktopRows td{max-width:260px;white-space:pre-wrap}
+ #insList .insDesktopRows td:first-child{white-space:nowrap}
+ #insPane .insResponse{padding:16px 20px}
+ #insPane .detailNav,.insQueue .pager,.insDetailHead{position:static;display:flex;align-items:center;justify-content:space-between;background:transparent;margin:0;padding:10px 14px;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line)}
+ #insPane .detailNav button,.insQueue .pager button{min-height:42px}
+ .insDetailHead{border-top:none;border-bottom:1px solid var(--line);padding:15px 20px}
+ .insDetailHead small{font-size:13px;color:var(--text)}
+ #insPane[aria-busy=true]{opacity:.65;pointer-events:none}
+ .insQueue .pager{font-size:12px}
+ .insQueue .pager>div{margin-left:auto}
+}
+@media(max-width:780px){
+ #insPane{display:none}
+ .insPhone .insResponse{padding-top:16px}
+ .insPhone .insResponse .detailMeta{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .insPhone .detailNav{z-index:5}
+}
+:lang(en) .reportHeader+.tabs{flex-wrap:wrap;gap:6px 20px}
+:lang(en) .reportHeader+.tabs button{white-space:normal}
+:lang(en) :is(.insFilter,.insChannels,.insExport,.importer,.insBrowse,.reportHeader,.reportNumbers,.chartNav,.qStat,.insPeriods,.insCompare,.insConditions){overflow-wrap:anywhere}
+:lang(en) :is(.insFilter,.insChannels,.insExport,.importer,.insBrowse,.reportHeader,.chartNav) button{white-space:normal;height:auto;line-height:1.3}
+:lang(en) .importer :is(.importActions,.importIntro,.fileRow),:lang(en) .reportHeader .historyTools{flex-wrap:wrap;gap:9px}
+:lang(en) .qStat .legendHead :is(b,strong,span){font-size:12px;white-space:normal}
+:lang(en) .qStat .scores{flex-wrap:wrap}
+:lang(en) .insConditions p{overflow-wrap:anywhere}
+@media(max-width:780px){
+ :lang(en) .insFilter .filters select{max-width:100%}
+ :lang(en) .insCompare>div{grid-template-columns:minmax(0,1fr) 20% 20% 24%}
+ :lang(en) .insFunnel{grid-template-columns:repeat(auto-fit,minmax(min(124px,100%),1fr))}
+ :lang(en) .qStat .questionHead{flex-wrap:wrap}
+ :lang(en) #reportBody .chartNav .btns{flex-wrap:wrap}
+ :lang(en) .insExport strong{font-size:12px;max-width:32%}
+ :lang(en) .insExport label{padding:10px}
+ :lang(en) .insChannelsList article{grid-template-columns:repeat(3,minmax(0,1fr))}
+ :lang(en) .insChannelsList button{padding:4px 6px;max-width:100%}
+ :lang(en) .reportHeader .pills{flex-wrap:wrap}
+ :lang(en) .importer .importActions button{padding:6px;flex:1}
+ :lang(en) .desk:has(.reportHeader) .heading{flex-wrap:wrap}
+ :lang(en) .insResponse .insReview p{font-size:13px}
+}

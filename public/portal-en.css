@@ -1,0 +1,105 @@
+/* English navigation, examples and template gallery. Keep Chinese layouts intact. */
+html:lang(en) .top{gap:clamp(24px,4.5vw,72px)}
+html:lang(en) .top .account{flex:none;gap:12px}
+html:lang(en) .top .brand{max-width:26%}
+html:lang(en) .top .brand img{flex:none}
+html:lang(en) .heroActions>*{letter-spacing:0;min-width:0}
+html:lang(en) .slogan h1{letter-spacing:-.03em;line-height:1.16}
+html:lang(en) .slogan p{line-height:1.6}
+html:lang(en) .demoGrid{grid-template-columns:1.48fr 1fr}
+html:lang(en) .demoKeys span{font-size:1.52cqw}
+html:lang(en) .wf-copy p,html:lang(en) .yc-use p{line-height:1.6}
+html:lang(en) .wf-preview :is(.wf-key,.wf-columns>div,.wf-report){min-width:0}
+html:lang(en) .wf-key :is(i,small,strong){flex:none}
+html:lang(en) .wf-bar strong{line-height:1.3}
+html:lang(en) .wf-key>div{line-height:1.35}
+html:lang(en) .demoBars>div{grid-template-columns:7.5em minmax(0,1fr) 2.5em}
+html:lang(en) .guideLayout>*{min-width:0}
+html:lang(en) .guideNav button{white-space:normal;text-align:left;line-height:1.3;gap:6px;padding:7px 9px}
+html:lang(en) #guideText :is(h2,summary){text-wrap:pretty;line-height:1.45}
+html:lang(en) #guideText h2 small{flex-shrink:0}
+html:lang(en) .catalogue #shelf{grid-template-columns:repeat(auto-fill,minmax(min(245px,100%),1fr))}
+html:lang(en) .catalogue .cover{display:flex;flex-direction:column}
+html:lang(en) .catalogue .templateDesc{white-space:normal;line-height:1.5;margin-bottom:12px}
+html:lang(en) .catalogue .cover>.spread{margin-top:auto;gap:4px}
+html:lang(en) .catalogue .libHeading{gap:12px;flex-wrap:wrap}
+html:lang(en) .catalogue .libHeading h2{line-height:1.35}
+html:lang(en) .catalogue .libHeading .primary{padding:8px 14px}
+html:lang(en) .catalogue .cover h3{line-height:1.35}
+html:lang(en) .catalogue .cover .plain{padding:0}
+html:lang(en) .catalogue .cover .art span{max-width:calc(100% - 52px);white-space:normal;text-align:left}
+html:lang(en) :is(.faqIntro h2,.closing h2,.yc-use h3,.slogan h1){text-wrap:balance}
+@media(max-width:1000px){
+ html:lang(en) .top{gap:20px}
+ html:lang(en) .top nav{gap:16px}
+ html:lang(en) .top .brand{font-size:19px;gap:6px}
+ html:lang(en) .top .account .primary{padding:0 13px;font-size:14px}
+ html:lang(en) .top .account{gap:6px}
+ html:lang(en) .heroActions{gap:10px}
+ html:lang(en) .heroActions>*{padding:0 12px;gap:7px;font-size:15px}
+ html:lang(en) .shortcut button{padding:4px 5%;white-space:normal}
+ html:lang(en) .guideNav button{font-size:14px}
+}
+@media(max-width:880px){
+ html:lang(en) header .top{flex-wrap:wrap;height:auto;min-height:54px;gap:0;justify-content:space-between}
+ html:lang(en) header .top nav{order:3;flex-basis:100%;height:40px;justify-content:space-between;gap:0}
+ html:lang(en) header .top .brand{max-width:54%;margin:11px 0}
+ html:lang(en) header .top .brand img{width:29px}
+ html:lang(en) .faqIntro h2{font-size:25px}
+ html:lang(en) .wf-chart{gap:14px}
+ html:lang(en) .wf-key{width:100%}
+ html:lang(en) .footGrid{gap:22px}
+}
+@media(max-width:640px){
+ html:lang(en) .guideNav button{font-size:13px;justify-content:flex-start;padding:8px}
+ html:lang(en) .guideNav button:last-child:nth-child(odd){grid-column:1/-1}
+ html:lang(en) .guideLayout .guideNav{grid-template-columns:repeat(2,minmax(0,1fr))}
+ html:lang(en) header .top .brand{font-size:18px;max-width:calc(100% - 166px)}
+ html:lang(en) header .top .account .primary{font-size:13px;padding:0 10px;min-height:34px}
+ html:lang(en) header .top .account{gap:4px}
+ html:lang(en) .heroActions{gap:10px}
+ html:lang(en) .heroActions>*{font-size:14px;min-width:0;padding:0 10px;gap:6px}
+ html:lang(en) .slogan h1{font-size:clamp(29px,8.5vw,39px)}
+ html:lang(en) .slogan p{font-size:14px}
+ html:lang(en) .wf-chart{flex-direction:column}
+ html:lang(en) .wf-report>div:first-child{gap:10px}
+ html:lang(en) .wf-report select{max-width:51%}
+ html:lang(en) .wf-options button{font-size:12px;line-height:1.35}
+ html:lang(en) .wf-preview :is(.wf-settings label,.wf-url){flex-wrap:wrap}
+ html:lang(en) .wf-settings input{max-width:100%}
+ html:lang(en) .wf-key>div{gap:6px}
+ html:lang(en) .yc-use h3{font-size:17px}
+ html:lang(en) .yc-use p{line-height:1.5}
+ html:lang(en) .modeTabs button{white-space:normal;line-height:1.25}
+ html:lang(en) .releaseTop{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+ html:lang(en) .footGrid{column-gap:12px}
+}
+@media(max-width:540px){
+ html:lang(en) .catalogue #shelf{grid-template-columns:1fr}
+ html:lang(en) .catalogue .cover{display:grid;grid-template-columns:30% minmax(0,1fr);grid-template-rows:auto 1fr auto;min-height:138px}
+ html:lang(en) .catalogue .cover .art{grid-row:1/4;height:100%;width:100%}
+ html:lang(en) .catalogue .cover .art span{left:0;top:0;margin:0;max-width:100%;width:100%;text-align:center;padding:6px 4px;line-height:1.3;border-radius:0}
+ html:lang(en) .catalogue .cover .coverArt{width:90%;height:auto;bottom:16%}
+ html:lang(en) .catalogue .cover h3{padding:12px 36px 5px 12px;font-size:15px}
+ html:lang(en) .catalogue .cover .templateDesc{margin:3px 12px 6px}
+ html:lang(en) .catalogue .cover>.spread{padding:1px 12px 6px;font-size:12px}
+ html:lang(en) .catalogue .cover .plain{font-size:12px;min-height:32px}
+ html:lang(en) .catalogue .cover>.spread a svg{display:none}
+ html:lang(en) .catalogue .libHeading .primary{padding:7px 10px;font-size:13px}
+}
+@media(max-width:390px){
+ html:lang(en) header .top .brand{font-size:16px;max-width:calc(100% - 152px);gap:4px}
+ html:lang(en) header .top .brand img{width:24px}
+ html:lang(en) header .top nav a{font-size:12px}
+ html:lang(en) header .top .account .primary{font-size:12px;padding:0 7px;gap:3px}
+ html:lang(en) header .top .account .primary svg{display:none}
+ html:lang(en) .guideNav button{padding:7px 4px;font-size:12px}
+ html:lang(en) .heroActions>*{font-size:13px}
+ html:lang(en) .heroActions svg{width:15px}
+ html:lang(en) .libHeading .primary svg{display:none}
+ html:lang(en) .yc-use h3{font-size:15px}
+ html:lang(en) .shortcut small{line-height:1.35}
+ html:lang(en) .catalogue .libHeading h2{font-size:16px}
+ html:lang(en) .releaseTop{align-items:flex-start;flex-direction:column}
+ html:lang(en) .demoBars>div{gap:6px}
+}

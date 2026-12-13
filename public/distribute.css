@@ -1,0 +1,58 @@
+.ds-modal[open]{width:min(500px,94vw);max-height:90vh;max-height:90dvh;overflow:auto;overscroll-behavior:contain}
+.ds-modal [hidden],#dsResumeRow [hidden],#survey [hidden]{display:none!important}
+.ds-tabs{display:flex;gap:5px;padding:4px;background:#eff4fb;border-radius:11px;margin:14px 0}
+.ds-tabs button{flex:1;border:0;background:none;color:#405778;min-height:38px;padding:6px}
+.ds-tabs button[aria-pressed=true]{background:#fff;color:#1959db;box-shadow:0 2px 8px #11429915}
+.ds-links{display:grid;grid-template-columns:1.22fr 1fr;align-items:end;justify-items:center;gap:12px;margin:18px 0;text-align:center}
+.ds-links canvas{width:100%;height:auto;display:block;max-width:202px;margin:0 auto 10px;border-radius:8px;border:1px solid #e4eaf3}
+.ds-links #dsPoster{max-width:144px}
+.ds-links .link{font-size:14px}
+#dsNew{display:flex;gap:8px;align-items:stretch;margin:10px 0}
+#dsNew input{margin:0;min-width:0}
+#dsNew button{flex-shrink:0}
+#dsUrl{font-size:14px;margin-bottom:10px}
+.ds-modal h3,.ds-modal .hint,.ds-previews{overflow-wrap:anywhere}
+.ds-modal :is(.hint,small){font-size:13px;line-height:1.7;color:#61708a}
+.ds-previews{margin:14px 0;padding:15px;border-radius:12px;background:#f1f5fa;font-size:14px}
+.ds-previews>div{margin:6px 0 12px;display:flex;gap:12px;align-items:center;justify-content:space-between;background:white;border-radius:8px;padding:12px}
+.ds-previews>div:last-child{margin-bottom:0;justify-content:start}
+.ds-previews img{width:58px;height:58px;border-radius:5px}
+.ds-previews p{margin:6px 0 0;color:#64708a;font-size:13px}
+#dsCrop{display:flex;gap:14px;align-items:center}
+#dsCrop canvas{width:38%;height:auto;border-radius:12px}
+#dsCrop>div{flex:auto}
+#dsCrop input{margin:0;padding:0;accent-color:#2160f7}
+.ds-schedule label{display:block;margin-top:14px;font-size:14px}
+.ds-schedule input,.ds-schedule textarea{margin-top:6px;min-width:0;max-width:100%}
+.ds-schedule label.ds-check,#dsResumeRow .ds-check{display:flex;gap:8px;align-items:center;color:#405576;line-height:1.6;font-size:14px}
+.ds-check input[type=checkbox]{display:inline-block;flex-shrink:0;width:17px;height:17px;accent-color:#1a65f6;margin:0}
+#dsResumeRow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:#f5f8fd;border-radius:8px;padding:12px;margin:16px 0}
+#dsResumeRow button,#dsFeedback{font-size:13px;min-height:26px}
+#dsFeedback{margin:16px auto 0;display:flex;color:#61718e}
+#dsSendStatus:not(:empty){color:#96451d;margin:12px 0}
+#dsSendStatus:empty{display:none}
+#survey .question:focus{outline:2px solid #adcafa;outline-offset:5px}
+@media(max-width:640px){
+ .ds-modal[open]{padding:18px}
+ .ds-modal input,.ds-modal textarea,.ds-modal select,.ds-schedule input,#survey input,#survey textarea,#survey select{font-size:16px}
+ #survey .matrix{display:block;overflow-wrap:anywhere}
+ #survey .matrix .options{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-top:8px}
+ #survey .matrix label{width:100%;min-width:0;min-height:44px;padding:6px}
+ #survey .spread{flex-wrap:wrap}
+ #survey #next{margin-left:auto}
+ .ds-links{grid-template-columns:1fr .74fr}
+ .ds-tabs button{font-size:14px}
+}
+.ds-repeat{padding:1px 16px 14px;border-radius:13px;border:1px solid var(--line);background:var(--bg);margin-top:16px;min-width:0}
+.ds-repeat select{margin:6px 0;max-width:100%;width:100%;min-width:0}
+.ds-repeat small{display:none;color:var(--muted);font-size:13px;line-height:1.65;overflow-wrap:anywhere}
+.ds-repeat:has(option[value=repeat]:checked) [data-policy=repeat],
+.ds-repeat:has(option[value=edit]:checked) [data-policy=edit],
+.ds-repeat:has(option[value=once]:checked) [data-policy=once]{display:block}
+.ds-repeat label.ds-check{color:var(--ink);padding-top:10px;margin-top:10px;border-top:1px solid var(--line)}
+.ds-repeat input[type=checkbox]{flex:none;margin-top:0}
+@media(max-width:480px){.ds-repeat{padding-inline:10px}.ds-schedule label,.ds-schedule label.ds-check{font-size:13px}}
+.ds-repeat:has([name=responseMode] option[value=repeat]:checked) .ds-identity{display:none}
+.ds-identity:has(option[value=browser]:checked) .browser-note,
+.ds-identity:has(option[value=account]:checked) .account-note{display:block}
+.ds-repeat:has(option[value=edit]:checked) .ds-identity:has(option[value=browser]:checked) .shared-note{display:block;color:var(--ink);font-weight:600}

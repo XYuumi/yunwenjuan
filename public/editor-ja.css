@@ -1,0 +1,34 @@
+html:lang(ja) :is(.designer,.studioTools,.studioLine,.bulkDialog,.ds-modal,.accessPanel,.formRow,#survey,#reportIssue,#login,.studioTest) :is(button,.btn,.primary,.link){
+ min-width:0;max-width:100%;white-space:normal;line-height:1.45;overflow-wrap:anywhere;line-break:strict;padding-block:7px
+}
+html:lang(ja) :is(.palette,.bulkDialog,.accessPanel,.form,.editCard) .spread,
+html:lang(ja) :is(.loginLinks,#login .consent,.codeFoot,.formRow){flex-wrap:wrap;gap:8px}
+html:lang(ja) .accessHero h1{font-size:clamp(24px,3.1vw,46px);line-height:1.35}
+html:lang(ja) .accessPanel h2{font-size:clamp(20px,2vw,28px);line-height:1.5}
+html:lang(ja) .studioProps .btns button{padding-inline:6px}
+html:lang(ja) .typeGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+html:lang(ja) .designer .typeGrid button{font-size:12px;gap:4px;padding-inline:5px;min-height:42px;text-align:left}
+html:lang(ja) .designer .typeGrid svg{flex-shrink:0}
+html:lang(ja) .studioTools select{min-width:0}
+html:lang(ja) .bulkDialog .bulkFoot{flex-wrap:wrap}
+html:lang(ja) .ds-links{grid-template-columns:minmax(0,1.22fr) minmax(0,1fr)}
+html:lang(ja) .ds-links>div{min-width:0}
+html:lang(ja) #dsNew button{max-width:42%}
+html:lang(ja) .question h3 small{display:inline-block;white-space:normal;line-height:1.5}
+html:lang(ja) .completion{flex-wrap:wrap;gap:6px}
+html:lang(ja) .formRow .btns{flex-wrap:wrap}
+@media(max-width:900px){
+ html:lang(ja) .designer .typeGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:620px){
+ html:lang(ja) .designer .typeGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ html:lang(ja) .studioTools button{flex:auto}
+ html:lang(ja) .studioTools select{max-width:100%;flex:1 1 44%}
+ html:lang(ja) .studioLine>div{flex-basis:100%}
+ html:lang(ja) .studioTest .matrix{display:block}
+ html:lang(ja) .studioTest .matrix .options{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+ html:lang(ja) .studioTest .matrix label{min-width:0;width:100%;padding-inline:3px}
+ html:lang(ja) .formRow .btns>*{padding-inline:8px}
+ html:lang(ja) .codeLine input{min-width:0}
+ html:lang(ja) #survey>.spread button{min-height:44px;font-size:14px}
+}

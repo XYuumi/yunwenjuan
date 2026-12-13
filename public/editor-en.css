@@ -1,0 +1,52 @@
+html:lang(en) :is(.designer,.studioTools,.studioLine,.ds-modal,.accessShell,.bulkDialog,.studioPreview,#survey,#login,#mailbox,#reportIssue,#publishForm,#studioOrganize,#dsResumeRow) :is(button,.btn,.primary,.link){
+ white-space:normal;line-height:1.35;min-width:0;max-width:100%;padding-block:7px;overflow-wrap:break-word
+}
+html:lang(en) .accessHero h1{font-size:clamp(28px,3vw,48px);line-height:1.18;letter-spacing:-.03em;overflow-wrap:break-word}
+html:lang(en) .accessPanel h2{line-height:1.2;font-size:clamp(22px,2.3vw,32px)}
+html:lang(en) .accessPanel,html:lang(en) .accessHero{min-width:0}
+html:lang(en) .loginLinks{flex-wrap:wrap;gap:10px}
+html:lang(en) .loginLinks button{min-width:0;white-space:normal;text-align:left}
+html:lang(en) #login .consent{flex-wrap:wrap;gap:5px}
+html:lang(en) #login .consent a{margin:0}
+html:lang(en) #login .consent input{flex-shrink:0}
+html:lang(en) .designer .typeGrid,html:lang(en) dialog .typeGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+html:lang(en) .designer .typeGrid button{min-height:46px;padding-inline:7px;gap:5px;font-size:12px;text-align:left}
+html:lang(en) .designer .typeGrid svg{flex:none}
+html:lang(en) .palette .spread,html:lang(en) .bulkDialog .spread,html:lang(en) .form>.spread{flex-wrap:wrap;gap:8px}
+html:lang(en) .studioProps .btns button{padding-inline:6px}
+html:lang(en) .designer .studioProps h4{line-height:1.4}
+html:lang(en) .studioTools select{min-width:0}
+html:lang(en) .bulkDialog .bulkFoot{flex-wrap:wrap;gap:8px}
+html:lang(en) .studioTest .matrix{display:block}
+html:lang(en) .studioTest .matrix .options{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+html:lang(en) .studioTest .matrix label{min-width:0;width:100%;padding-inline:4px}
+html:lang(en) .question h3 small{display:inline-block;line-height:1.5;white-space:normal}
+html:lang(en) #survey .completion{flex-wrap:wrap;gap:7px}
+html:lang(en) #survey .completion progress{min-width:78px}
+html:lang(en) #survey .completion span{white-space:normal}
+html:lang(en) .ds-modal .ds-tabs button{flex:1 1 0;min-width:0}
+html:lang(en) .ds-modal .ds-links{grid-template-columns:minmax(0,1.22fr) minmax(0,1fr)}
+html:lang(en) .ds-modal .ds-links>div{min-width:0}
+html:lang(en) #dsNew button{max-width:45%}
+@media(max-width:900px){
+ html:lang(en) .designer .typeGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ html:lang(en) .designer .canvas .editCard{padding:14px}
+}
+@media(max-width:620px){
+ html:lang(en) .designer .typeGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ html:lang(en) .designer .typeGrid button{min-height:39px;padding-inline:7px}
+ html:lang(en) .designer .studioProps .btns{flex:auto}
+ html:lang(en) .studioProps .btns button{flex:1;min-height:40px}
+ html:lang(en) #studioDrafts{margin-left:0}
+ html:lang(en) .studioTools select{max-width:100%;flex:1 1 44%}
+ html:lang(en) .studioTools button{flex:auto}
+ html:lang(en) .studioLine>div{flex-basis:100%}
+ html:lang(en) .bulkDialog .bulkFoot .btns{width:100%}
+ html:lang(en) .bulkDialog #bulkAdd{flex:1}
+ html:lang(en) .studioTest .scale{gap:4px}
+ html:lang(en) .form>.spread,html:lang(en) #survey>.spread{gap:6px;flex-wrap:wrap}
+ html:lang(en) #survey>.spread button{font-size:14px;padding-inline:10px;min-height:44px}
+ html:lang(en) .accessPanel .codeLine input{min-width:0}
+ html:lang(en) .accessPanel .codeFoot{flex-wrap:wrap}
+ html:lang(en) .accessShell #login :is(input[type=text],input[type=password]){font-size:16px}
+}

@@ -1,0 +1,169 @@
+/* Link settings and the read-only results view */
+#statManage{color:var(--text);line-height:1.65;overflow-wrap:anywhere}
+.statScope{display:grid;gap:5px;border-radius:12px;background:var(--soft);padding:14px 16px;margin:13px 0}
+.statScope span,.statHero>span{display:flex;align-items:center;gap:6px;color:var(--brand);font-size:13px;font-weight:600}
+.statScope b,.statQ h2{color:var(--ink)}
+#statGrant .statExpiry{display:flex;align-items:center;justify-content:space-between;margin:0}
+.statExpiry select{width:auto;min-width:110px}
+#statGrant .guardBody h3{margin:10px 0 0}
+#statGrant .guardRow{padding:10px 0}
+#statManage .guardFoot{flex-wrap:wrap}
+.statTags,.statLink,.statMetrics{display:flex;align-items:center;gap:9px;margin:12px 0}
+.statTags{flex-wrap:wrap}
+.statTags span,.statQ>b{background:var(--soft);color:var(--brand);padding:4px 9px;border-radius:7px;font-size:13px}
+.statLink input{min-width:0;flex:1}
+#statRevoke{color:#c03f49}
+[data-theme=dark] #statRevoke{color:#ffa3a9}
+.statReport{width:min(912px,94%);margin:32px auto 64px;line-height:1.6;color:var(--text);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.statReport article{padding:26px 32px;background:var(--panel,#fff);border:1px solid var(--line);border-radius:16px;box-shadow:0 6px 24px #173d7706;margin:16px 0}
+.statReport .statHero{background:linear-gradient(120deg,var(--panel,#fff) 30%,var(--soft))}
+.statHero h1{font-size:clamp(21px,3vw,28px);line-height:1.5;margin:14px 0 4px;color:var(--ink)}
+.statHero small{display:block;margin-top:10px;color:var(--text)}
+.statMetrics{gap:28px}
+.statMetrics b{margin-left:6px;font-size:22px;color:var(--ink)}
+.statQ{display:flex;align-items:flex-start;gap:10px}
+.statQ h2{font-size:17px;margin:0;line-height:1.65}
+.statMeta{font-size:13px;color:var(--muted);margin:10px 0 0}
+.statMean{display:inline-block;font-size:14px;margin-top:10px}
+.statBar{display:grid;grid-template-columns:minmax(130px,1fr) minmax(120px,1.7fr) 54px 72px;gap:14px;align-items:center;margin-top:12px}
+.statBar>i{display:block;height:10px;border-radius:8px;background:var(--bg);overflow:hidden}
+.statBar>i i{display:block;height:100%;background:linear-gradient(95deg,var(--brand),#689fff);border-radius:8px}
+.statBar small,.statBar b{font-size:14px;text-align:right;color:var(--ink)}
+.statBarHead{font-size:13px;color:var(--muted);padding-block:8px;border-bottom:1px solid var(--line)}
+.statBarHead>span:nth-last-child(-n+2){text-align:right}
+.shareAxis{position:relative;min-width:0;container:axis / inline-size}
+.shareAxis>small{display:none;position:absolute;top:50%;transform:translate(-50%,-50%);margin:0;white-space:nowrap;width:max-content;font-weight:500;line-height:1.2}
+.statBar .shareAxis>small,.barrow .shareAxis>small{font-size:12px;color:inherit;font-variant-numeric:tabular-nums}
+.shareAxis>small:last-child{transform:translate(-100%,-50%)}
+.barrow .shareAxis>span,.statBar .shareAxis>span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+@container axis (min-width:210px){
+ .shareAxis>small:nth-child(3),.shareAxis>small:last-child{display:block}
+}
+@container axis (min-width:390px){
+ .shareAxis>small{display:block}
+}
+.barrow .track,.statBar>i{position:relative}
+.barrow .track::after,.statBar>i::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to right,transparent calc(100% - 1px),#798ba64d 0) 0 0/25% 100%}
+.statGroup,.statReport details,#statAnswers>div+div{border-top:1px solid var(--line);margin-top:16px;padding-top:16px}
+.statGroup .statMean{margin:0 0 0 14px}
+.statReport summary{cursor:pointer;color:var(--brand)}
+.statReport ol{max-height:340px;overflow:auto;padding-left:26px}
+.statReport li,#statAnswers p{white-space:pre-wrap}
+dialog.statDetail{width:min(620px,95vw);max-height:90dvh;overflow-wrap:anywhere;scrollbar-width:thin}
+#statPager{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;position:sticky;top:0;background:var(--panel,#fff);padding-block:12px;border-bottom:1px solid var(--line)}
+#statPager label{margin:0;display:flex;align-items:center;gap:4px}
+#statPager input{width:76px}
+#statAnswers p{margin:7px 0;line-height:1.7}
+.guardedResults dialog.statDetail,.guardedResults dialog.statDetail *{-webkit-user-select:none;user-select:none}
+@media print{.guardedResults dialog.statDetail{display:none!important}}
+@media(max-width:640px){
+ .statReport{margin-top:14px}
+ .statReport article{padding:18px;margin:12px 0}
+ .statBar{grid-template-columns:minmax(0,1fr) 56px 65px;gap:5px 8px}
+ .statBarHead .shareAxis{display:none}
+ .statBar>i{grid-column:1/-1;grid-row:2;height:7px}
+ .statBar b,.statBar small{font-size:13px}
+ .statQ h2{font-size:16px}
+ #statPager button{padding-inline:8px}
+ #statPager input{width:56px;padding-inline:5px}
+ .statHero .btns{flex-wrap:wrap}
+}
+.statQ>b{white-space:nowrap;flex:none}
+.statHero small+small{margin-top:2px}
+.statGrants{display:grid;gap:10px;padding-bottom:12px}
+.statGrants .statGrantItem{width:100%;justify-content:space-between;text-align:left;padding:13px 14px;white-space:normal;min-width:0;height:auto}
+.statGrantItem>span{min-width:0;overflow-wrap:anywhere}
+.statGrantItem>svg{flex:none}
+.statGrantItem small{display:block;color:var(--text);margin:5px 0}
+.statGrantItem .statTags{gap:5px;margin:6px 0 0}
+.statGrantItem .statTags span{font-size:12px}
+#statManage>p{font-size:13px;line-height:1.65}
+#statGrant label:first-child{margin-top:0}
+#statGrant input[name=label]{margin-top:5px}
+#statGrant .guardBody p{margin-block:10px}
+#statManage>.statScope small{white-space:pre-wrap}
+dialog.statDetail[open]{display:flex;flex-direction:column;height:min(800px,90dvh);overflow:hidden;padding-bottom:12px}
+.statDetail #statPager{position:relative;flex:none}
+.statDetail .error:empty{display:none}
+#statAnswers{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:0 10px 16px 0;scrollbar-width:thin}
+#statPager[aria-busy=true]::after{content:"";position:absolute;left:0;bottom:-1px;width:100%;height:2px;background:var(--brand);transform-origin:left;animation:routeProgress 2s .18s both}
+#insPane[aria-busy=true]{opacity:1}
+.insPhone[open]{height:92dvh;scrollbar-gutter:stable}
+@media(max-width:470px){
+ dialog.statDetail[open]{padding:16px 14px 8px}
+ #statPager{display:grid;grid-template-columns:auto 1fr auto auto;gap:5px;font-size:13px}
+ #statPager button{font-size:13px;padding:8px 6px;min-height:38px}
+ #statPager label{min-width:0;justify-content:center;white-space:nowrap}
+ #statPager input{min-width:0;margin-top:0}
+}
+@media(prefers-reduced-motion:reduce){#statPager[aria-busy=true]::after{animation:none}}
+:root[data-motion=reduce] #statPager[aria-busy=true]::after{animation:none}
+
+/* The same access summary is shown before sharing and on the guest report. */
+.statAudience{display:grid;gap:7px;margin:14px 0;font-size:13px;line-height:1.6;color:var(--ink)}
+.statAudience>div{display:grid;grid-template-columns:6em minmax(0,1fr);gap:8px}
+.statAudience dt{display:flex;align-items:flex-start;gap:6px;color:var(--muted)}
+.statAudience dt svg{margin-top:3px;flex:none}
+.statAudience dd{margin:0;overflow-wrap:anywhere}
+.statHero .statAudience{padding:14px 0;border-block:1px solid var(--line)}
+.statHero .statWechat{display:flex;align-items:flex-start;gap:7px;color:var(--brand)}
+.statWechat svg{flex:none;margin-top:3px}
+#statProspect{padding:0 14px;margin:12px 0 16px;background:var(--soft);border-radius:12px;scroll-margin-bottom:92px}
+#statProspect summary,#statPreview{display:flex;align-items:center;gap:7px;min-height:44px;color:var(--brand);font-weight:600;font-size:14px;cursor:pointer}
+#statProspect summary::-webkit-details-marker{display:none}
+#statProspect summary svg:last-child{margin-left:auto}
+#statProspect[open] summary svg:last-child{transform:rotate(180deg)}
+#statProspect .statAudience{margin:0;padding-bottom:9px}
+#statProspect>small{display:block;font-size:12px;padding-bottom:12px;color:var(--text);margin:0}
+#statPreview{justify-content:center;background:var(--soft);border-radius:10px}
+#statManage #statHint-ip,#statManage .guardRow small,#statManage>.statScope small{margin-left:0}
+#statGrant .statExpiry select{margin:0;max-width:57%}
+#statManage .statLink input{margin:0}
+#statManage .guardFoot button{min-height:44px;white-space:normal}
+.statManageDialog .statScope{margin-block:10px;padding:11px 14px}
+.statManageDialog .guardRow>span{min-width:0}
+.statManageDialog .guardRow:has(input:disabled){cursor:default}
+.statNavigator{display:flex;align-items:center;justify-content:space-between;position:sticky;top:var(--statOffset,68px);padding:8px 0;z-index:3;background:var(--bg);gap:8px;margin-bottom:-8px}
+.statNavigator label{display:flex;align-items:center;min-width:0;gap:8px;color:var(--brand);width:min(430px,68%)}
+.statNavigator label>svg{flex:none}
+.statNavigator button,.statNavigator select,.statHero .btns button{min-height:44px;white-space:normal}
+.statNavigator button{flex:none}
+.statNavigator select{min-width:0;width:100%}
+.statReport .statItem{scroll-margin-top:calc(var(--statOffset,68px) + 68px)}
+.statReport .statHero{scroll-margin-top:calc(var(--statOffset,68px) + 10px)}
+.statItem:focus-visible{outline:1px solid var(--brand);outline-offset:1px}
+.statReport .statHero small,.statBar small{margin-left:0}
+.statHero .btns{display:flex;flex-wrap:wrap}
+.statReport .statBar:not(.statBarHead):hover{background:var(--soft);border-radius:5px}
+.statReport .statBar small{white-space:nowrap}
+@media(max-width:640px){
+ .statNavigator{--statOffsetDefault:105px;top:var(--statOffset,var(--statOffsetDefault))}
+ .statNavigator label{flex:1;width:auto}
+ .statNavigator label>svg{display:none}
+ .statNavigator button{padding-inline:10px;font-size:13px}
+ .statHero .btns:not(:empty){width:100%;gap:8px}
+ .statHero .btns button{flex:1 1 auto;font-size:14px;padding-inline:8px}
+ .statHero>.spread{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+ .statHero .btns:empty{display:none}
+ .statReport .statMetrics{margin:6px 0;flex-wrap:wrap;gap:5px 24px}
+ .statHero .statAudience{gap:5px;font-size:12px;margin:10px 0;padding:10px 0}
+ .statReport .statHero small{font-size:12px}
+ dialog.statDetail[open]{margin:0;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;border-radius:0;border:0;padding:calc(14px + env(safe-area-inset-top)) 14px calc(8px + env(safe-area-inset-bottom))}
+ #statPager button,#statPager input{min-height:44px}
+ #statPager input{font-size:16px;margin:0}
+ #statAnswers{padding-right:0}
+ dialog.statManageDialog[open],dialog.statExportDialog[open]{width:100%;max-width:none;max-height:92dvh;margin:auto 0 0;border-radius:20px 20px 0 0;border-bottom:0}
+ dialog.statExportDialog{padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
+ #statManage .guardFoot{padding:10px 0 calc(10px + env(safe-area-inset-bottom))}
+ #statManage .guardFoot button{flex:1 1 auto;padding-inline:10px}
+ #statManage .guardRow{gap:10px}
+ #statManage .statLink button,#statManage .statLink input,#statManage .statExpiry select{min-height:44px}
+ .statManageDialog input[name=label]{font-size:16px}
+}
+@media(max-width:380px){
+ #statPager{grid-template-columns:1fr auto auto 1fr;gap:4px}
+ #statPager button{padding:5px;font-size:12px;white-space:normal;line-height:1.25}
+ #statPager input{width:51px}
+ #statManage .statAudience>div{grid-template-columns:5.4em minmax(0,1fr)}
+}
+@media print{.statNavigator,.statHero .btns,.statHero .statWechat{display:none}}

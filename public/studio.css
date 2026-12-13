@@ -1,0 +1,64 @@
+.studioTools,.studioMeta,.studioLine,.studioCheck{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+.studioTools{margin:12px 0}
+.studioTools select{width:auto;max-width:220px}
+.studioTools button,.studioTools select{font-size:13px;min-height:35px}
+.studioTools #studioDrafts{margin-left:auto}
+.studioMeta{margin-top:8px;gap:6px}
+.studioMeta small{margin:0;background:#edf4ff;color:#315dbb;padding:3px 7px;border-radius:5px;font-size:12px;overflow-wrap:anywhere}
+.studioLine{padding:16px 0;border-bottom:1px solid #e4ecf8}
+.studioLine>div{flex:1;min-width:120px;overflow-wrap:anywhere}
+.studioLine p{color:var(--muted);font-size:13px;margin:6px 0 0}
+#studioOrganize .studioCheck{display:flex}
+#studioOrganize .studioCheck input{width:auto;min-height:16px}
+.studioCards .formRows{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:14px}
+.studioCards .formRows .formRow{border:1px solid #e2e9f6;border-radius:13px;padding:18px;display:flex;flex-wrap:wrap;align-items:flex-start}
+.studioCards .formRow .rowCount{width:100%;display:flex;gap:6px;align-items:center;text-align:left;flex-shrink:1}
+.studioCards .formRow .btns{justify-content:flex-start;width:100%;margin-top:auto}
+.studioCards .rowCount a{margin-left:auto}
+.designer .studioProps{align-self:start;padding:17px;min-width:0}
+.designer .canvas{min-width:0}
+.studioProps .btns{gap:6px;margin:12px 0}
+.studioProps button{padding:0 9px;font-size:13px;min-height:32px}
+.studioProps h4{margin:20px 0 9px}
+.studioProps p,.studioProps small{color:var(--muted);font-size:13px}
+.studioProps #studioAudit small{color:#087f63}
+.studioProps [data-jump]{width:100%;display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;text-align:left;border:0;padding:6px 9px}
+.studioProps #studioAudit [data-jump]{color:#b04b1c;white-space:normal;background:#fff7ee;margin:4px 0}
+#studioOutline{max-height:34vh;overflow:auto}
+#studioOutline button:hover{background:#ecf3ff}
+.designer .editCard [draggable]{cursor:grab}
+.designer .editCard.dropHere{outline:2px dashed var(--brand);outline-offset:2px}
+.designer .rules{max-width:100%;flex-wrap:wrap}
+.designer .rules select{max-width:100%}
+.designer .docHead .spread{flex-wrap:wrap}
+#saveState{overflow-wrap:anywhere}
+dialog.studioPreview{width:min(1220px,96vw);max-width:96vw}
+.studioPair{display:grid;grid-template-columns:minmax(0,1fr) 375px;gap:22px;background:#f2f6fc;padding:20px;border-radius:14px}
+.studioPair>div{min-width:0}
+.studioTest{background:white;border-top:4px solid var(--brand);border-radius:10px;margin-top:10px;padding:20px;height:62vh;overflow:auto;overflow-wrap:anywhere}
+.studioTest input:not([type=radio]):not([type=checkbox]){max-width:100%}
+.studioTest .question[hidden]{display:none!important}
+.studioTest .question{min-width:0}
+.studioPair>div:last-child .studioTest{max-width:375px;padding:15px}
+.studioTest .scale{flex-wrap:wrap}
+@media(min-width:1240px){
+ .desk .designer{grid-template-columns:232px minmax(0,850px) 218px;gap:16px}
+ .desk .designer .studioProps,.desk .designer .palette{position:sticky;top:84px;max-height:calc(100vh - 105px);overflow:auto}
+}
+@media(min-width:901px) and (max-width:1239px){
+ .desk .designer{grid-template-columns:218px minmax(0,1fr);grid-template-rows:auto 1fr}
+ .desk .designer .canvas{grid-column:2;grid-row:1/3}
+ .desk .designer .palette{position:static}
+ .desk .designer .studioProps{grid-column:1;position:sticky;top:84px;max-height:calc(100vh - 105px);overflow:auto}
+}
+@media(max-width:900px){
+ .desk .designer{grid-template-columns:minmax(0,1fr);gap:12px}
+ .desk .designer .palette{position:static}
+ .desk .designer .studioProps{grid-row:2;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px}
+ .studioProps .btns{margin:0}
+ .studioProps h3,.studioProps h4,#studioOutline{display:none}
+ .studioProps #studioAudit{max-height:120px;overflow:auto}
+ .studioPair{grid-template-columns:minmax(0,1fr);padding:10px}
+ .studioTest{padding:12px}
+ .studioTools select{max-width:46%}
+}

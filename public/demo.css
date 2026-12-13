@@ -1,0 +1,123 @@
+/* Homepage product demo. Reserve space for outlines inside scrollable previews. */
+.wf {
+ --wf-surface:var(--panel,#fff);
+ --wf-canvas:color-mix(in srgb,var(--brand) 4%,var(--wf-surface));
+ --wf-hover:color-mix(in srgb,var(--brand) 8%,var(--wf-surface));
+ --wf-stroke:color-mix(in srgb,var(--brand) 9%,var(--line));
+ --wf-glow:color-mix(in srgb,var(--brand) 17%,transparent);
+ --wf-pad:clamp(14px,1.5vw,23px);
+ --wf-height:clamp(288px,21vw,316px);
+ color:var(--ink);
+}
+.wf .wf-window{border-radius:16px;border-color:var(--wf-stroke);background:var(--wf-surface)}
+.wf .wf-bar{padding:14px var(--wf-pad);min-height:52px;background:var(--wf-canvas);border-color:var(--line)}
+.wf .wf-bar strong{line-height:1.45;min-width:0;overflow-wrap:anywhere}
+.wf .wf-bar small{color:var(--muted)}
+.wf .wf-visual{padding:4.4%}
+.wf .wf-preview{min-height:calc(var(--wf-height) + 86px);color:var(--ink)}
+.wf .wf-view{width:100%;min-width:0}
+.wf .wf-view[hidden]{display:none!important}
+.wf .wf-columns{grid-template-columns:minmax(0,46fr) minmax(0,54fr);align-items:stretch}
+.wf .wf-columns>div{padding:var(--wf-pad);min-width:0}
+.wf .wf-columns>.wf-inputPane:first-child{background:var(--wf-canvas);border-color:var(--line)}
+.wf .wf-heading,.wf .wf-heading b{display:flex;align-items:center;gap:9px}
+.wf .wf-heading{min-height:32px;margin-bottom:12px;justify-content:space-between}
+.wf .wf-heading b{margin:0;font-size:15px;line-height:1.35}
+.wf .wf-heading b svg{color:var(--brand);flex:none}
+.wf .wf-heading .wf-reset{display:grid;place-items:center;min-height:32px;width:32px;flex:none;border:1px solid var(--wf-stroke);border-radius:9px;background:var(--wf-surface);color:var(--text);padding:0}
+.wf .wf-heading .wf-reset:hover{color:var(--brand);border-color:var(--brand)}
+.wf .wf-indicator{width:8px;height:8px;border-radius:50%;background:#14b891;box-shadow:0 0 0 4px #14b8911b;margin-right:5px;flex:none}
+.wf .wf-editor{display:flex;flex-direction:column;height:var(--wf-height);border:1px solid var(--wf-stroke);border-radius:11px;box-shadow:0 2px 5px #163c6a06;background:var(--wf-surface);transition:border-color .16s,box-shadow .16s}
+.wf .wf-editor textarea{height:auto;flex:1;min-height:0;min-width:0;width:100%;padding:13px 14px 4px;margin:0;resize:none;line-height:1.8;border:0;background:transparent;color:var(--ink);box-shadow:none;outline:none;border-radius:10px}
+.wf .wf-editor small{align-self:flex-end;padding:6px 12px 8px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.wf .wf-live{max-height:370px;min-width:0;margin:-8px;padding:8px;scroll-padding:10px;scrollbar-width:thin;overflow:auto;overscroll-behavior:contain}
+.wf .wf-live,.wf .wf-editor textarea{scrollbar-width:thin;scrollbar-color:var(--wf-stroke) transparent}
+.wf .wf-empty{font-size:14px;line-height:1.8;margin:0;color:var(--muted)}
+.wf .wf-preview fieldset{margin:0;min-width:0}
+.wf .wf-live>*+*,.wf .wf-sheet>fieldset+fieldset{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.wf .wf-preview legend,.wf .wf-text>span{display:block;max-width:100%;font-size:14px;font-weight:620;line-height:1.65;overflow-wrap:anywhere;color:var(--ink);margin-bottom:8px}
+.wf .wf-num{display:inline-grid;place-items:center;min-width:21px;height:21px;padding:0 5px;border-radius:6px;color:var(--brand);background:var(--wf-hover);font-size:12px;line-height:1;font-weight:700;margin-right:8px;vertical-align:1px}
+.wf .wf-answers{display:flex;flex-wrap:wrap;gap:6px}
+.wf .wf-live .wf-answers{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+.wf .wf-preview .wf-answers label{display:flex;align-items:center;gap:10px;max-width:100%;min-width:0;margin:0;border:1px solid transparent;border-radius:8px;padding:6px 10px;min-height:33px;background:var(--wf-canvas);color:var(--text);line-height:1.45;transition:background .16s,border-color .16s}
+.wf .wf-answers label span{min-width:0;overflow-wrap:anywhere}
+.wf .wf-answers label:hover{background:var(--wf-hover)}
+.wf .wf-answers label:has(:checked){border-color:color-mix(in srgb,var(--brand) 45%,var(--line));background:var(--wf-hover);color:var(--brand)}
+.wf .wf-answers input:is([type=radio],[type=checkbox]){flex:none;width:16px;height:16px;margin:0;accent-color:var(--brand);cursor:pointer}
+.wf .wf-preview .wf-text{min-width:0;margin-bottom:0;line-height:1.45;cursor:text}
+.wf .wf-preview :is(.wf-text,.wf-settings) input,.wf .wf-report select{
+ display:block;width:100%;min-width:0;max-width:100%;margin:0;min-height:42px;
+ padding:9px 12px;border:1px solid var(--wf-stroke);border-radius:9px;
+ line-height:1.5;font-size:14px;font-weight:400;color:var(--ink);background:var(--wf-surface);
+ transition:border-color .16s,box-shadow .16s;box-sizing:border-box;
+}
+.wf .wf-preview input::placeholder{color:var(--muted)}
+.wf .wf-preview :is(.wf-text,.wf-settings) input:focus,.wf .wf-report select:focus,.wf .wf-editor:focus-within{
+ border-color:var(--brand);box-shadow:0 0 0 3px var(--wf-glow);outline:none;
+}
+.wf .wf-answers label:has(:focus-visible),.wf :is(button,a):focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.wf .wf-answers label:has(:focus-visible) input{outline:none}
+.wf .wf-preview :is(input,select,textarea,button,a){scroll-margin-block:100px 16px}
+.wf .wf-next,.wf .wf-state{background:var(--wf-canvas);color:var(--ink);padding:16px;margin-top:18px;line-height:1.7}
+.wf .wf-next .wf-answers label{background:var(--wf-surface)}
+.wf .wf-sheet,.wf .wf-report{padding:24px 6%;overflow-wrap:anywhere}
+.wf .wf-sheet>.link{margin-top:18px;white-space:normal}
+.wf .wf-settings label{display:block;margin-bottom:17px;color:var(--text)}
+.wf .wf-settings label input{margin-top:5px}
+.wf .wf-report>div:first-child{gap:12px;flex-wrap:wrap}
+.wf .wf-report select{width:auto;padding-right:9px}
+.wf .wf-chart{gap:clamp(12px,2vw,30px)}
+.wf .wf-key{min-width:0}
+.wf .wf-key>div{line-height:1.45}
+.wf .wf-key :is(small,strong,i){flex:none}
+.wf .wf-share>div{min-width:0;overflow-wrap:anywhere}
+.wf .wf-url{gap:12px;flex-wrap:wrap}
+.wf .wf-url span{min-width:0;flex:auto}
+.wf .wf-tabs button,.wf .wf-copy>.link{white-space:normal;line-height:1.4}
+@media(min-width:841px) and (max-width:1050px){
+ .wf .wf-visual{padding:3%}
+ .wf .wf-heading b{font-size:14px;gap:6px}
+ .wf .wf-editor textarea{padding:10px;font-size:13px}
+ .wf .wf-key>div{font-size:12px}
+}
+@media(max-width:840px){
+ .wf .wf-preview :is(.wf-text,.wf-settings) input,.wf .wf-editor textarea,.wf .wf-report select{font-size:16px}
+ .wf .wf-preview .wf-answers label{min-height:40px}
+ .wf{--wf-height:320px}
+ .wf .wf-visual{padding:15px}
+}
+@media(max-width:620px){
+ .wf{--wf-pad:15px}
+ .wf .wf-visual{padding:9px;border-radius:17px}
+ .wf .wf-window{border-radius:12px}
+ .wf .wf-bar{padding:11px 13px;min-height:45px}
+ .wf .wf-bar small{font-size:11px}
+ .wf .wf-columns{grid-template-columns:minmax(0,1fr)}
+ .wf .wf-columns>.wf-inputPane:first-child{border-right:none;border-bottom:1px solid var(--line)}
+ .wf .wf-heading{min-height:30px;margin-bottom:9px}
+ .wf .wf-heading b{font-size:14px}
+ .wf .wf-editor{height:214px}
+ html:lang(ja) .wf .wf-editor{height:242px}
+ .wf .wf-editor textarea{padding:10px 11px 0;line-height:1.55}
+ .wf .wf-editor small{padding-block:2px 5px;font-size:11px}
+ .wf .wf-live{max-height:364px;font-size:14px}
+ .wf .wf-preview{min-height:265px}
+ .wf .wf-preview .wf-live .wf-answers{grid-template-columns:repeat(auto-fit,minmax(min(100%,105px),1fr));gap:6px}
+ .wf .wf-preview .wf-answers label{padding:8px;gap:7px}
+ .wf .wf-options button,.wf .wf-tabs button{overflow-wrap:anywhere}
+ .wf .wf-sheet,.wf .wf-report{padding:18px var(--wf-pad)}
+ .wf .wf-share,.wf .wf-url{margin-inline:var(--wf-pad)}
+ .wf .wf-share{padding-top:16px}
+ .wf .wf-url{padding-bottom:16px}
+ .wf .wf-chart{flex-direction:column;gap:16px}
+ .wf .wf-key{width:100%}
+ .wf .wf-report>div:first-child select{width:100%;max-width:100%}
+ .wf .wf-donut{max-width:135px}
+ .wf .wf-next{padding:12px}
+}
+@media(max-width:360px){
+ html:lang(ja) .wf .wf-editor{height:266px}
+}
+@media(forced-colors:active){
+ .wf .wf-preview :is(input,textarea,select):focus-visible{outline:2px solid Highlight;outline-offset:2px}
+}

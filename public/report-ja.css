@@ -1,0 +1,17 @@
+/* Keep Japanese controls readable when the reviewer increases text size. */
+:lang(ja) .reportHeader+.tabs{flex-wrap:wrap;gap:6px 18px}
+:lang(ja) :is(.insFilter,.insChannels,.insExport,.importer,.insBrowse,.reportHeader,.reportNumbers,.chartNav,.qStat,.insPeriods,.insCompare,.insConditions,.insPhone){line-break:strict;overflow-wrap:anywhere}
+:lang(ja) :is(.insFilter,.insChannels,.insExport,.importer,.insBrowse,.reportHeader,.chartNav,.insPhone) button{white-space:normal;line-height:1.45;text-wrap:balance}
+:lang(ja) .importer :is(.importActions,.importIntro,.fileRow),:lang(ja) .reportHeader .historyTools{flex-wrap:wrap;gap:10px}
+:lang(ja) .qStat .legendHead :is(b,strong,span){font-size:12px;white-space:normal}
+:lang(ja) .qStat .scores{flex-wrap:wrap}
+:lang(ja) .insReview p,:lang(ja) .importer p{line-height:1.8}
+@media(max-width:780px){
+ :lang(ja) .insChannelsList article{grid-template-columns:repeat(3,minmax(0,1fr))}
+ :lang(ja) .insChannelsList button{padding:4px 6px;max-width:100%}
+ :lang(ja) .importer .importActions button{padding:6px;flex:1}
+ :lang(ja) .desk:has(.reportHeader) .heading,:lang(ja) .reportHeader .pills,:lang(ja) #reportBody .chartNav .btns{flex-wrap:wrap}
+ :lang(ja) .insFilter .filters select{max-width:100%}
+ :lang(ja) .reportHeader .pills button{padding:6px}
+ :lang(ja) #reportBody .insQueue .pager{justify-content:center}
+}

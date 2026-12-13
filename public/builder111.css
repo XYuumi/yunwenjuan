@@ -1,0 +1,55 @@
+.designer #openBank{margin:14px 0 0;min-height:36px}
+.designer .typeGrid button,dialog .typeGrid button{min-width:0;height:auto;overflow-wrap:anywhere;white-space:normal;line-height:1.35;padding-block:7px}
+.designer .typeGrid,.designer .typeGrid button .icon{flex-shrink:0}
+.designer .editCard [draggable]{display:inline-flex;align-items:center;gap:3px;min-height:36px;padding:0 7px 0 4px;border-radius:7px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.designer .editCard [draggable]:is(:focus-visible,:hover,.dragActive){background:color-mix(in srgb,var(--brand) 10%,transparent);outline:2px solid var(--brand)}
+.designer .editCard [draggable]:active{cursor:grabbing}
+.designer .editBottom{flex-wrap:wrap;justify-content:flex-start;column-gap:16px;row-gap:6px}
+.designer .editBottom label{display:inline-flex;gap:6px;align-items:center;cursor:pointer;font-size:14px;min-height:32px}
+.designer .editBottom .saveBank{margin-inline-start:auto;min-height:32px;font-size:13px}
+.designer .rules:not(:empty){width:100%;margin-top:4px;display:flex;gap:6px}
+.designer .breakRule{display:flex;align-items:center;gap:6px;color:var(--brand);font-size:13px;font-weight:600;margin:18px 0}
+.designer .breakRule:before,.designer .breakRule:after{content:'';border-top:1px dashed currentColor;opacity:.5;flex:1}
+.designer .picRow{display:grid;grid-template-columns:72px minmax(0,1fr) 32px;align-items:center;gap:10px;margin:12px 0}
+.designer .picRow input[hidden]{display:none}
+.designer .picRow .picUpload{height:54px;width:100%;padding:0;overflow:hidden;border:1px dashed currentColor;position:relative}
+.designer .picUpload img{display:block;width:100%;height:100%;object-fit:contain;background:white}
+.designer .picUpload:disabled{cursor:progress}
+.designer .picRow input[type=text]{margin:0;min-width:0;width:100%}
+.designer .picChoices .hint{line-height:1.65}
+.designer .newPic{font-size:13px}
+.studioTest .previewNav{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:16px;font-size:13px}
+.studioTest .previewNav button{font-size:inherit;white-space:normal;height:auto;line-height:1.5;padding:7px 10px}
+#bankList{max-height:54vh;overflow-y:auto}
+#bankList .studioLine>div>div{margin-top:6px;line-height:1.55;font-size:15px}
+#bankList button{font-size:13px}
+#pageCount{display:block;margin:-8px 0 12px}
+.designer .draftMeta{min-width:0;flex:1 1 170px;display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;line-height:1.65}
+.designer .draftMeta #savedAt{flex:1 0 100%;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.designer .draftMeta [hidden]{display:none!important}
+.designer .draftMeta #retryDraft{font-size:13px;min-height:30px;padding:0;white-space:normal}
+.designer .draftRules{display:grid;gap:8px;min-width:0;flex:1 0 100%;margin:15px 0 0;padding-top:14px;border-top:1px solid color-mix(in srgb,var(--muted) 20%,transparent)}
+.designer .draftRules label{margin:0;font-size:14px;font-weight:600}
+.designer .draftRules :is(#draftMode,#draftIdentity){font-size:13px;padding:8px 6px;min-width:0;width:100%;max-width:100%}
+.designer .draftRules [hidden]{display:none!important}
+.designer #draftIdentityGroup{min-width:0;display:grid;gap:8px}
+.designer :is(#modeHint,#browserHint){font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+.designer #browserHint{display:grid;gap:5px;padding:9px 10px;border-inline-start:2px solid var(--brand);background:color-mix(in srgb,var(--brand) 6%,transparent)}
+.designer .draftRules .draftResume{display:flex;gap:7px;align-items:center;font-size:13px;font-weight:400;line-height:1.5}
+.designer .draftRules input[type=checkbox]{margin:0;accent-color:var(--brand);width:16px;min-height:16px;flex:0 0 16px}
+@media(max-width:900px){
+ #pageCount{margin:0}
+ .designer .editCard [draggable]{min-height:42px;padding-inline:6px}
+}
+@media(max-width:480px){
+ .designer .editCard .editBottom{column-gap:12px}
+ .designer .editBottom .saveBank{margin-inline-start:0}
+ .designer .picRow{grid-template-columns:58px minmax(0,1fr) 28px;gap:6px}
+ .designer .picRow input[type=text]{font-size:14px;padding:8px}
+ .designer .editCard .changeType{max-width:min(156px,44vw)}
+ #bankList .studioLine>div{min-width:100%}
+}
+:is(html[lang^=zh],html[lang=ja-JP]) .palette .typeGrid button{padding-inline:5px;gap:4px;min-width:0}
+html[lang^=zh] .palette .typeGrid button svg{width:15px;height:15px}
+@media(min-width:981px){html[lang^=zh] .palette .typeGrid button{font-size:12.5px;min-height:38px}}
+@media(min-width:981px) and (max-width:1200px){html[lang^=zh] .palette .typeGrid button{font-size:12px;padding-inline:3px;gap:3px}}

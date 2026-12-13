@@ -1,0 +1,27 @@
+.guardSurvey main .panel.form,
+.guardSurvey dialog:has(#numberSearch){
+ -webkit-user-select:none;
+ user-select:none;
+ -webkit-touch-callout:none
+}
+.guardSurvey :is(.panel.form,dialog) :is(textarea,input:not([type=checkbox]):not([type=radio]),[contenteditable=true]){
+ -webkit-user-select:text;
+ user-select:text;
+ -webkit-touch-callout:default
+}
+.guardSurvey .panel.form :is(a,img,svg){-webkit-user-drag:none}
+.guardSurvey #surveyGuardNote{
+ margin:10px 0 16px;padding:9px 12px;
+ border-inline-start:3px solid var(--brand);
+ background:color-mix(in srgb,var(--brand) 6%,transparent);
+ color:var(--ink,inherit);font-size:13px;line-height:1.65;
+ border-radius:3px 8px 8px 3px;overflow-wrap:anywhere
+}
+@media print{
+ html body.guardSurvey>*{display:none!important}
+ html body.guardSurvey::before{
+  display:block!important;content:attr(data-guard-message)!important;
+  color:#222!important;background:#fff!important;
+  font:12pt/1.6 sans-serif
+ }
+}

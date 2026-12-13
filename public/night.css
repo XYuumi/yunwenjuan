@@ -1,0 +1,329 @@
+/* Dark palette for fixed-color components, in the original cascade order. */
+@media screen {
+:root[data-theme=dark]{color-scheme:dark;--ink:#e9f0fe;--text:#bacbe2;--muted:#9daeca;--line:#30435d;--bg:#0c1524;--panel:#172235;--soft:#203759;--brand:#8cb0ff;--deep:#accaff;background:var(--bg);color:var(--ink)}
+:where(html[data-theme=dark]) button,:where(html[data-theme=dark]) .primary,:where(html[data-theme=dark]) .sign{border-color:var(--line);background-color:var(--panel);color:var(--text)}
+:where(html[data-theme=dark]) button:hover,:where(html[data-theme=dark]) .options label:hover{background-color:#142033}
+:where(html[data-theme=dark]) button:disabled,:where(html[data-theme=dark]) .disabled{background-color:#273b56!important;color:var(--muted)!important}
+:where(html[data-theme=dark]) header{background-color:var(--panel)}
+:where(html[data-theme=dark]) .brand{color:var(--ink)}
+:where(html[data-theme=dark]) nav a{color:var(--text)}
+:where(html[data-theme=dark]) .sign{border-color:var(--line)}
+:where(html[data-theme=dark]) .survey,:where(html[data-theme=dark]) .panel,:where(html[data-theme=dark]) .notice,:where(html[data-theme=dark]) dialog{border-color:var(--line);background-color:var(--panel)}
+:where(html[data-theme=dark]) .notice{background-color:rgba(23,34,53,0.85)}
+:where(html[data-theme=dark]) footer{color:var(--muted)}
+:where(html[data-theme=dark]) .steps span{color:var(--muted)}
+:where(html[data-theme=dark]) .steps span::before{background-color:#273b56}
+:where(html[data-theme=dark]) .options label{color:var(--text)}
+:where(html[data-theme=dark]) .options input{background-color:var(--panel)}
+:where(html[data-theme=dark]) .options input[type="checkbox"]:checked::after{border-color:var(--line)}
+:where(html[data-theme=dark]) .error{color:#ff9097}
+:where(html[data-theme=dark]) input:not([type="radio"], [type="checkbox"]),:where(html[data-theme=dark]) select,:where(html[data-theme=dark]) textarea{border-color:var(--line);background-color:var(--panel)}
+:where(html[data-theme=dark]) input::placeholder,:where(html[data-theme=dark]) textarea::placeholder{color:var(--muted)}
+:where(html[data-theme=dark]) .pills{background-color:#1c2b42}
+:where(html[data-theme=dark]) .pills .selected{background-color:var(--panel)}
+:where(html[data-theme=dark]) .stats div{background-color:#142033}
+:where(html[data-theme=dark]) th,:where(html[data-theme=dark]) td{background-color:var(--panel)}
+:where(html[data-theme=dark]) th{background-color:#1c2b42}
+:where(html[data-theme=dark]) tr:hover td{background-color:#142033}
+:where(html[data-theme=dark]) .manage form{background-color:#142033}
+:where(html[data-theme=dark]) body:has(.gallery){background-color:var(--panel)}
+:where(html[data-theme=dark]) .hero{background-image:radial-gradient(at 80% 32%, var(--soft) 0px, transparent 54%), linear-gradient(115deg, #1c2b42 5%, var(--soft) 50%, var(--soft) 84%, #1c2b42)}
+:where(html[data-theme=dark]) .headline h1{color:var(--ink)}
+:where(html[data-theme=dark]) .headline button{border-color:var(--line);background-color:rgba(23,34,53,0.77)}
+:where(html[data-theme=dark]) .headline button:hover{background-color:var(--panel)}
+:where(html[data-theme=dark]) .sample{border-color:var(--line);background-color:var(--panel)}
+:where(html[data-theme=dark]) .sample-art::before,:where(html[data-theme=dark]) .sample-art::after{border-color:var(--line)}
+:where(html[data-theme=dark]) .edit{background-color:#142033}
+:where(html[data-theme=dark]) .form p.privacy{background-color:#142033;color:var(--text)}
+:where(html[data-theme=dark]) .soft:hover{background-color:var(--soft)}
+:where(html[data-theme=dark]) .landing{background-image:radial-gradient(at 75% 50%, var(--soft) 0%, transparent 47%), linear-gradient(115deg, #1c2b42, #1c2b42 55%, #1c2b42)}
+:where(html[data-theme=dark]) .mainCopy h1{color:var(--ink)}
+:where(html[data-theme=dark]) .mainCopy button{border-color:var(--line)}
+:where(html[data-theme=dark]) .orbit{border-color:var(--line)}
+:where(html[data-theme=dark]) .previewCard{border-color:var(--line);background-color:var(--panel)}
+:where(html[data-theme=dark]) .previewCard::before{border-color:var(--line);background-color:rgba(110,155,229,0.533)}
+:where(html[data-theme=dark]) .previewCard .spread b{color:var(--brand)}
+:where(html[data-theme=dark]) .faces button{background-color:#142033}
+:where(html[data-theme=dark]) .faces button[aria-pressed="true"]{background-color:var(--soft)}
+:where(html[data-theme=dark]) .sample-result{color:var(--text)}
+:where(html[data-theme=dark]) .progress,:where(html[data-theme=dark]) .track,:where(html[data-theme=dark]) .stack{background-color:#1c2b42}
+:where(html[data-theme=dark]) .floatPie,:where(html[data-theme=dark]) .floatBars,:where(html[data-theme=dark]) .paper{background-color:var(--panel)}
+:where(html[data-theme=dark]) .floatPie div{background-image:conic-gradient(rgb(71, 121, 255) 0deg, rgb(71, 121, 255) 54%, var(--panel) 54%, var(--panel) 56%, rgb(91, 216, 190) 56%, rgb(91, 216, 190) 78%, var(--panel) 78%, var(--panel) 80%, rgb(255, 198, 100) 80%, rgb(255, 198, 100) 98%, var(--panel) 98%)}
+:where(html[data-theme=dark]) .desk{color:var(--ink)}
+:where(html[data-theme=dark]) .desk aside{background-color:var(--panel)}
+:where(html[data-theme=dark]) .sideLinks small{color:var(--muted)}
+:where(html[data-theme=dark]) .sideLinks a,:where(html[data-theme=dark]) .sideBottom a{color:var(--text)}
+:where(html[data-theme=dark]) .sideLinks a:hover,:where(html[data-theme=dark]) .sideBottom a:hover{background-color:#1c2b42}
+:where(html[data-theme=dark]) .deskbar{background-color:rgba(23,34,53,0.98)}
+:where(html[data-theme=dark]) .bell i{border-color:var(--line)}
+:where(html[data-theme=dark]) .box{background-color:var(--panel)}
+:where(html[data-theme=dark]) .desk select{color:var(--text)}
+:where(html[data-theme=dark]) .lineChart text{fill:var(--muted)}
+:where(html[data-theme=dark]) .ring div{background-color:var(--panel)}
+:where(html[data-theme=dark]) .formRow{border-bottom-color:var(--line)}
+:where(html[data-theme=dark]) .badge{background-color:#1c2b42}
+:where(html[data-theme=dark]) .badge.ok{background-color:#1c2b42;color:#5adebf}
+:where(html[data-theme=dark]) .badge.pending{background-color:var(--soft);color:#ff9097}
+:where(html[data-theme=dark]) .emptyBox{color:var(--muted)}
+:where(html[data-theme=dark]) .questionHead small{background-color:#1c2b42}
+:where(html[data-theme=dark]) .barrow{border-bottom-color:var(--line)}
+:where(html[data-theme=dark]) .legendHead{background-color:#142033}
+:where(html[data-theme=dark]) .numberSummary{background-color:#142033}
+:where(html[data-theme=dark]) .detailDialog > .spread:first-child,:where(html[data-theme=dark]) .detailNav{background-color:var(--panel)}
+:where(html[data-theme=dark]) .qa > div > div{color:var(--text)}
+:where(html[data-theme=dark]) body:has(.form){background-image:linear-gradient(var(--soft) 0px, #1c2b42 430px)}
+:where(html[data-theme=dark]) .portal,:where(html[data-theme=dark]) .catalogue{background-color:var(--panel);color:var(--ink)}
+:where(html[data-theme=dark]) .publicSite header{background-color:rgba(23,34,53,0.97);border-bottom-color:var(--line)}
+:where(html[data-theme=dark]) .sky{background-image:radial-gradient(at 80% 64%, var(--soft) 0%, transparent 55%), linear-gradient(110deg, #142033, var(--soft) 54%, var(--soft))}
+:where(html[data-theme=dark]) .kicker{color:var(--brand)}
+:where(html[data-theme=dark]) .slogan h1{color:var(--ink)}
+:where(html[data-theme=dark]) .slogan p{color:var(--text)}
+:where(html[data-theme=dark]) .heroActions button{color:var(--brand);border-color:var(--line);background-color:rgba(23,34,53,0.86)}
+:where(html[data-theme=dark]) .heroActions button:hover{background-color:var(--panel)}
+:where(html[data-theme=dark]) .productFrame{background-color:rgba(23,34,53,0.792);border-color:var(--line)}
+:where(html[data-theme=dark]) .productFrame::before{background-image:linear-gradient(165deg, rgba(129, 177, 255, 0.533), rgba(110,155,229,0.314))}
+:where(html[data-theme=dark]) .demoTop b svg{color:var(--brand)}
+:where(html[data-theme=dark]) .demoTop span,:where(html[data-theme=dark]) .miniPoll span{color:var(--brand)}
+:where(html[data-theme=dark]) .demoGrid > div{background-color:var(--panel)}
+:where(html[data-theme=dark]) .trendPanel button{color:var(--brand);background-color:#1c2b42}
+:where(html[data-theme=dark]) .bigNumber{color:var(--muted)}
+:where(html[data-theme=dark]) .bigNumber b{color:var(--ink)}
+:where(html[data-theme=dark]) .demoPie::before{background-color:var(--panel)}
+:where(html[data-theme=dark]) .demoKeys span{color:var(--text)}
+:where(html[data-theme=dark]) .demoBottom{color:var(--text)}
+:where(html[data-theme=dark]) .demoBottom svg{color:var(--brand)}
+:where(html[data-theme=dark]) .miniPoll{background-color:var(--panel);border-color:var(--line)}
+:where(html[data-theme=dark]) .miniPoll button{background-color:#142033}
+:where(html[data-theme=dark]) .miniPoll button[aria-pressed="true"],:where(html[data-theme=dark]) .miniPoll button:hover{background-color:#1c2b42}
+:where(html[data-theme=dark]) .shortcut{background-color:var(--panel);border-color:var(--line)}
+:where(html[data-theme=dark]) .shortcut button{border-right-color:var(--line);color:var(--ink)}
+:where(html[data-theme=dark]) .shortcut button:hover{background-color:var(--panel)}
+:where(html[data-theme=dark]) .shortcut .glyph{color:var(--brand);background-color:var(--soft)}
+:where(html[data-theme=dark]) .shortcut button:nth-child(2) .glyph{color:#5adebf;background-color:#123b39}
+:where(html[data-theme=dark]) .shortcut button:nth-child(3) .glyph{color:#ffbd71;background-color:var(--soft)}
+:where(html[data-theme=dark]) .shortcut button:nth-child(4) .glyph{color:#c4afff;background-color:var(--soft)}
+:where(html[data-theme=dark]) .shortcut button > .icon{color:var(--muted)}
+:where(html[data-theme=dark]) .channels button{color:var(--text)}
+:where(html[data-theme=dark]) .channels [aria-pressed="true"]{background-color:var(--soft)}
+:where(html[data-theme=dark]) .libtools label svg{color:var(--muted)}
+:where(html[data-theme=dark]) .libtools input[type="search"]{background-color:var(--panel)}
+:where(html[data-theme=dark]) .cover{background-color:var(--panel);border-color:var(--line)}
+:where(html[data-theme=dark]) .cover .art{background-image:linear-gradient(135deg, var(--soft), var(--soft))}
+:where(html[data-theme=dark]) .cover1 .art{background-image:linear-gradient(135deg, #123b39, #123b39)}
+:where(html[data-theme=dark]) .cover2 .art{background-image:linear-gradient(135deg, #1c2b42, var(--soft))}
+:where(html[data-theme=dark]) .cover3 .art{background-image:linear-gradient(135deg, var(--soft), var(--soft))}
+:where(html[data-theme=dark]) .art span{background-color:rgba(23,34,53,0.74);color:var(--text)}
+:where(html[data-theme=dark]) .art::before,:where(html[data-theme=dark]) .art::after{border-color:var(--line)}
+:where(html[data-theme=dark]) .art::after{background-color:rgba(110,155,229,0.333)}
+:where(html[data-theme=dark]) .features{background-color:#142033}
+:where(html[data-theme=dark]) .story{background-color:var(--panel);border-color:var(--line)}
+:where(html[data-theme=dark]) .story .example,:where(html[data-theme=dark]) .toolIcons{background-color:#142033}
+:where(html[data-theme=dark]) .toolIcons span,:where(html[data-theme=dark]) .example div{background-color:var(--panel)}
+:where(html[data-theme=dark]) .collectStory .example{background-color:#142033}
+:where(html[data-theme=dark]) .resultStory .example{background-color:#1c2b42}
+:where(html[data-theme=dark]) .bars span:nth-child(2){background-color:var(--soft)}
+:where(html[data-theme=dark]) .protect{color:var(--text)}
+:where(html[data-theme=dark]) .portal .closing .primary{background-color:var(--panel)}
+:where(html[data-theme=dark]) .importIntro{background-color:#1c2b42}
+:where(html[data-theme=dark]) #importSummary del{color:#ff9097}
+:where(html[data-theme=dark]) .importErrors{color:#ff9097;background-color:#1c2b42}
+:where(html[data-theme=dark]) .faqIntro{background-image:radial-gradient(circle at 78% 90%, var(--soft), transparent 56%), linear-gradient(135deg, #142033, var(--soft));border-color:var(--line)}
+:where(html[data-theme=dark]) .faqIntro p{color:var(--text)}
+:where(html[data-theme=dark]) .faqIntro .link{color:var(--brand)}
+:where(html[data-theme=dark]) .faqList details p{color:var(--text)}
+:where(html[data-theme=dark]) .portal footer{border-top-color:var(--line);background-color:#142033}
+:where(html[data-theme=dark]) .legalLine,:where(html[data-theme=dark]) .compactLinks,:where(html[data-theme=dark]) .contactList{color:var(--muted)}
+:where(html[data-theme=dark]) .portal .legalLine{border-top-color:var(--line)}
+:where(html[data-theme=dark]) .settingField{color:var(--text)}
+:where(html[data-theme=dark]) .settingField em,:where(html[data-theme=dark]) #siteError{color:#ff9097}
+:where(html[data-theme=dark]) #sitePreview{background-image:linear-gradient(140deg, #1c2b42, #142033)}
+:where(html[data-theme=dark]) #sitePreview .legalLine{border-top-color:var(--line)}
+:where(html[data-theme=dark]) .publicSite footer{border-top-color:var(--line);background-color:#142033}
+:where(html[data-theme=dark]) .publicSite .legalLine{border-top-color:var(--line)}
+:where(html[data-theme=dark]) .innerSite{background-color:var(--panel)}
+:where(html[data-theme=dark]) .pageIntro{background-image:radial-gradient(at 66% 130%, var(--soft), transparent 65%), linear-gradient(112deg, #142033, #1c2b42 67%, var(--soft))}
+:where(html[data-theme=dark]) .crumb{color:var(--muted)}
+:where(html[data-theme=dark]) .pageIntro p{color:var(--text)}
+:where(html[data-theme=dark]) .pageArt > b{background-color:var(--panel)}
+:where(html[data-theme=dark]) .modeTabs button{border-color:var(--line)}
+:where(html[data-theme=dark]) .modeTabs button[aria-pressed="true"],:where(html[data-theme=dark]) .guideNav [aria-pressed="true"]{color:var(--brand);background-color:#1c2b42;border-color:var(--line)}
+:where(html[data-theme=dark]) #modePanel{border-color:var(--line)}
+:where(html[data-theme=dark]) #modePanel p,:where(html[data-theme=dark]) .lookup p,:where(html[data-theme=dark]) #guideText p{color:var(--muted)}
+:where(html[data-theme=dark]) .sampleStage{background-image:linear-gradient(135deg, #1c2b42, var(--soft))}
+:where(html[data-theme=dark]) .samplePaper{background-color:var(--panel)}
+:where(html[data-theme=dark]) .sampleTop{color:var(--brand);border-bottom-color:var(--line)}
+:where(html[data-theme=dark]) .demoBars span,:where(html[data-theme=dark]) .demoBars i{background-color:#1c2b42}
+:where(html[data-theme=dark]) .nextLinks a{background-color:#142033}
+:where(html[data-theme=dark]) .templateDesc{color:var(--muted)}
+:where(html[data-theme=dark]) .guideSearch{background-color:var(--panel);border-color:var(--line)}
+:where(html[data-theme=dark]) .lookup,:where(html[data-theme=dark]) .accessSteps,:where(html[data-theme=dark]) .guideNav,:where(html[data-theme=dark]) .guideContact,:where(html[data-theme=dark]) #guideText{border-color:var(--line)}
+:where(html[data-theme=dark]) .accessSteps,:where(html[data-theme=dark]) .guideContact{background-color:#142033}
+:where(html[data-theme=dark]) .accessSteps > div > b{color:var(--brand);background-color:var(--soft)}
+:where(html[data-theme=dark]) #guideText small{color:var(--muted)}
+:where(html[data-theme=dark]) .portal .sky{background-image:radial-gradient(at 77% 59%, var(--soft) 0px, transparent 55%), linear-gradient(106deg, #142033, #1c2b42 56%, #1c2b42)}
+:where(html[data-theme=dark]) .portal .kicker{color:var(--brand)}
+:where(html[data-theme=dark]) .publicSite footer a:hover,:where(html[data-theme=dark]) .publicSite .footGrid a:not(.brand):hover{color:var(--brand)}
+:where(html[data-theme=dark]) .publicSite .legalLine{color:var(--muted)}
+:where(html[data-theme=dark]) .catalogue .saveTemplate{color:var(--text);background-color:rgba(23,34,53,0.92)}
+:where(html[data-theme=dark]) .saveTemplate[aria-pressed="true"] svg{color:#ffbd71}
+@media (max-width: 760px){
+:where(html[data-theme=dark]) .catalogue .channels button{background-color:#1c2b42}
+:where(html[data-theme=dark]) .catalogue .channels button[aria-pressed="true"]{background-color:var(--soft)}
+}
+:where(html[data-theme=dark]) .yc-apps{background-image:linear-gradient(#142033, #1c2b42)}
+:where(html[data-theme=dark]) .portal .yc-apps h2,:where(html[data-theme=dark]) .portal .yc-library h2{color:var(--ink)}
+:where(html[data-theme=dark]) .yc-apps > .wrap > p,:where(html[data-theme=dark]) .yc-library > p{color:var(--muted)}
+:where(html[data-theme=dark]) .yc-use::before{background-image:radial-gradient(rgba(110,155,229,0.267) 0.9px, transparent 1.2px)}
+:where(html[data-theme=dark]) .yc-library{border-bottom-color:var(--line)}
+:where(html[data-theme=dark]) .yc-column{background-color:var(--panel);border-color:var(--line)}
+:where(html[data-theme=dark]) .yc-column h3{color:var(--ink)}
+:where(html[data-theme=dark]) .yc-column button{color:var(--text)}
+:where(html[data-theme=dark]) .yc-column button:hover,:where(html[data-theme=dark]) .yc-column button:focus-visible{color:var(--brand)}
+:where(html[data-theme=dark]) .yc-column.yc-selected{background-color:#142033}
+:where(html[data-theme=dark]) .yc-column a{color:var(--brand)}
+:where(html[data-theme=dark]) .yc-rail .yc-step{background-color:#1c2b42;color:var(--text)}
+:where(html[data-theme=dark]) .yc-rail .yc-step:hover{background-color:var(--soft);color:var(--brand)}
+:where(html[data-theme=dark]) .wf{background-color:var(--panel);color:var(--ink)}
+:where(html[data-theme=dark]) .wf-tabs{background-color:#1c2b42}
+:where(html[data-theme=dark]) .wf-tabs button{color:var(--text)}
+:where(html[data-theme=dark]) .wf-tabs button[aria-selected="false"]:hover{background-color:var(--soft);color:var(--brand)}
+:where(html[data-theme=dark]) .wf-count{color:var(--brand)}
+:where(html[data-theme=dark]) .wf-count::before{background-image:radial-gradient(var(--soft) 1.25px, transparent 1.8px)}
+:where(html[data-theme=dark]) .wf-count small{color:var(--muted)}
+:where(html[data-theme=dark]) .wf-copy p{color:var(--muted)}
+:where(html[data-theme=dark]) .wf-options button{background-color:#142033}
+:where(html[data-theme=dark]) .wf-options button:hover{color:var(--brand);background-color:#1c2b42}
+:where(html[data-theme=dark]) .wf-options button[aria-pressed="true"]{background-color:var(--panel);border-color:var(--line);color:var(--brand)}
+:where(html[data-theme=dark]) .wf-visual{background-image:radial-gradient(at 68% 30%, var(--soft), transparent 85%), linear-gradient(120deg, #1c2b42, var(--soft))}
+:where(html[data-theme=dark]) .wf-visual::before{background-image:radial-gradient(rgba(110,155,229,0.467) 1px, transparent 1.5px)}
+:where(html[data-theme=dark]) .wf-window{background-color:var(--panel);border-color:var(--line)}
+:where(html[data-theme=dark]) .wf-bar{background-color:#142033;border-bottom-color:var(--line)}
+:where(html[data-theme=dark]) .wf-bar small{color:var(--brand)}
+:where(html[data-theme=dark]) .wf-preview small{color:var(--muted)}
+:where(html[data-theme=dark]) .wf-columns > div:first-child{background-color:var(--panel);border-right-color:var(--line)}
+:where(html[data-theme=dark]) .wf-columns b svg{color:var(--brand)}
+:where(html[data-theme=dark]) .wf-columns textarea{color:var(--text);border-color:var(--line)}
+:where(html[data-theme=dark]) .wf-next,:where(html[data-theme=dark]) .wf-state{background-color:#142033;color:var(--brand)}
+:where(html[data-theme=dark]) .wf-state{color:var(--brand)}
+:where(html[data-theme=dark]) .wf-url{border-top-color:var(--line)}
+:where(html[data-theme=dark]) .wf-url button{color:var(--brand)}
+:where(html[data-theme=dark]) .wf-donut > div{color:var(--muted);background-color:var(--panel)}
+:where(html[data-theme=dark]) .wf-donut strong{color:var(--ink)}
+:where(html[data-theme=dark]) .wf-key span{background-color:#1c2b42}
+:where(html[data-theme=dark]) .bulkGrid > section > .spread{background-color:#142033}
+:where(html[data-theme=dark]) .bulkGrid #bulkText,:where(html[data-theme=dark]) .bulkGrid #bulkPreview{background-color:var(--panel)}
+:where(html[data-theme=dark]) #bulkPreview .bulkIssue{background-color:#1c2b42;color:#ff9097;border-color:var(--line)}
+:where(html[data-theme=dark]) .bulkFoot .bulkBad{color:#ff9097}
+@media (max-width: 720px){
+:where(html[data-theme=dark]) .bulkFoot{background-color:var(--panel)}
+}
+:where(html[data-theme=dark]) .insPeriods > div,:where(html[data-theme=dark]) .insFunnel > div{color:var(--brand);background-image:linear-gradient(115deg, var(--soft), #142033)}
+:where(html[data-theme=dark]) .insPeriods > div:nth-child(2),:where(html[data-theme=dark]) .insFunnel > div:nth-child(3){background-image:linear-gradient(115deg, #123b39, #142033);color:#5adebf}
+:where(html[data-theme=dark]) .insCompare > div{border-bottom-color:var(--line)}
+:where(html[data-theme=dark]) .insCompare > div:first-child{background-color:#142033}
+:where(html[data-theme=dark]) .insFunnel > div:nth-child(2){background-image:linear-gradient(115deg, var(--soft), #142033);color:var(--brand)}
+:where(html[data-theme=dark]) .insStatus{background-color:#1c2b42;color:var(--text)}
+:where(html[data-theme=dark]) .insStatus.follow{background-color:var(--soft);color:#ff9097}
+:where(html[data-theme=dark]) .insStatus.ok{background-color:#1c2b42;color:#5adebf}
+:where(html[data-theme=dark]) .insStatus.flagged{background-color:var(--soft);color:#ff9097}
+:where(html[data-theme=dark]) .insExport label:has(:checked){background-color:#142033}
+:where(html[data-theme=dark]) .insConditions span{background-color:var(--panel)}
+:where(html[data-theme=dark]) .ds-tabs{background-color:#1c2b42}
+:where(html[data-theme=dark]) .ds-tabs button{color:var(--text)}
+:where(html[data-theme=dark]) .ds-tabs button[aria-pressed="true"]{background-color:var(--panel);color:var(--brand)}
+:where(html[data-theme=dark]) .ds-links canvas{border-color:var(--line)}
+:where(html[data-theme=dark]) .ds-modal :is(.hint, small){color:var(--muted)}
+:where(html[data-theme=dark]) .ds-previews{background-color:#1c2b42}
+:where(html[data-theme=dark]) .ds-previews > div{background-color:var(--panel)}
+:where(html[data-theme=dark]) .ds-previews p{color:var(--muted)}
+:where(html[data-theme=dark]) .ds-schedule label.ds-check,:where(html[data-theme=dark]) #dsResumeRow .ds-check{color:var(--text)}
+:where(html[data-theme=dark]) #dsResumeRow{background-color:#142033}
+:where(html[data-theme=dark]) #dsFeedback{color:var(--muted)}
+:where(html[data-theme=dark]) #dsSendStatus:not(:empty){color:#ff9097}
+:where(html[data-theme=dark]) #survey .question:focus{outline-color:var(--line)}
+:where(html[data-theme=dark]) .studioMeta small{background-color:#1c2b42;color:var(--brand)}
+:where(html[data-theme=dark]) .studioLine{border-bottom-color:var(--line)}
+:where(html[data-theme=dark]) .studioCards .formRows .formRow{border-color:var(--line)}
+:where(html[data-theme=dark]) .studioProps #studioAudit small{color:#5adebf}
+:where(html[data-theme=dark]) .studioProps #studioAudit [data-jump]{color:#ff9097;background-color:#142033}
+:where(html[data-theme=dark]) #studioOutline button:hover{background-color:#1c2b42}
+:where(html[data-theme=dark]) .studioPair{background-color:#1c2b42}
+:where(html[data-theme=dark]) .studioTest{background-color:var(--panel)}
+:where(html[data-theme=dark]) .desk .logoRow{border-bottom-color:var(--line)}
+:where(html[data-theme=dark]) .desk .logoRow span{background-color:rgba(110,155,229,0.08)}
+:where(html[data-theme=dark]) .desk .sideLinks small{color:var(--muted)}
+:where(html[data-theme=dark]) .desk .sideLinks a:hover,:where(html[data-theme=dark]) .desk .sideBottom a:hover{background-color:rgba(110,155,229,0.063)}
+:where(html[data-theme=dark]) .desk .sideBottom{border-color:var(--line)}
+:where(html[data-theme=dark]) .systemMark{color:var(--muted)}
+:where(html[data-theme=dark]) .deskbar .person strong{background-color:var(--soft);color:var(--brand)}
+:where(html[data-theme=dark]) .desk #findOps{color:var(--muted);background-color:#142033;border-color:var(--line)}
+:where(html[data-theme=dark]) #findOps kbd{background-color:var(--panel);border-color:var(--line)}
+:where(html[data-theme=dark]) .desk .box,:where(html[data-theme=dark]) .dashMetrics > a{border-color:var(--line);background-color:var(--panel)}
+:where(html[data-theme=dark]) .dashTop span{color:var(--muted)}
+:where(html[data-theme=dark]) .dashTop em{background-color:var(--soft)}
+:where(html[data-theme=dark]) .dashMetrics > a:hover{border-color:var(--line)}
+:where(html[data-theme=dark]) .dashMetrics span{color:var(--text)}
+:where(html[data-theme=dark]) .dashMetrics small,:where(html[data-theme=dark]) .opEvent small,:where(html[data-theme=dark]) .opLine small,:where(html[data-theme=dark]) .opsSplit p,:where(html[data-theme=dark]) .pagerOps small{color:var(--muted)}
+:where(html[data-theme=dark]) .period{background-color:#1c2b42}
+:where(html[data-theme=dark]) .period button{color:var(--muted)}
+:where(html[data-theme=dark]) .period button.active{background-color:var(--panel)}
+:where(html[data-theme=dark]) .opsShortcuts{background-color:#142033}
+:where(html[data-theme=dark]) .opsShortcuts a{color:var(--text)}
+:where(html[data-theme=dark]) .opLine,:where(html[data-theme=dark]) .opEvent,:where(html[data-theme=dark]) .ranking a{color:var(--ink)}
+:where(html[data-theme=dark]) .opLine + .opLine,:where(html[data-theme=dark]) .opEvent + .opEvent,:where(html[data-theme=dark]) .ranking a + a{border-top-color:var(--line)}
+:where(html[data-theme=dark]) .opLine svg{color:var(--muted)}
+:where(html[data-theme=dark]) .ranking a > i{background-color:#1c2b42;color:var(--muted)}
+:where(html[data-theme=dark]) .ranking a:first-child > i{background-color:var(--soft);color:var(--brand)}
+:where(html[data-theme=dark]) .ranking div > span{background-color:#1c2b42}
+:where(html[data-theme=dark]) .opEvent time{color:var(--muted)}
+:where(html[data-theme=dark]) .bulk{background-color:#142033;color:var(--muted)}
+:where(html[data-theme=dark]) .noticeStrip,:where(html[data-theme=dark]) .opsNotice{background-color:var(--soft);color:var(--brand)}
+:where(html[data-theme=dark]) .gateway main{background-image:radial-gradient(at 20% 60%, var(--soft), transparent 60%), initial;background-color:#1c2b42}
+:where(html[data-theme=dark]) .accessShell{background-color:var(--panel)}
+:where(html[data-theme=dark]) .accessPanel a.link{color:var(--muted)}
+:where(html[data-theme=dark]) .passLine button.plain{color:var(--muted)}
+:where(html[data-theme=dark]) .codeFoot button.link,:where(html[data-theme=dark]) #strength,:where(html[data-theme=dark]) .consent{color:var(--muted)}
+@media (max-width: 700px){
+:where(html[data-theme=dark]) .touchNav{background-color:var(--panel)}
+:where(html[data-theme=dark]) .touchNav a{color:var(--muted)}
+}
+:where(html[data-theme=dark]) .usrLine{color:var(--text)}
+:where(html[data-theme=dark]) .usrHead{background-color:#142033;color:var(--muted)}
+:where(html[data-theme=dark]) .usrTitle small{color:var(--muted)}
+:where(html[data-theme=dark]) .usrTitle strong{background-color:var(--soft);color:var(--brand)}
+:where(html[data-theme=dark]) .usrLine:nth-child(2n+1) strong{background-color:#123b39;color:#5adebf}
+:where(html[data-theme=dark]) #trendSummary span{color:var(--muted)}
+:where(html[data-theme=dark]) #trendSummary b{color:var(--ink)}
+:where(html[data-theme=dark]) #trendSummary > div:first-child b{color:var(--brand)}
+:where(html[data-theme=dark]) #trendSummary small{color:var(--muted)}
+:where(html[data-theme=dark]) #trendSummary .trendPeak{color:#5adebf;background-color:#1c2b42}
+:where(html[data-theme=dark]) .trendActions > div{border-color:var(--line)}
+:where(html[data-theme=dark]) .trendActions button{color:var(--muted)}
+:where(html[data-theme=dark]) .trendActions button[aria-pressed="true"]{background-color:#1c2b42;color:var(--brand)}
+:where(html[data-theme=dark]) #trendStage text{fill:var(--muted)}
+:where(html[data-theme=dark]) #trendStage .trendValue{fill:var(--brand)}
+:where(html[data-theme=dark]) .trendTip{border-color:var(--line);background-color:rgba(23,34,53,0.98);color:var(--muted)}
+:where(html[data-theme=dark]) .trendTip > b{color:var(--ink)}
+:where(html[data-theme=dark]) .trendTip strong,:where(html[data-theme=dark]) .trendTip span{color:var(--ink)}
+:where(html[data-theme=dark]) .trendTip strong{color:var(--brand)}
+:where(html[data-theme=dark]) .trendTip .tipDiff{border-top-color:var(--line)}
+:where(html[data-theme=dark]) .trendFoot{border-top-color:var(--line);color:var(--muted)}
+:where(html[data-theme=dark]) .trendEmpty{background-image:linear-gradient(rgba(244, 248, 255, 0), #142033);color:var(--muted)}
+:where(html[data-theme=dark]) .trendEmpty svg{color:var(--muted)}
+:where(html[data-theme=dark]) .trendSheet :is(th, td){border-bottom-color:var(--line)}
+@media (hover: hover){
+:where(html[data-theme=dark]) .desk .usrLine:not(.usrHead):hover,:where(html[data-theme=dark]) .desk .formRow:hover,:where(html[data-theme=dark]) .desk .request:hover{background-color:#142033}
+}
+:where(html[data-theme=dark]) .releaseTop > div{background-color:#1c2b42}
+:where(html[data-theme=dark]) .releaseTop button{color:var(--muted)}
+:where(html[data-theme=dark]) .releaseTop button[aria-pressed="true"]{background-color:var(--panel)}
+:where(html[data-theme=dark]) #guideText .archiveNote{color:var(--muted)}
+:where(html[data-theme=dark]) .releaseItem::before{border-left-color:var(--line)}
+:where(html[data-theme=dark]) .releaseItem::after{background-color:var(--panel)}
+:where(html[data-theme=dark]) .releaseItem > div:first-child{color:var(--muted)}
+:where(html[data-theme=dark]) .releaseItem > div:first-child span{color:var(--brand)}
+:where(html[data-theme=dark]) #guideText .releaseTitle small{background-color:#1c2b42;color:var(--text)}
+:where(html[data-theme=dark]) #guideText .releaseTitle small[data-tag="修复"]{background-color:#1c2b42;color:#5adebf}
+:where(html[data-theme=dark]) #guideText .isLatest small{background-color:var(--soft);color:var(--brand)}
+:where(html[data-theme=dark]) #hits a.chosen,:where(html[data-theme=dark]) #hits a:hover{background-color:#1c2b42;color:var(--brand)}
+}

@@ -1,0 +1,27 @@
+.rules111{border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:11px 14px;margin:15px 0;min-width:0}
+.rules111 summary{display:flex;gap:7px;align-items:center;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer;overflow-wrap:anywhere}
+.rules111 summary svg{flex:none;color:var(--brand)}
+.rules111 summary:after{content:'⌄';margin-left:auto;color:var(--brand)}
+.rules111[open] summary:after{transform:rotate(180deg)}
+.rules111 small{font-weight:400;font-size:12px;color:var(--muted);line-height:1.6}
+.rules111 summary small{margin-left:5px;color:var(--brand)}
+.rules111 label{font-size:13px;display:grid;min-width:0;gap:6px;margin:12px 0;overflow-wrap:anywhere}
+.rules111 input,.rules111 textarea{min-width:0;max-width:100%;width:100%}
+.rules111 label.ds-check,.brandRow111{display:flex;align-items:center;gap:10px}
+.rules111 label.ds-check input[type=checkbox]{width:17px;height:17px;flex:none}
+.rules111 input[type=color]{width:48px;padding:3px;min-height:32px}
+.brandRow111 img{max-width:120px;max-height:46px}
+.brand111{display:block;max-width:min(200px,100%);max-height:58px;margin:0 auto 16px;object-fit:contain}
+.surveyBanner111{border-radius:15px;background:var(--soft);margin-bottom:20px;text-align:center}
+.surveyBanner111 img{display:block;max-width:100%;max-height:156px;border-radius:10px;margin:auto}
+.unlock111{width:min(420px,92vw);margin:10vh auto;padding:clamp(19px,4vw,36px);text-align:center}
+.unlock111>div{padding:14px;background:var(--soft);color:var(--brand);border-radius:19px;display:inline-flex}
+.unlock111 h1{font-size:23px;margin:16px 0 6px}
+.unlock111 p{color:var(--muted);line-height:1.65;margin:10px 0 20px}
+.unlock111 .error{color:#d74942}
+.unlock111 input{width:100%}
+@media(max-width:540px){.ds-modal,.ds-modal form,.ds-modal .ds-previews,.guardBody{min-width:0;max-width:100%}.ds-modal .ds-previews img{flex:none}.ds-modal .ds-previews>div>div{min-width:0;overflow-wrap:anywhere}}
+.suspect111{display:grid;gap:4px;padding:12px 0;color:var(--ink);border-block-start:1px solid var(--line);overflow-wrap:anywhere}
+.suspect111 span{color:var(--muted);font-size:13px}
+.suspect111 small{color:var(--brand)}
+.opsSplit progress{width:100%;height:10px;accent-color:var(--brand)}
