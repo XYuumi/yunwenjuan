@@ -9,9 +9,9 @@ public = root / "public"
 tracked = subprocess.check_output(["git", "ls-files", "-z"], cwd=root).decode().split("\0")
 for name in filter(None, tracked):
     if not re.fullmatch(
-        r"(?:[\w-]+\.py|public/[\w-]+\.(?:css|js|svg)|public/(?:index\.html|questions\.json)"
-        r"|tests/[\w-]+\.(?:py|cjs)|docs/1\.13\.0-改版计划\.md|\.github/workflows/source\.yml"
-        r"|LICENSE|README\.md|\.gitignore|\.gitattributes|启动网站\.cmd|(?:Lucide|QR)-LICENSE\.txt|digits(?:-en)?\.bin)",
+        r"(?:(?:server|launch)\.py|backend/(?:[a-z]+/)?[\w-]+\.py|public/(?:[a-z0-9]+/){1,2}[\w-]+\.(?:css|js|svg)|public/(?:index\.html|questions\.json)"
+        r"|tests/[\w-]+\.(?:py|cjs)|docs/[\w.\-]+\.md|docs/images/team\.png|\.github/workflows/source\.yml"
+        r"|LICENSE|CHANGELOG\.md|README\.md|\.gitignore|\.gitattributes|启动网站\.cmd|licenses/(?:Lucide|QR)-LICENSE\.txt|backend/audio/digits(?:-en)?\.bin)",
         name,
     ):
         raise SystemExit(f"Unexpected tracked file, review before publishing: {name}")
@@ -25,11 +25,19 @@ for name in filter(None, tracked):
 
 html = (public / "index.html").read_text("utf-8")
 assets = re.findall(r'(?:src|href)="/([^"?]+\.(?:css|js|svg))', html)
-missing = sorted({"public/" + asset for asset in assets} - set(tracked))
+import sys
+sys.path.insert(0, str(root))
+from backend.platform.assets import PATHS
+missing = sorted(set(assets) - PATHS.keys())
+missing.extend(str(path) for path in PATHS.values() if path.relative_to(root).as_posix() not in tracked)
 if missing:
     raise SystemExit(f"Missing assets: {missing}")
 forms = json.loads((public / "questions.json").read_text("utf-8"))
 for key, count in (("tourist", 21), ("operator", 18)):
     if sum(len(step["questions"]) for step in forms[key]["steps"]) != count:
         raise SystemExit(f"Unexpected question count for {key}")
-print("PASS source checks, static assets and survey schemas")
+readme = (root / "README.md").read_text("utf-8")
+for path in re.findall(r'(?:href="|src="|\]\()([^")]+)', readme):
+    if not path.startswith(("#", "https://", "http://")) and path.split("#")[0] not in tracked:
+        raise SystemExit(f"Missing README link: {path}")
+print("PASS source checks, static assets, README links and survey schemas")

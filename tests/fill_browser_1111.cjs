@@ -5,7 +5,8 @@ const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 const path=require('node:path')
 const fixture=String.raw`
-import server, responses, tempfile, json, sys, io, base64
+import server, tempfile, json, sys, io, base64
+from backend.surveys import responses
 from contextlib import closing
 from pathlib import Path
 with tempfile.TemporaryDirectory() as root:

@@ -5,8 +5,8 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-import bank
-from models import Problem
+from backend.surveys import bank
+from backend.surveys.models import Problem
 
 
 class QuestionBank(unittest.TestCase):

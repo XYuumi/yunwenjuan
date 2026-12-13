@@ -1,47 +1,107 @@
-# 云问卷 · Yunwenjuan
+<p align="center">
+  <img src="public/assets/logo.svg" width="96" height="96" alt="云问卷标识">
+</p>
 
-面向问卷创建、收集、统计和授权分享的 Web 应用。Python 服务、浏览器界面和回归测试在同一仓库中维护。
+<h1 align="center">云问卷 · Yunwenjuan</h1>
 
-> **源码公开 · 非商业许可**　允许在许可范围内学习、修改和分享。商业用途须另行获得授权。
+<p align="center"><strong>面向个人与团队的自托管问卷与数据分析平台</strong></p>
+<p align="center">可视化设计 · 多渠道收集 · 交叉分析 · 团队协作 · Excel 导出</p>
 
-当前代码基于 1.12.0，包含下一次发布的界面翻译修订。参见 [1.13.0 改版计划](docs/1.13.0-改版计划.md)。
+<p align="center">
+  <a href="LICENSE"><img alt="PolyForm Noncommercial 1.0.0" src="https://img.shields.io/badge/License-PolyForm%20Noncommercial-4764cf"></a>
+  <a href="CHANGELOG.md"><img alt="Version 1.13.0" src="https://img.shields.io/badge/Version-v1.13.0-269663"></a>
+  <img alt="Python 3.10+" src="https://img.shields.io/badge/Python-3.10%2B-3977ab">
+  <img alt="SQLite 3" src="https://img.shields.io/badge/SQLite-3-07889b">
+  <img alt="7 languages" src="https://img.shields.io/badge/Languages-7-805bc4">
+  <a href="https://github.com/XYuumi/yunwenjuan/actions/workflows/source.yml"><img alt="Source checks" src="https://github.com/XYuumi/yunwenjuan/actions/workflows/source.yml/badge.svg?branch=main"></a>
+</p>
 
-## 本地运行
+<p align="center">
+  <a href="#功能特性">功能特性</a> ·
+  <a href="#界面预览">界面预览</a> ·
+  <a href="#快速开始">快速开始</a> ·
+  <a href="#部署">部署</a> ·
+  <a href="#许可">许可</a>
+</p>
+<p align="center">
+  <a href="https://wj.kejiqiu.com/">官网</a> ·
+  <a href="docs/guide.md">使用文档</a> ·
+  <a href="docs/deployment.md">开发与运维手册</a> ·
+  <a href="CHANGELOG.md">更新日志</a>
+</p>
 
-- 使用 Python 3.10 或更高版本。服务运行依赖 Python 标准库。
-- 当前版本启动时会读取两份既有问卷工作簿，用于列格式、编号关联和导出。仓库不含工作簿和用户数据。请在仓库根目录创建 `private/`，经授权后分别放置一份符合项目结构、文件名以 ` 216份.xlsx` 和 ` 54份.xlsx` 结尾的工作簿。后缀开头有半角空格。勿用空文件或随意改名的表格代替。
-- 从项目根目录运行 `python -B server.py`，访问 [本地站点](http://127.0.0.1:8765/)。Windows 也可运行 `启动网站.cmd`。直接运行服务时可通过环境变量 `DQ_PORT` 改端口。
-- 首次初始化生成本地数据库和 `private/管理员登录.txt`。妥善保管，首次登录后修改密码。开发环境与生产环境使用独立的数据库和凭据，禁止通过静态文件服务暴露项目根目录。
+---
 
-## 目录
+## 功能特性
 
-| 路径 | 用途 |
+从模板开始，或直接粘贴已有题目。问卷发布后，可以用不同链接跟踪渠道效果，把筛选后的结果分享给同事，也可以只开放汇总图表。
+
+| 场景 | 可以做什么 |
 | --- | --- |
-| `server.py`、根目录 Python 模块 | 请求处理、鉴权、问卷、统计、工作簿读写 |
-| `public/` | 前端界面、离线界面词库、公开问卷结构及静态资源 |
-| `digits*.bin` | 验证码音频资源 |
-| `tests/` | 隔离回归和浏览器测试 |
-| `private/` | 仅在运行环境保存的工作簿、数据库、密钥、附件及备份 |
+| 设计问卷 | 40 个模板、17 种题型、分页与条件显示、题库、自动保存和移动预览 |
+| 收集反馈 | 链接与渠道二维码、开放时间、问卷口令、断点续填、重复提交和修改策略 |
+| 分析数据 | 回收趋势、按题统计、交叉分析、时间对比、筛选方案和答卷复核 |
+| 团队协作 | 定向邀请、成员到期提醒、共享草稿、冲突保护、历史版本和项目活动 |
+| 分享与下载 | 免登录统计链接，分别控制单份答卷、开放题原文、IP 和 Excel 导出 |
+| 管理站点 | 独立管理端、账号管理、品牌及备案设置、版本公告和运行状态 |
 
-## 验证
+简体中文 · 繁體中文 · English · 日本語 · 한국어 · Français · Español
 
-无数据的环境可以运行 `python -B tests/check_source.py`。检查需要 Node.js 20 或更新版本。GitHub Actions 仅执行源码检查，无需配置生产密钥。
+## 界面预览
 
-有授权工作簿的开发环境可额外运行下列命令。浏览器用例使用隔离数据库和本地请求路由。可设置 `PLAYWRIGHT_CHROMIUM_EXECUTABLE` 指向已安装的兼容浏览器。
+![云问卷团队项目界面，展示问卷、成员、共享筛选和修订历史](docs/images/team.png)
+
+<p align="center"><sub>团队项目 · 使用虚构的项目、问卷和成员演示</sub></p>
+
+## 快速开始
+
+准备 Python 3.10 或更高版本。应用运行只需 Python 标准库，浏览器资源已随仓库提供。
 
 ```sh
-npm install --no-save --package-lock=false playwright@1.49.1
-npx playwright install chromium
-python -B tests/transfer.py
-node tests/locale_audit.cjs
-node tests/locales_1100.cjs
-node tests/templates_1101.cjs
+git clone https://github.com/XYuumi/yunwenjuan.git
+cd yunwenjuan
+python -B server.py
 ```
 
-语言包通过本地静态文件加载，七种界面语言包括简体中文、繁体中文、英语、日语、韩语、法语、西班牙语。新增界面文案请同时检查动态计数、无障碍标签及语言切换。作者题目、答卷原文、用户名称等应标记为 `data-raw`，避免被界面翻译改写。
+打开 [本地首页](http://127.0.0.1:8765/) 注册普通账号，创建第一份问卷。Windows 用户也可双击 `启动网站.cmd`。
 
-## 仓库约定
+> [!TIP]
+> 全新安装可从空库启动，无需示例 Excel。首次运行会在数据目录生成管理员初始登录文件。请妥善保管并及时更改密码。
 
-本项目采用 [PolyForm Noncommercial 1.0.0](LICENSE)，仅限协议允许的非商业用途，商用请先联系权利人另行授权。第三方组件沿用各自许可。
+## 部署
 
-使用 `main` 主分支，功能分支合并前进行检查。禁止提交数据库、答卷、导出文件、截图、会话、日志、备份、访问密钥和真实配置。勿将敏感文件用 `git add -f` 强制加入。保留 Lucide、二维码组件的授权文件和 Flatpickr 源码中的许可声明。
+服务默认监听 `127.0.0.1:8765`。可通过 `DQ_PORT` 修改端口，通过 `DQ_DATA` 指定独立数据目录。公网部署建议使用 HTTPS 反向代理，并为运行用户设置独立的数据目录权限。
+
+> [!IMPORTANT]
+> 请勿将仓库根目录设为静态站点，也不要提交数据库、密钥、答卷、附件或备份。旧版升级请先阅读[部署与回退说明](docs/deployment.md)。
+
+<details>
+<summary><strong>查看项目结构</strong></summary>
+
+```text
+yunwenjuan/
+├── server.py                 HTTP 入口与路由
+├── backend/
+│   ├── platform/             账号、运营、站点设置
+│   ├── surveys/              问卷设计、发布与填写
+│   ├── reporting/            统计、复核与工作簿
+│   ├── collaboration/        项目、授权与版本恢复
+│   └── audio/                语音验证码资源
+├── public/
+│   ├── core/                 页面导航、主题、基础组件
+│   ├── features/             按业务组织的脚本和样式
+│   ├── i18n/                 界面语言包
+│   ├── assets/               图标与品牌资源
+│   └── vendor/               第三方浏览器组件
+├── tests/                    后端和浏览器回归
+├── docs/                     使用指南、运维文档及预览
+└── licenses/                 第三方许可声明
+```
+
+</details>
+
+## 许可
+
+本项目源码公开，采用 [PolyForm Noncommercial 1.0.0](LICENSE)。可按许可条款用于非商业目的。**商业用途请事先另行取得授权。** 如需咨询，请通过 [GitHub Issues](https://github.com/XYuumi/yunwenjuan/issues) 留下用途概述，请勿公开个人信息或客户数据。
+
+[Lucide](licenses/Lucide-LICENSE.txt)、[二维码组件](licenses/QR-LICENSE.txt) 和 [Flatpickr](public/vendor/flatpickr.js) 分别保留原有许可。

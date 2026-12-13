@@ -4,7 +4,8 @@ from contextlib import closing
 from pathlib import Path
 from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-import server, identity
+import server
+from backend.platform import identity
 
 def request(cookie,path,data=None,status=200):
     h=object.__new__(server.Handler)

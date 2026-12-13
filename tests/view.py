@@ -1,9 +1,11 @@
-import sys,json,base64,io,time,tempfile
+import sys, json, base64, io, time, tempfile, os
 from pathlib import Path
 from contextlib import closing
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-import server
 temp=tempfile.TemporaryDirectory()
+if '--revision' in sys.argv:
+ os.environ['DQ_DATA']=temp.name
+import server
 server.DB=Path(temp.name)/'test.db'
 server.setup()
 with closing(server.connect()) as db,db:
@@ -14,6 +16,19 @@ with closing(server.connect()) as db,db:
  for name in ('admin','survey_owner'):
     db.execute('INSERT INTO sessions VALUES(?,?,?)',(server.digest('test-'+name),name,time.time()+10000))
  db.execute("insert into site_settings values(1,?)",(json.dumps(dict(company='示例科技有限公司')),))
+ if '--revision' in sys.argv:
+    from backend.collaboration import teams
+    db.execute("INSERT INTO users VALUES ('editor','','')")
+    db.execute("INSERT INTO sessions VALUES (?,'editor',?)",(server.digest('test-editor'),time.time()+10000))
+    db.execute("INSERT INTO team_projects VALUES (1,'survey_owner','Test')")
+    flags={**dict.fromkeys(teams.FLAGS,False),'edit':True,'publish':True}
+    db.execute("INSERT INTO team_members(project,user,label,role,flags,expires,token) VALUES(1,'editor','editor','editor',?,'','')",(json.dumps(flags),))
+    kind='qabcdef0123456789'
+    schema=server.custom_schema(dict(title='First',questions=[dict(title='Test',kind='text')]))
+    db.execute("INSERT INTO forms VALUES (?,'')",(kind,))
+    db.execute("INSERT INTO published VALUES (?,'survey_owner',?)",(kind,json.dumps(schema)))
+    db.execute("INSERT INTO controls(kind) VALUES (?)",(kind,))
+    db.execute("INSERT INTO team_forms VALUES (1,?)",(kind,))
 if '--transferred' in sys.argv:
  from transfer import fixture,hist
  with closing(server.connect()) as db:

@@ -25,7 +25,7 @@ if not running():
         if p.poll() is not None:
             break
     if not running():
-        raise SystemExit('启动失败，请确认 8765 端口可用，并检查 private 文件夹内的原始表格。')
+        raise SystemExit('启动失败，请确认 8765 端口可用，并在终端运行 python -B server.py 查看原因。')
 if '--no-open' not in sys.argv:
     webbrowser.open(url)
 print(url)

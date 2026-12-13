@@ -1,45 +1,42 @@
-import stats, sys
-import experience, locales, collection, bank, responses
-import identity, operations, studio, distribute, insights
-import history_import
-import site_config
+from backend.platform.assets import PATHS as ASSETS, TYPES as PUBLIC_TYPES
+from backend.reporting import stats
+import sys
+from backend.platform import experience
+from backend.surveys import locales, collection, bank, responses
+from backend.platform import identity, operations
+from backend.surveys import studio, distribute
+from backend.reporting import insights
+from backend.reporting import history_import
+from backend.platform import site_config
+from backend.collaboration import teams, revisions
+from pathlib import Path
 import hashlib, hmac, ipaddress, json, os, re, secrets, sqlite3, threading, time
 from collections import defaultdict, Counter
-from models import canonical, check, Problem, custom_schema, validate_custom, original_answers, custom_row
+from backend.surveys.models import canonical, check, Problem, custom_schema, validate_custom, original_answers, custom_row
 from contextlib import closing
 from datetime import datetime, timezone, timedelta
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit, quote
-from survey import ROOT, PUBLIC, META, SCHEMA, validate, format_row
-from workbook import source, online_export, custom_export
+from backend.surveys.survey import ROOT, PUBLIC, META, SCHEMA, validate, format_row
+from backend.reporting.workbook import source, online_export, custom_export
 
-DATA=ROOT/'private'
+DATA=Path(os.getenv('DQ_DATA') or ROOT/'private').resolve()
 DB=DATA/'survey.db'
 def source_file(size):
     matches=[p for p in DATA.glob(f'* {size}份.xlsx') if p.is_file() and not p.name.startswith('~$')]
+    if not matches:
+        return None
     if len(matches)!=1:
         raise RuntimeError(f'请在 private/ 放置唯一一份以“ {size}份.xlsx”结尾的授权工作簿。详见 README.md。')
     return matches[0]
 
 FILES={k:source_file(v[2]) for k,v in META.items()}
-ORIGINAL={k:source(p) for k,p in FILES.items()}
+ORIGINAL={k:source(p) for k,p in FILES.items() if p}
 HISTORY={k:history_import.index_records(k,source_data) for k,source_data in ORIGINAL.items()}
 for k,(_,rows) in ORIGINAL.items():
     assert len(rows)==META[k][2]
 TZ=timezone(timedelta(hours=8))
-PUBLIC_TYPES={f:'text/javascript' for f in ('report.js','builder.js','workspace.js','qr.js','fill.js','site.js')}
-PUBLIC_TYPES.update({'ui.css':'text/css','app.js':'text/javascript','style.css':'text/css','design.svg':'image/svg+xml',
-              'logo.svg':'image/svg+xml','icons.svg':'image/svg+xml'})
-PUBLIC_TYPES.update({v+'.js':'text/javascript' for v in ('console','studio','distribute','access','preferences','admin-en','editor-en','report-en','portal-en','updates')})
-PUBLIC_TYPES.update({v+'.css':'text/css' for v in ('console','studio','distribute','insights','preferences','portal-en','editor-en','night')})
-PUBLIC_TYPES.update({v+'.js':'text/javascript' for v in ('portal-ja','admin-ja','editor-ja','report-ja','languages','locales','extra','interface-i18n','permissions','template-forms','gallery')})
-PUBLIC_TYPES.update({v+'.css':'text/css' for v in ('portal-ja','editor-ja','report-ja','locales','demo','guard','fill-guard','permissions','gallery')})
-for bundle in ('builder111','fill111','analysis111','collection'):
-    PUBLIC_TYPES[bundle+'.js']='text/javascript'
-    PUBLIC_TYPES[bundle+'.css']='text/css'
-PUBLIC_TYPES.update({'stats.js':'text/javascript','stats.css':'text/css','select.css':'text/css','flatpickr.css':'text/css','flatpickr.js':'text/javascript','calendar.js':'text/javascript'})
-PUBLIC_TYPES.update({name+'.css':'text/css' for name in ('navigation112','experience112','export112')})
 PAGES=['/','/tourist','/operator','/results','/admin','/about','/mine','/create','/templates','/privacy','/features']
 LIMITS=defaultdict(list)
 lock=threading.Lock()
@@ -59,6 +56,7 @@ def connect():
     return db
 
 def setup():
+    DB.parent.mkdir(parents=True,exist_ok=True,mode=0o700)
     with closing(connect()) as db, db:
         db.executescript("""
         CREATE TABLE IF NOT EXISTS users (name TEXT PRIMARY KEY,salt TEXT,hash TEXT);
@@ -78,9 +76,13 @@ def setup():
         CREATE TABLE IF NOT EXISTS disabled (name TEXT PRIMARY KEY);
         CREATE INDEX IF NOT EXISTS answer_kind ON answers(kind);
         CREATE INDEX IF NOT EXISTS user_requests ON requests(kind,name,state);
-        INSERT OR IGNORE INTO forms VALUES ('tourist',''),('operator','');
         """)
-        for module in (identity,operations,studio,distribute,insights,experience,locales,collection,bank,responses,stats,history_import):
+        for kind in META:
+            if kind in ORIGINAL:
+                db.execute("INSERT OR IGNORE INTO forms VALUES (?,'')",(kind,))
+            elif db.execute("SELECT 1 FROM forms WHERE kind=?",(kind,)).fetchone():
+                raise RuntimeError(f'既有数据库缺少 {kind} 的配套工作簿，已停止启动，请核对数据目录。')
+        for module in (identity,operations,studio,distribute,insights,experience,locales,collection,bank,responses,stats,history_import,teams,revisions):
             module.init(db)
         if not db.execute('SELECT 1 FROM config').fetchone():
             db.execute('INSERT INTO config VALUES (?)',(secrets.token_hex(32),))
@@ -182,7 +184,7 @@ class Handler(BaseHTTPRequestHandler):
                 page=distribute.metadata(db,path,page,site_config.read(db))
                 return self.reply(page,mime='text/html')
         elif path[1:] in PUBLIC_TYPES:
-            return self.reply((PUBLIC/path[1:]).read_bytes(),mime=PUBLIC_TYPES[path[1:]])
+            return self.reply(ASSETS[path[1:]].read_bytes(),mime=PUBLIC_TYPES[path[1:]])
         platform=path.startswith('/api/platform/')
         if platform:
             path=path.replace('/api/platform/','/api/',1)
@@ -205,6 +207,7 @@ class Handler(BaseHTTPRequestHandler):
             if user and db.execute("SELECT 1 FROM decisions d JOIN requests r USING(id) WHERE r.state='approved' AND d.until<>'' AND d.until<=? LIMIT 1",(now().strftime('%Y-%m-%dT%H:%M'),)).fetchone():
                 operations.expiry(db)
                 db.commit()
+            if teams.handle(self,db,path,body,user,admin,post): return
             if stats.handle(self,db,path,body,user,admin,post): return
             if experience.handle(self,db,path,body,user,admin,post): return
             if operations.handle(self,db,path,body,user,admin,post,key,ROOT,owns): return
@@ -217,7 +220,7 @@ class Handler(BaseHTTPRequestHandler):
                 check(type(kind)==str)
                 require_open(db,kind, responses.mode(db,kind)=='edit')
                 return collection.unlock(self,db,kind,user,body,password)
-            for module in (studio,distribute,insights,bank):
+            for module in (revisions,studio,distribute,insights,bank):
                 if module.handle(self,db,path,body,user,admin,post): return
             if path=='/api/site' and post:
                 check(admin,'仅平台管理员可用',403)
@@ -255,7 +258,7 @@ class Handler(BaseHTTPRequestHandler):
                     (SELECT count(*) FROM answers JOIN published USING(kind) WHERE owner=u.name)
                     + sum(CASE p.kind WHEN 'tourist' THEN ? WHEN 'operator' THEN ? ELSE 0 END) AS responses
                     FROM users u LEFT JOIN disabled d USING(name) LEFT JOIN published p ON p.owner=u.name
-                    WHERE u.name!='admin' GROUP BY u.name ORDER BY u.rowid DESC""",(len(HISTORY['tourist'])-history_import.online_count(db,'tourist'),len(HISTORY['operator'])-history_import.online_count(db,'operator')))])
+                    WHERE u.name!='admin' GROUP BY u.name ORDER BY u.rowid DESC""",(len(HISTORY.get('tourist',{}))-history_import.online_count(db,'tourist'),len(HISTORY.get('operator',{}))-history_import.online_count(db,'operator')))])
             if path=='/api/user-password' and post:
                 check(platform and admin,'仅平台管理员可用',403)
                 return identity.admin_reset(self,db,body,key,password)
@@ -329,11 +332,12 @@ class Handler(BaseHTTPRequestHandler):
                 if body.get('edit'):
                     kind=body['edit']
                     db.execute('BEGIN IMMEDIATE')
-                    check(type(kind)==str and kind not in META and owns(db,user,kind),'无权编辑此问卷',403)
+                    can_schedule=revisions.before_publish(db,user,kind,body)
                     check(not db.execute('SELECT 1 FROM answers WHERE kind=?',(kind,)).fetchone(),'已产生答卷，请复制为新问卷后编辑',409)
                     db.execute('UPDATE published SET schema=? WHERE kind=?',(json.dumps(schema,ensure_ascii=False),kind))
                     studio.on_publish(db,user,kind,body,schema)
-                    distribute.set_schedule(db,kind,body,db.execute('SELECT deadline FROM forms WHERE kind=?',(kind,)).fetchone()[0])
+                    if can_schedule:
+                        distribute.set_schedule(db,kind,body,db.execute('SELECT deadline FROM forms WHERE kind=?',(kind,)).fetchone()[0])
                     operations.log(db,user,'修改问卷' if body.get('edit') else '发布问卷',kind)
                     db.commit()
                     return self.reply(dict(kind=kind))
@@ -369,7 +373,7 @@ class Handler(BaseHTTPRequestHandler):
                         f.update(author=owner or 'admin',online=num,migrated=migrated,original=META[k][2]-migrated if k in META else 0,
                                  total=(json.loads(schema) if schema else SCHEMA[k])['total'],created=created or '',quota=quota or 0)
 
-                return self.reply(dict(user=user,loginHint=identity.login_hint(db,user),forms=forms,preferences=experience.prefs(db,user),ops=operations.session(db,user,admin),studio=studio.summary(db,user,admin) if user and not admin else {},now=now().isoformat(),admin=admin,site=site_config.read(db)))
+                return self.reply(dict(user=user,loginHint=identity.login_hint(db,user),teamUnread=teams.unread(db,user),forms=forms,preferences=experience.prefs(db,user),ops=operations.session(db,user,admin),studio=studio.summary(db,user,admin) if user and not admin else {},now=now().isoformat(),admin=admin,site=site_config.read(db)))
             if path=='/api/guards' and post:
                 kind=body.get('kind')
                 db.execute('BEGIN IMMEDIATE')
@@ -437,6 +441,7 @@ class Handler(BaseHTTPRequestHandler):
             m=re.fullmatch('/api/(form|submit|apply|result|export)/(tourist|operator|q[a-f0-9]{16})(?:/(original|online))?',path)
             check(m,'页面不存在',404)
             action,kind,group=m.groups()
+            check(kind not in META or kind in ORIGINAL,'问卷不存在',404)
             custom=kind not in META
             if custom:
                 saved=db.execute('SELECT schema FROM published WHERE kind=?',(kind,)).fetchone()

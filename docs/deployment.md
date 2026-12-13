@@ -1,0 +1,59 @@
+# 部署与开发
+
+## 运行环境
+
+使用 Python 3.10 或更高版本，保留标准库 SQLite、SSL 和压缩支持。生产应用不依赖 npm、外部翻译服务或第三方 Python 包。运行时从本地读取脚本、样式、图标和语言包。
+
+| 环境变量 | 默认值 | 说明 |
+| --- | --- | --- |
+| `DQ_PORT` | `8765` | 监听回环地址的端口 |
+| `DQ_DATA` | 项目下的 `private/` | 可设置为独立、可持久化的绝对路径 |
+| `SURVEY_TRUSTED_PROXY` | 未设置 | 仅当直连地址与此 IP 相同，才读取代理设置的 `X-Real-IP` |
+| `SURVEY_SECURE_COOKIE` | 未设置 | HTTPS 生产环境设为 `1`，为登录 Cookie 开启 Secure |
+
+在仓库根目录执行 `python -B server.py`。首次启动会创建数据目录、SQLite 数据库与管理员初始登录文件。首次登录后修改密码并妥善处理初始文件。普通用户从首页登录，平台管理员使用单独的 `/admin` 入口。
+
+全新安装没有默认答卷。需要使用旧版配套工作簿的既有站点，应保留原数据目录、工作簿及其编号关联。文件名后缀分别为 ` 216份.xlsx` 和 ` 54份.xlsx`，前面有半角空格。它们是特定历史结构的兼容输入，不是通用 Excel 导入入口。缺表时请恢复匹配的文件，避免重建生产库。
+
+## 反向代理与宝塔
+
+1. 建立单独的运行用户及 Python 项目，入口为根目录 `server.py`，工作目录为仓库根目录。让运行用户独占数据目录的读写权限。
+2. 将整个站点的请求代理到回环端口，包含静态资源。启用 HTTPS。不要将仓库根目录、数据目录、备份、Git 文件或源码直接作为静态站点提供。
+3. 由可信代理设置客户端地址，覆盖外部传入的转发头。按部署环境调整上传大小、日志脱敏和超时。账号找回、邮件服务和微信签名相关配置见 `backend/platform/identity.py` 与 `backend/surveys/distribute.py`，按需在服务端配置。
+4. 在后台设置站名、域名、图标和真实备案资料。上线后用独立测试问卷检查登录、分享、权限撤销、到期提示和下载。
+
+## 升级及回退
+
+先使用 SQLite 在线备份或在停服时备份数据库，连同工作簿、附件和服务配置保存于受限位置。在隔离副本验证升级，再切换应用文件。1.13 将根目录模块迁入 `backend/`，将前端移入 `public/` 子目录。请整体替换应用文件，避免把新旧版本混用。保留原数据目录和启动方式。
+
+核对数据库完整性、答卷数、编号关联及授权后再开放使用。若需回退，优先恢复兼容的应用代码，保留新增答卷，对有冲突的数据另行核对。
+
+## 在本地开发
+
+| 目录 | 维护范围 |
+| --- | --- |
+| `backend/platform/` | 账号、运营、站点设置、公告、静态资源清单 |
+| `backend/surveys/` | 问卷结构、编辑器、题库、发布、填写及多语言问卷 |
+| `backend/reporting/` | 报表、复核、历史数据兼容、Excel |
+| `backend/collaboration/` | 团队授权、活动、共享筛选及修订 |
+| `public/core/` | 页面路由、主题和基础组件 |
+| `public/features/` | 官网、工作台、问卷、报表与协作 |
+| `public/i18n/` | 界面翻译和区域设置 |
+| `public/assets/`、`public/vendor/` | 图标和第三方前端依赖 |
+
+新增静态模块时，在 `backend/platform/assets.py` 登记目录和资源名，避免同名文件，并在 `public/index.html` 加入对应引用。浏览器继续使用原有的短路径。用户原文和答卷内容请使用 `data-raw` 标记，避免被界面翻译覆盖。
+
+### 不依赖历史工作簿的检查
+
+```sh
+python -B tests/check_source.py
+python -B tests/standalone.py
+python -B tests/teams.py
+python -B tests/revisions.py
+npm install --no-save --package-lock=false playwright@1.49.1
+npx playwright install chromium
+node tests/teams.cjs
+node tests/revisions.cjs
+```
+
+源码检查需要 Git 与 Node.js。可通过 `PLAYWRIGHT_CHROMIUM_EXECUTABLE` 指定兼容的浏览器。历史兼容套件如 `tests/transfer.py`、`tests/locale_audit.cjs` 需配置隔离的配套工作簿目录。不要在生产数据目录运行测试，也不要将工作簿、凭据或含有真实答卷的测试输出提交到 Git。

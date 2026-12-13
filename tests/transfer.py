@@ -3,7 +3,8 @@ import json, time, io, sys, tempfile
 from contextlib import closing
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-import server, history_import as hist, stats, insights, workbook
+import server
+from backend.reporting import history_import as hist, stats, insights, workbook
 
 def fixture(db):
     for kind,index in server.HISTORY.items():

@@ -1,0 +1,109 @@
+/* Project workspace and member access sheet. */
+[data-view=teams] #work,.tmModal,.tmInbox{overflow-wrap:anywhere}
+[data-view=teams] #work :is(button,a),.tmModal button{white-space:normal;line-height:1.5;max-width:100%}
+[data-view=teams] #work .btns{flex-wrap:wrap;min-width:0;gap:8px}
+[data-view=teams] #work .heading{flex-wrap:wrap;gap:12px}
+.tmHead,.tmRow,.tmTitle,.tmTileFoot,.tmScope,.tmFoot,.tmToolbar,.tmEvent,.tmReportFilter label,.tmProspect>b,.tmInvites>h3,.tmFilters,.tmFilters>b,.tmFilters>div{display:flex;align-items:center;gap:12px;min-width:0}
+.tmHead,.tmRow{justify-content:space-between;flex-wrap:wrap}
+.tmTitle{flex:1 1 235px}
+.tmTitle>div,.tmRow>div,.tmHome,.tmProject,.tmEvent div,.tmTile,.tmInbox span{min-width:0}
+.tmIcon{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;color:var(--brand);background:var(--soft);flex-shrink:0}
+.tmHead :is(h1,h2,h3),.tmTile h2,.tmInvites h3,.tmProject h3{margin:0;line-height:1.5}
+.tmHome small,.tmProject small,.tmModal small,.tmEvent time{color:var(--muted);display:block;font-size:13px;line-height:1.6;margin-top:5px}
+.tmWelcome{text-align:center;padding:66px 20px;background:linear-gradient(145deg,var(--soft) -80%,var(--panel,#fff) 70%)}
+.tmWelcome .tmIcon{margin:auto;width:64px;height:64px;border-radius:20px}
+.tmWelcome h2{margin:20px 0 5px;font-size:21px}
+.tmWelcome p{margin:5px auto 25px;max-width:38ch;color:var(--text);line-height:1.8}
+.tmGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,292px),1fr));gap:18px}
+.tmTile{display:flex;flex-direction:column;transition:border-color .2s,box-shadow .2s,transform .2s}
+.tmTile h2{font-size:18px;margin-top:20px}
+.tmTile small{flex:1}
+.tmTile:hover,.tmTile:focus-visible{border-color:var(--brand);box-shadow:0 12px 32px #275aac12}
+@media(prefers-reduced-motion:no-preference){html:not([data-motion=reduce]) .tmTile:hover{transform:translateY(-3px)}}
+.tmTileFoot{border-top:1px solid var(--line);margin-top:20px;padding-top:15px;color:var(--brand);font-size:14px;gap:6px}
+.tmTileFoot svg:last-child{margin-inline-start:auto}
+.tmBack{display:inline-flex;align-items:center;gap:5px;margin-bottom:14px}
+.tmProject{border-radius:17px;padding:26px}
+.tmProject>.tmHead h1{font-size:22px}
+.tmTabs{display:flex;gap:24px;align-items:stretch;margin-top:20px;border-bottom:1px solid var(--line)}
+.tmTabs a{padding:13px 1px;border-bottom:2px solid transparent;text-align:center;font-size:15px;color:var(--text)}
+.tmTabs span{background:var(--bg);font-size:12px;padding:2px 6px;border-radius:6px}
+.tmTabs [aria-current],.tmTabs a:hover{color:var(--brand);border-color:currentColor}
+.tmTabs [aria-current]{font-weight:600}
+.tmTabs [aria-current] span{background:var(--soft)}
+.tmRow{padding:21px 0}
+.tmRow+.tmRow,.tmEvent+.tmEvent{border-top:1px solid var(--line)}
+.tmRow:last-child{padding-bottom:0}
+.tmRow h3{font-size:16px}
+.tmRow .badge{margin-left:5px;font-weight:400}
+.tmRow .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);color:var(--text)}
+.tmRow .btn:hover{border-color:var(--brand);color:var(--brand)}
+.tmRow .tmDanger{color:#bb4048}
+[data-theme=dark] .tmRow .tmDanger{color:#ff999e}
+.tmGrants{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:6px}
+.tmGrants span{padding:3px 8px;color:var(--text);background:var(--bg);border:1px solid var(--line);font-size:12px;line-height:1.4;border-radius:6px}
+.tmModal{width:min(536px,94vw);max-height:92dvh}
+.tmModal :is(h2,form,input,label,select,fieldset),.tmToolbar>*{min-width:0}
+#tmEditor{display:grid;gap:16px;margin-top:17px}
+#tmEditor :is(input:not([type=checkbox]),select){width:100%;max-width:100%;margin:6px 0 0;box-sizing:border-box}
+#tmEditor :is(label,p){font-size:14px;margin:0;line-height:1.65}
+#tmEditor fieldset{border:1px solid var(--line);border-radius:12px;padding:12px;margin:0}
+#tmEditor legend{color:var(--muted);font-size:13px;padding:0 6px}
+.tmChecks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tmChecks label{display:flex;align-items:center;gap:7px;cursor:pointer;padding:4px}
+.tmChecks label:has(:disabled){opacity:.53;cursor:not-allowed}
+.tmChecks input[type=checkbox]{flex-shrink:0;margin:0}
+.tmScope,.tmProspect{color:var(--brand);background:var(--soft);padding:12px 14px;border-radius:12px;font-size:14px}
+.tmProspect>b{gap:7px}
+.tmProspect em{font-style:normal}
+.tmProspect small{color:var(--text)}
+.tmFoot{padding-top:5px;justify-content:flex-end;flex-wrap:wrap}
+.tmConfirm{padding:16px;border-radius:10px;background:var(--bg)}
+.tmGrantReview{max-height:200px;overflow:auto}
+.tmGrantReview>div{padding:11px 0;border-top:1px solid var(--line)}
+.tmInvites,.tmInbox{margin-bottom:18px}
+.tmFocus{background:var(--soft);border-radius:10px;padding:14px!important;margin-top:12px}
+.tmEvent{padding:15px 0;flex-wrap:wrap}
+.tmEvent>span{color:var(--brand)}
+.tmEvent>div{flex:1 1 145px}
+.tmToolbar{margin:18px 0;flex-wrap:wrap}
+.tmToolbar :is(select,input){width:auto;max-width:100%;flex:1 1 155px}
+.tmForm{display:block}
+.tmForm:nth-child(4n+2) .tmIcon{color:#098577;background:#e1f6f1}
+.tmForm:nth-child(4n+3) .tmIcon{color:#7853c5;background:#f0ebff}
+.tmForm:nth-child(4n+4) .tmIcon{color:#be7314;background:#fff3df}
+[data-theme=dark] .tmForm .tmIcon{background:var(--soft);color:var(--brand)}
+.tmForm .tmGrants span{padding:0;border:0;background:none;color:var(--muted);font-size:13px}
+.tmForm .tmGrants span+span::before{content:'·';margin:0 6px 0 1px}
+.tmRow button.tmDetach{color:var(--muted);padding:0;width:36px;flex:none}
+.tmRow button.tmDetach:hover{color:#c44745;background:#fff1f0}
+.tmProject>.tmHead .tmIcon{height:52px;width:52px;border-radius:16px}
+.tmFilters{margin:12px 0 0 58px;gap:9px;flex-wrap:wrap;font-size:13px;color:var(--text)}
+.tmFilters>b,.tmFilters>div{gap:4px}
+.tmFilters>div{padding:4px 9px;background:var(--soft);border-radius:8px;max-width:100%}
+.tmFilters button.plain,.tmFilters a.link{min-height:24px;padding:0}
+.tmFilters button.plain{width:23px}
+.tmReportFilter label{flex-wrap:wrap;color:var(--text)}
+.tmReportFilter select{width:auto;max-width:min(100%,440px)}
+#tmReport .statReport{width:100%;margin:16px 0;--statOffset:68px}
+@media(max-width:680px){
+ .tmProject,.tmInvites{padding:16px}
+ .tmTabs{gap:6px;justify-content:space-between}
+ .tmTabs a{font-size:13px;flex:1;min-width:0}
+ .tmRow{gap:14px}
+ #tmPanel .tmRow{border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:13px}
+ .tmRow .tmIcon{width:36px;height:36px;border-radius:10px}
+ .tmRow .tmTitle{align-items:flex-start}
+ .tmRow .btns,.tmProject>.tmHead>.btns{width:100%}
+ .tmRow .btns>:not(.tmDetach),.tmProject>.tmHead>.btns>:not(.plain){flex:1 1 auto;padding:6px 10px;font-size:13px}
+ .tmFilters{margin-left:0}
+ .tmToolbar>*{flex:auto;width:100%;margin:0}
+ .tmModal{width:100%;max-width:100%;border-radius:22px 22px 0 0;margin:auto 0 0;padding:19px 18px calc(20px + env(safe-area-inset-bottom))}
+ .tmFoot{position:sticky;bottom:0;background:var(--panel,#fff);z-index:1;border-top:1px solid var(--line);padding-top:12px}
+ .tmFoot>*{flex:1 1 auto}
+ .tmChecks{gap:5px}
+ .tmRow .tmHead{gap:13px}
+ .tmInbox .opLine{flex-wrap:wrap}
+ .tmProject>.tmHead h1{font-size:19px}
+ #tmReport .statReport article{padding:15px}
+}

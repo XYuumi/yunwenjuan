@@ -1,7 +1,8 @@
-import sys,tempfile,json,hashlib,base64,secrets
+import sys, tempfile, json, hashlib, base64, secrets
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-import server,identity
+import server
+from backend.platform import identity
 from contextlib import closing
 temp=tempfile.TemporaryDirectory()
 server.DB=Path(temp.name)/'temporary.db'
@@ -85,8 +86,8 @@ with closing(server.connect()) as db:
     assert db.execute('SELECT detail FROM journal WHERE target=? ORDER BY id DESC',(note['version'],)).fetchone()[0]=='2025-08-01 19:05'
 a('releases',dict(action='withdraw',id=nid,revision=3))
 assert note['version'] not in anon('releases')['dates']
-assert len(anon('releases')['items'])==12
-assert anon('releases')['version']=='1.12.0'
+assert len(anon('releases')['items'])==13
+assert anon('releases')['version']=='1.13.0'
 existing=next(r for r in a('releases')['items'] if r['version']=='1.11.1')
 a('releases',dict(existing,action='save',released='2026-12-09'))
 assert anon('releases')['dates']['1.11.1']=='2026-12-09'
@@ -208,7 +209,7 @@ assert len(a('health')['snapshots'])==1
 anon('feedback',dict(topic='问卷举报',text='this is only an isolated test',kind=q))
 a('cases',dict(id=a('cases')[0]['id'],note='ok'))
 assert a('journal',dict(q='转交'))['count']==1
-import distribute
+from backend.surveys import distribute
 png=distribute.default_cover()
 image='data:image/png;base64,'+base64.b64encode(png).decode()
 survey=b('create',dict(title='审核',questions=[dict(kind='file',title='材料'),dict(kind='signature',title='确认',pageBreak=True)]))['kind']

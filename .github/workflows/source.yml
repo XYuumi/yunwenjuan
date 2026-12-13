@@ -16,3 +16,14 @@ jobs:
         with:
           node-version: '22'
       - run: python -B tests/check_source.py
+      - name: Fresh install and collaboration
+        run: |
+          python -B tests/standalone.py
+          python -B tests/teams.py
+          python -B tests/revisions.py
+      - name: Browser flows with disposable accounts
+        run: |
+          npm install --no-save --package-lock=false playwright@1.49.1
+          npx playwright install --with-deps chromium
+          node tests/teams.cjs
+          node tests/revisions.cjs

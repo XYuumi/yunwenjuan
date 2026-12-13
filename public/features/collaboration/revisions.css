@@ -1,0 +1,18 @@
+#revisionPanel,#revisionConflict,.revItem,.revActions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#revisionPanel{padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:14px}
+#revisionPanel>div{display:grid;gap:4px;min-width:0;font-size:.9rem;color:var(--deep)}
+#revisionStamp,.revItem small{font-size:.82rem;color:var(--muted);overflow-wrap:anywhere}
+#revisionPanel button,.revActions button{min-height:36px;height:auto;white-space:normal;font-size:.88rem;line-height:1.4;padding:7px 10px}
+#revisionConflict{font-size:.9rem;background:var(--soft);padding:12px;border-radius:10px;margin-bottom:12px}
+dialog.revisionDialog{width:min(690px,calc(100vw - 24px))}
+.revItem{padding:18px 0;border-top:1px solid var(--line)}
+.revItem>div:first-child{flex:1 1 230px;min-width:0}
+.revItem h3,.revName{margin:0 0 6px;overflow-wrap:anywhere;font-size:1rem;line-height:1.5}
+.revActions{justify-content:flex-end;gap:6px}
+.revLive{background:var(--soft);color:var(--deep);font-size:.8rem;padding:5px 9px;border-radius:7px}
+@media(max-width:620px){
+ .revActions{width:100%;justify-content:flex-start}
+ .revActions button,#revisionPanel button{min-height:42px}
+ .revItem{align-items:flex-start}
+ #revisionPanel>div{flex:1 1 160px}
+}

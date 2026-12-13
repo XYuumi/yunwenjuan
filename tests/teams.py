@@ -1,0 +1,196 @@
+"""Integration tests use synthetic accounts, forms and responses in a temporary DB."""
+from contextlib import closing
+from datetime import datetime,timedelta
+from pathlib import Path
+import io
+import json
+import sys
+import tempfile
+import time
+from zipfile import ZipFile
+
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+import server
+from backend.collaboration import teams
+
+KIND='q0000000000000001'
+EDIT='q0000000000000002'
+
+
+def request(actor,action='list',status=200,**body):
+    h=object.__new__(server.Handler)
+    h.command='POST'
+    h.path='/api/platform/teams' if actor=='admin' else '/api/teams'
+    raw=json.dumps(dict(body,action=action)).encode()
+    h.headers={'Cookie':('dq_admin=' if actor=='admin' else 'dq=')+'test-'+actor,
+               'X-Survey':'1','Content-Length':str(len(raw)),'Content-Type':'application/json'}
+    h.rfile=io.BytesIO(raw)
+    h.client_address=('127.0.0.1',0)
+    def reply(data,status=200,**kwargs):
+        h.answer=(status,data)
+    h.reply=reply
+    h.do_GET()
+    code,data=h.answer
+    assert status==code,(actor,action,status,code,str(data)[:100])
+    return data
+
+
+def download(**kwargs):
+    with ZipFile(io.BytesIO(request('analyst','export',kind=KIND,**kwargs))) as z:
+        return z.read('xl/worksheets/sheet1.xml').decode()
+
+
+def run(db):
+    people=['owner','editor','analyst','viewer','external','admin']
+    for user in people:
+        if user!='admin':
+            db.execute("INSERT INTO users VALUES(?,'','')",(user,))
+        db.execute('INSERT INTO sessions VALUES(?,?,?)',(server.digest('test-'+user),user,time.time()+600))
+    schema=server.custom_schema(dict(title='Test',questions=[
+        dict(title='Choice',kind='one',options=['A','B']),
+        dict(title='Note',kind='text'),dict(title='Mailbox',kind='email')]))
+    for kind in (KIND,EDIT):
+        db.execute("INSERT INTO forms VALUES(?,'')",(kind,))
+        db.execute("INSERT INTO published VALUES(?,'owner',?)",(kind,json.dumps(schema)))
+    for n,choice in enumerate(('A','B','A'),1):
+        content=json.dumps({'1':choice,'2':'PrivateNote'+str(n),'3':'confidential@example.invalid'})
+        db.execute('INSERT INTO answers(kind,token,created,content) VALUES(?,?,?,?)',
+                   (KIND,'token'+str(n),f'2026-03-0{n}T10:00:00+08:00',content))
+        db.execute("INSERT INTO details VALUES(?,?,?,45)",('token'+str(n),f'192.0.2.{n}',f'2026-03-0{n}T09:59:15'))
+    db.commit()
+    request('',status=401)
+    request('admin',status=403)
+    pid=request('owner','create',name='Test group')['id']
+    other=request('external','create',name='Second group')['id']
+    request('external','attach',403,project=other,kind=KIND)
+    for kind in (KIND,EDIT):
+        request('owner','attach',project=pid,kind=kind)
+    request('owner','invite',400,project=pid,role='viewer',user='editor',permissions={'publish':True})
+    request('owner','invite',400,project=pid,role='viewer',user='editor',permissions={'ip':True})
+    mids={}
+    for user in ('analyst','viewer','editor'):
+        sent=request('owner','invite',project=pid,role=user,user=user)
+        mids[user]=sent['id']
+        assert 'token' not in sent['projects'][0]['members'][0]
+        assert teams.unread(db,user)==1
+        invitation=request(user)['invites'][0]
+        ticket=dict(token=invitation['token'],project=pid)
+        request(user,'report',403,project=pid,kind=KIND)
+        request('external','accept',410,**ticket)
+        request(user,'accept',410,project=other,token=ticket['token'])
+        request(user,'accept',**ticket)
+        request(user,'accept',410,**ticket)
+        assert not request(user)['invites']
+        assert request(user,'read')['notifications'][0]['read']
+    assert teams.can(db,'editor',EDIT,'edit')==pid
+    assert teams.can(db,'editor',EDIT,'publish') is None
+    request('viewer','update',403,project=pid,member=mids['viewer'],role='analyst')
+    request('external','remove',404,project=other,member=mids['viewer'])
+    request('viewer','preview',project=pid,kind=EDIT)
+    request('external','preview',403,project=pid,kind=EDIT)
+    report=dict(project=pid,kind=KIND)
+    request('viewer','report',403,**report)
+    request('editor','detail',403,serial=1,**report)
+    request('analyst','detail',403,serial=1,**report)
+    request('analyst','export',403,**report)
+    summary=request('analyst','report',**report)
+    assert summary['total']==3 and summary['questions'][0]['options'][0]['count']==2
+    assert 'PrivateNote' not in str(summary) and '192.0.2.' not in str(summary)
+    def update(**permissions):
+        return request('owner','update',project=pid,member=mids['analyst'],role='analyst',
+                       permissions=dict(stats=True,export=True,**permissions))
+    update()
+    assert 'PrivateNote' not in download(project=pid)
+    request('analyst','export',403,fields=['ip'],**report)
+    update(individual=True)
+    assert 'PrivateNote' not in str(request('analyst','detail',serial=1,**report))
+    assert '192.0.2.' not in download(project=pid)
+    request('analyst','export',403,fields=['ip'],**report)
+    update(individual=True,text=True,ip=True)
+    for name,f in [('subset',{'groupBy':'1','pick':'A','from':'2026-03-02'}),
+                   ('invalid',{'keyword':'PrivateNote'}),('hidden',{'rules':[dict(field='2',op='has',value='')]})]:
+        db.execute("INSERT INTO report_filters VALUES('owner',?,'online',?,?)",(KIND,name,json.dumps(f)))
+    db.commit()
+    for name in ['invalid','hidden']:
+        request('owner','share',400,name=name,**report)
+    result=request('owner','share',name='subset',**report)
+    fid=next(f for f in result['projects'][0]['forms'] if f['kind']==KIND)['filters'][0]['id']
+    assert request('analyst','report',filter=fid,**report)['total']==1
+    detail=request('analyst','detail',serial=1,filter=fid,**report)
+    assert detail['ip']=='192.0.2.3' and 'PrivateNote3' in str(detail) and 'confidential' not in str(detail)
+    request('analyst','detail',404,serial=2,filter=fid,**report)
+    sheet=download(project=pid,filter=fid,fields=['ip','duration','started'])
+    assert 'PrivateNote3' in sheet and '192.0.2.3' in sheet
+    assert '192.0.2.2' not in sheet and 'confidential' not in sheet and 'PrivateNote2' not in sheet
+    request('owner','unshare',filter=fid,**report)
+    request('analyst','report',404,filter=fid,**report)
+    db.execute("INSERT INTO survey_guards VALUES(?,?,1)",(KIND,json.dumps(dict(noCopy=True))))
+    db.commit()
+    request('analyst','export',403,**report)
+    db.execute('UPDATE survey_guards SET settings=?',(json.dumps(dict(privateResults=True)),))
+    db.commit()
+    for action in ('report','detail','preview','export'):
+        request('analyst',action,403,**report)
+    db.execute('DELETE FROM survey_guards')
+    soon=(datetime.now(server.TZ)+timedelta(hours=2)).strftime('%Y-%m-%d %H:%M')
+    db.execute("UPDATE team_members SET expires=? WHERE user='analyst'",(soon,))
+    db.commit()
+    before=teams.unread(db,'analyst')
+    assert teams.unread(db,'analyst')==before
+    db.execute("UPDATE team_members SET expires='2020-01-01 09:00' WHERE user='analyst'")
+    db.commit()
+    assert teams.unread(db,'analyst')==before+1
+    db.commit()
+    request('analyst','report',403,**report)
+    request('analyst','detail',403,serial=1,**report)
+    request('analyst','export',403,**report)
+    request('owner','remove',member=mids['editor'],project=pid)
+    assert teams.can(db,'editor',EDIT,'edit') is None
+    request('owner','invite',project=pid,user='editor',role='editor')
+    old=request('editor')['invites'][0]
+    request('owner','remove',project=pid,member=old['id'])
+    request('editor','accept',410,project=pid,token=old['token'])
+    request('owner','invite',project=pid,user='editor',role='editor')
+    request('editor','decline',project=pid,token=request('editor')['invites'][0]['token'])
+    assert not request('editor')['invites']
+    request('owner','invite',project=pid,user='notRegistered',role='editor')
+    db.execute("INSERT INTO users VALUES('notRegistered','','')")
+    db.execute("INSERT INTO sessions VALUES(?,'notRegistered',?)",(server.digest('test-notRegistered'),time.time()+600))
+    db.commit()
+    assert not request('notRegistered')['invites']
+    db.execute("INSERT INTO disabled VALUES('owner')")
+    db.commit()
+    request('viewer','preview',403,**report)
+    assert not request('viewer')['projects']
+    db.execute("DELETE FROM disabled")
+    db.execute("INSERT INTO disabled VALUES('viewer')")
+    db.commit()
+    request('viewer','preview',403,**report)
+    db.execute("DELETE FROM disabled")
+    db.execute("UPDATE users SET name='renamed' WHERE name='owner'")
+    db.execute("UPDATE published SET owner='renamed' WHERE owner='owner'")
+    db.execute("INSERT INTO users VALUES('owner','','')")
+    db.commit()
+    request('viewer','preview',**report)
+    assert not request('owner')['projects']
+    db.execute("UPDATE users SET name='newViewer' WHERE name='viewer'")
+    db.execute("INSERT INTO users VALUES('viewer','','')")
+    db.execute("INSERT INTO sessions VALUES(?,'newViewer',?)",(server.digest('test-newViewer'),time.time()+600))
+    db.commit()
+    assert not request('viewer')['projects']
+    request('viewer','preview',403,**report)
+    request('newViewer','preview',**report)
+    db.execute("UPDATE published SET owner='external' WHERE kind=?",(KIND,))
+    db.commit()
+    request('newViewer','preview',403,**report)
+    assert all('PrivateNote' not in str(tuple(r)) for r in db.execute('SELECT * FROM team_events'))
+    print('PASS team permissions, invitations, isolation, filters, protected XLSX, expiry and revocation')
+
+
+if __name__=='__main__':
+    with tempfile.TemporaryDirectory() as temp:
+        server.DB=Path(temp)/'test.db'
+        server.setup()
+        server.setup()
+        with closing(server.connect()) as db:
+            run(db)
