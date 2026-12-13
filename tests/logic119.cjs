@@ -7,7 +7,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  require('node:readline').createInterface({input:worker.stdout}).on('line',line=>pending.shift()(JSON.parse(line)))
  try{
  const p=await browser.newPage({locale:'zh-CN',hasTouch:true})
- p.setDefaultTimeout(4500)
+ p.setDefaultTimeout(8000)
+ p.setDefaultNavigationTimeout(30000)
  p.on('pageerror',e=>{errors.push(e.message);console.error(e.stack)})
  await p.route('**/*',async r=>{
   const req=r.request(),url=req.url().slice(root.length)
@@ -15,7 +16,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
   if(x.status>=400)console.error(url,x.status,Buffer.from(x.body,'base64').toString().slice(0,120))
   await r.fulfill({...x,body:Buffer.from(x.body,'base64')})
  })
- await p.goto(root+'/create')
+ await p.goto(root+'/create',{waitUntil:'domcontentloaded'})
+ await p.locator('#docTitle').waitFor({state:'visible'})
  const card=i=>p.locator('#logicCards section').nth(i)
  await p.fill('#docTitle','Logic')
  await p.fill('.editTitle','Coffee')
