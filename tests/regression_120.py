@@ -86,8 +86,8 @@ with closing(server.connect()) as db:
     assert db.execute('SELECT detail FROM journal WHERE target=? ORDER BY id DESC',(note['version'],)).fetchone()[0]=='2025-08-01 19:05'
 a('releases',dict(action='withdraw',id=nid,revision=3))
 assert note['version'] not in anon('releases')['dates']
-assert len(anon('releases')['items'])==15
-assert anon('releases')['version']=='1.15.0'
+assert len(anon('releases')['items'])==16
+assert anon('releases')['version']=='1.16.0'
 existing=next(r for r in a('releases')['items'] if r['version']=='1.11.1')
 a('releases',dict(existing,action='save',released='2026-12-09'))
 assert anon('releases')['dates']['1.11.1']=='2026-12-09'
@@ -209,6 +209,13 @@ assert len(a('health')['snapshots'])==1
 anon('feedback',dict(topic='问卷举报',text='this is only an isolated test',kind=q))
 a('cases',dict(id=a('cases')[0]['id'],note='ok'))
 assert a('journal',dict(q='转交'))['count']==1
+entry=a('journal',dict(q='转交'))['rows'][0]
+filters=dict(actor=entry['actor'],event=entry['event'],day=entry['created'][:10])
+assert a('journal',filters)['count']==1
+assert entry['event'] in a('journal',dict(filters,export=True))['csv']
+a('journal',dict(day='2026-03-11',endDay='2026-03-10'),400)
+a('journal',dict(day='2026-02-30'),400)
+b('journal',dict(export=True),403)
 from backend.surveys import distribute
 png=distribute.default_cover()
 image='data:image/png;base64,'+base64.b64encode(png).decode()

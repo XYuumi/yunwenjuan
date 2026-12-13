@@ -82,11 +82,14 @@ const briefsUI=(()=>{
     const s=d.summary,options=[['',scope.serials?'当前筛选结果':'全部在线答卷'],...d.editions.map(e=>[e.id,tr(e.mode==='week'?'周报':'月报')+' · '+e.start+' – '+e.end])]
     root.innerHTML=`<div class="brHead"><h2>${raw(s.title)}</h2><div class="btns">
      <select id="brEdition" aria-label="报告范围">${optionsHTML(options,edition||'')}</select>
+     ${!team&&!edition&&!scope.serials?'<button id="liveScreen">数据大屏</button>':''}
      ${team?'<button id="brLink">复制看板链接</button>':''}
      ${d.manage?`<button id="brSettings">${icon('Settings',16)}自定义看板</button>`:''}
      ${d.canExport?`<button class="primary" id="brPdf">${icon('Download',16)}导出 PDF</button>`:''}</div></div>
      <p class="hint">${edition?'往期报告包含当期全部在线答卷，不受当前筛选影响。':'看板仅展示汇总数据，不含答卷原文。'}</p>
      ${timeline(s)}<div class="brGrid">${s.charts.map(chart).join('')}</div>`
+    const screen=root.querySelector('#liveScreen')
+    if(screen)screen.onclick=()=>monitor116.screen(scope.kind)
     const track=root.querySelector('.brTrack')
     if(track){
      const tip=track.querySelector('output')

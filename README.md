@@ -4,12 +4,12 @@
 
 <h1 align="center">云问卷 · Yunwenjuan</h1>
 
-<p align="center"><strong>面向个人与团队的自托管问卷与数据分析平台</strong></p>
-<p align="center">可视化设计 · 多渠道收集 · 交叉分析 · 团队协作 · Excel 与 PDF 导出</p>
+<p align="center"><strong>开源、自托管的问卷设计与数据分析平台</strong></p>
+<p align="center">可视化设计 · 多渠道收集 · 答卷复核 · 实时看板 · 团队协作</p>
 
 <p align="center">
-  <a href="LICENSE"><img alt="PolyForm Noncommercial 1.0.0" src="https://img.shields.io/badge/License-PolyForm%20Noncommercial-4764cf"></a>
-  <a href="CHANGELOG.md"><img alt="Version 1.15.0" src="https://img.shields.io/badge/Version-v1.15.0-269663"></a>
+  <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-4764cf"></a>
+  <a href="CHANGELOG.md"><img alt="Version 1.16.0" src="https://img.shields.io/badge/Version-v1.16.0-269663"></a>
   <img alt="Python 3.10+" src="https://img.shields.io/badge/Python-3.10%2B-3977ab">
   <img alt="SQLite 3" src="https://img.shields.io/badge/SQLite-3-07889b">
   <img alt="7 languages" src="https://img.shields.io/badge/Languages-7-805bc4">
@@ -17,6 +17,7 @@
 </p>
 
 <p align="center">
+  <a href="#本版亮点">本版亮点</a> ·
   <a href="#功能特性">功能特性</a> ·
   <a href="#界面预览">界面预览</a> ·
   <a href="#快速开始">快速开始</a> ·
@@ -32,9 +33,17 @@
 
 ---
 
-## 功能特性
+云问卷把问卷设计、收集和分析放在同一个工作台里。用一条 Python 命令就能启动，数据保存在自己的服务器上。无需安装 npm 包或单独部署数据库。
 
-从模板开始，或直接粘贴已有题目。问卷发布后，可以用不同链接跟踪渠道效果，把筛选后的结果分享给同事，也可以只开放汇总图表。
+## 本版亮点
+
+| 发布前 | 收集中 | 回收后 |
+| :--- | :--- | :--- |
+| **检查问卷** · 定位重复题目、过长选项和跳题冲突 | **跟踪进度** · 按渠道分享多语言链接，在大屏查看汇总变化 | **复核答卷** · 按异常信号筛选，逐份查看后再决定如何处理 |
+
+[查看完整更新日志](CHANGELOG.md) · [反馈问题](https://github.com/XYuumi/yunwenjuan/issues)
+
+## 功能特性
 
 | 场景 | 可以做什么 |
 | --- | --- |
@@ -50,13 +59,21 @@
 
 ## 界面预览
 
+### 数据大屏
+
+![云问卷数据大屏，左侧为最近 14 个收集日的回收趋势，右侧为当前题目的回答分布](docs/images/wall.png)
+
+<p align="center"><sub>每分钟更新汇总结果，可暂停刷新、切换题目。图中数据为演示样本。</sub></p>
+
+### 团队项目
+
 ![云问卷团队项目界面，展示问卷、成员、共享筛选和修订历史](docs/images/team.png)
 
 <p align="center"><sub>团队项目 · 使用虚构的项目、问卷和成员演示</sub></p>
 
 ## 快速开始
 
-准备 Python 3.10 或更高版本。应用运行只需 Python 标准库，浏览器资源已随仓库提供。
+安装 **Python 3.10+** 和 Git，在终端执行以下命令。若系统使用 `python3`，请相应替换最后一行的 `python`。
 
 ```sh
 git clone https://github.com/XYuumi/yunwenjuan.git
@@ -64,10 +81,12 @@ cd yunwenjuan
 python -B server.py
 ```
 
-打开 [本地首页](http://127.0.0.1:8765/) 注册普通账号，创建第一份问卷。Windows 用户也可双击 `启动网站.cmd`。
+1. 打开 [本地首页](http://127.0.0.1:8765/)，注册普通账号。Windows 用户也可以双击 `启动网站.cmd` 启动服务。
+2. 在模板中心选一份问卷，修改题目并预览，完成发布前检查后发布。
+3. 用另一个浏览器打开填写链接并提交，再回到工作台查看统计。局域网或公网访问请先完成[部署](#部署)。
 
 > [!TIP]
-> 全新安装可从空库启动，无需示例 Excel。首次运行会在数据目录生成管理员初始登录文件。请妥善保管并及时更改密码。
+> 全新安装可从空库启动，无需示例 Excel。管理员从 [独立入口](http://127.0.0.1:8765/admin) 登录。初始登录文件在首次启动时写入数据目录，默认位于 `private/`。请妥善保管并及时更改密码。
 
 ## 部署
 
@@ -83,7 +102,7 @@ python -B server.py
 yunwenjuan/
 ├── server.py                 HTTP 入口与路由
 ├── backend/
-│   ├── platform/             账号、运营、站点设置
+│   ├── platform/             账号、运营、站点设置与操作审计
 │   ├── surveys/              问卷设计、发布与填写
 │   ├── reporting/            统计、复核与工作簿
 │   ├── collaboration/        项目、授权与版本恢复
@@ -101,8 +120,21 @@ yunwenjuan/
 
 </details>
 
+## 开发与测试
+
+在仓库根目录执行以下检查。它们使用临时目录和测试账号，无需生产数据。
+
+```sh
+python -B tests/check_source.py
+python -B tests/standalone.py
+python -B tests/teams.py
+python -B tests/revisions.py
+```
+
+源码检查需要 Node.js。浏览器回归还需要 Playwright 与 Chromium，安装步骤和运行命令见 [CI 工作流](.github/workflows/source.yml)。提交问题时，请给出操作步骤、浏览器和版本号，截图中请遮盖个人信息。
+
 ## 许可
 
-本项目源码公开，采用 [PolyForm Noncommercial 1.0.0](LICENSE)。可按许可条款用于非商业目的。**商业用途请事先另行取得授权。** 如需咨询，请通过 [GitHub Issues](https://github.com/XYuumi/yunwenjuan/issues) 留下用途概述，请勿公开个人信息或客户数据。
+自 **v1.16.0** 起，云问卷采用 [MIT 许可证](LICENSE)。允许商用、修改、闭源集成和再分发。分发软件副本或其实质性部分时，请保留版权与许可声明。历史版本请参阅对应标签中的许可证。
 
 [Lucide](licenses/Lucide-LICENSE.txt)、[二维码组件](licenses/QR-LICENSE.txt) 和 [Flatpickr](public/vendor/flatpickr.js) 分别保留原有许可。

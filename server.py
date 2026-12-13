@@ -1,6 +1,8 @@
 from backend.platform.assets import PATHS as ASSETS, TYPES as PUBLIC_TYPES
 from backend.reporting import stats
 import sys
+import gzip
+from functools import lru_cache
 from backend.platform import experience
 from backend.surveys import locales, collection, bank, responses
 from backend.platform import identity, operations
@@ -129,6 +131,26 @@ def stamp(db, kind, started):
     secret=db.execute('SELECT secret FROM config').fetchone()[0]
     return hmac.new(secret.encode(),(kind+started).encode(),'sha256').hexdigest()
 
+@lru_cache(maxsize=256)
+def static_bytes(name, mtime, size, compressed):
+    data = ASSETS[name].read_bytes()
+    return gzip.compress(data, compresslevel=5, mtime=0) if compressed else data
+
+
+def accepts_gzip(header):
+    for token in header.lower().split(','):
+        encoding, _, weight = token.strip().partition(';')
+        if encoding.strip() == 'gzip':
+            if not weight:
+                return True
+            key, _, value = weight.strip().partition('=')
+            try:
+                return key.strip() == 'q' and 0 < float(value) <= 1
+            except ValueError:
+                return False
+    return False
+
+
 class Handler(BaseHTTPRequestHandler):
     def setup(self):
         super().setup()
@@ -149,7 +171,14 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(status)
         self.send_header('Content-Type',mime+('' if filename else '; charset=utf-8'))
         self.send_header('Content-Length',str(len(data)))
-        self.send_header('Cache-Control','no-store')
+        if mime in PUBLIC_TYPES.values() and status==200 and getattr(self,'static_response',None):
+            cache, compressed = self.static_response
+            self.send_header('Cache-Control',cache)
+            self.send_header('Vary','Accept-Encoding')
+            if compressed:
+                self.send_header('Content-Encoding','gzip')
+        else:
+            self.send_header('Cache-Control','no-store')
         self.send_header('X-Content-Type-Options','nosniff')
         self.send_header('Referrer-Policy','same-origin')
         self.send_header('Content-Security-Policy',"default-src 'self'; img-src 'self' data: blob:; script-src 'self' https://res.wx.qq.com; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
@@ -169,6 +198,7 @@ class Handler(BaseHTTPRequestHandler):
             LIMITS[key].append(t)
 
     def dispatch(self):
+        self.static_response=None
         path=urlsplit(self.path).path
         post=self.command=='POST'
         body={}
@@ -186,7 +216,12 @@ class Handler(BaseHTTPRequestHandler):
                 page=distribute.metadata(db,path,page,site_config.read(db))
                 return self.reply(page,mime='text/html')
         elif path[1:] in PUBLIC_TYPES:
-            return self.reply(ASSETS[path[1:]].read_bytes(),mime=PUBLIC_TYPES[path[1:]])
+            name=path[1:]
+            info=ASSETS[name].stat()
+            compressed=info.st_size>=1024 and accepts_gzip(self.headers.get('Accept-Encoding',''))
+            versioned=urlsplit(self.path).query=='v='+experience.VERSION
+            self.static_response=('public, max-age=31536000, immutable' if versioned else 'no-cache',compressed)
+            return self.reply(static_bytes(name,info.st_mtime_ns,info.st_size,compressed),mime=PUBLIC_TYPES[name])
         platform=path.startswith('/api/platform/')
         if platform:
             path=path.replace('/api/platform/','/api/',1)
@@ -362,7 +397,8 @@ class Handler(BaseHTTPRequestHandler):
                     if not admin and owner!=user and k!=wanted and not db.execute('SELECT 1 FROM requests WHERE kind=? AND name=?',(k,user)).fetchone():
                         continue
                     state=db.execute('SELECT state,level FROM requests WHERE kind=? AND name=? ORDER BY id DESC LIMIT 1',(k,user)).fetchone()
-                    title=json.loads(schema)['title'] if schema else ('迪庆州游客调查问卷' if k=='tourist' else '迪庆州住宿经营者调查问卷')
+                    definition=json.loads(schema) if schema else SCHEMA[k]
+                    title=definition['title'] if schema else ('迪庆州游客调查问卷' if k=='tourist' else '迪庆州住宿经营者调查问卷')
                     access=rights(db,user,k)
                     num=db.execute('SELECT count(*) FROM answers WHERE kind=?',(k,)).fetchone()[0]
                     f=forms[k]=dict(title=title,owner=owns(db,user,k),deadline=end,access=access,request=dict(state) if state else None,
@@ -376,7 +412,7 @@ class Handler(BaseHTTPRequestHandler):
                     if access:
                         migrated=history_import.online_count(db,k) if k in META else 0
                         f.update(author=owner or 'admin',online=num,migrated=migrated,original=META[k][2]-migrated if k in META else 0,
-                                 total=(json.loads(schema) if schema else SCHEMA[k])['total'],created=created or '',quota=quota or 0)
+                                 total=definition['total'],created=created or '',quota=quota or 0)
 
                 return self.reply(dict(user=user,loginHint=identity.login_hint(db,user),teamUnread=teams.unread(db,user),forms=forms,preferences=experience.prefs(db,user),ops=operations.session(db,user,admin),studio=studio.summary(db,user,admin) if user and not admin else {},now=now().isoformat(),admin=admin,site=site_config.read(db)))
             if path=='/api/guards' and post:

@@ -179,7 +179,7 @@ function reviewSignals(data,questions){
   groups.set(key,(groups.get(key)||0)+1)
   return key
  })
- return keys.map((key,i)=>{
+ const signals=keys.map((key,i)=>{
   const d=data.details[i],issues=[],limit=Math.min(60,Math.max(5,2*questions.length))
   if(d?.[3]!=null){
    if(d[3]<limit)issues.push('用时不足 '+limit+' 秒')
@@ -189,6 +189,8 @@ function reviewSignals(data,questions){
   if(d?.[0]&&ips.get(d[0])>1)issues.push('同一 IP '+ips.get(d[0])+' 份')
   return issues
  })
+ monitor116.detect(data,questions,signals)
+ return signals
 }
 function saveBlob(blob,name){
  const link=document.createElement('a')
@@ -613,7 +615,7 @@ function report(detail,{data,source:group}){
  work().innerHTML=heading(headingText,`${f.owner&&!session.admin?`<button id="alertOpen">${icon('Bell',16)}收集提醒</button>`:''}<button id="reload" title="刷新">${icon('RefreshCw',16)}</button>${reportManager(f)?`<button class="soft" id="shareReport">${icon('Share2',16)}分享统计</button>`:''}${canExport?exportControls():exportRequestClosed(f)?'':`<button id="upgrade" ${f.request?.state==='pending'?'disabled':''}>${f.request?.state==='pending'?'导出权限审核中':'申请导出权限'}</button>`}`)+`<div class="box reportHeader"><div class="spread reportTools">
  <select id="surveySelect" aria-label="选择问卷">${reportOptions(kinds.map(k=>[k,session.forms[k].title]),key)}</select>
  ${preset(key)&&f.original?`<div class="pills"><button data-source="online">在线新增</button><button data-source="original">原始问卷</button></div>`:`<span class="reportSource112">${L('在线答卷','Online responses','オンライン回答')}</span>`}</div><div id="totals"></div></div>
- <div class="tabs">${[['stats','逐题统计'],...(group==='online'&&reportManager(f)?[['board','数据看板'],['audience','样本分析']]:[]),['cross','交叉分析'],['compare','日期对比'],['records','答卷明细'],...(f.owner?[['channels','渠道转化']]:[])].map(([id,name])=>`<button data-tab="${id}">${name}</button>`).join('')}</div>
+ <div class="tabs">${[['stats','逐题统计'],...(group==='online'&&reportManager(f)?[['board','数据看板'],['audience','样本分析']]:[]),...(group==='online'&&f.owner?[['quality','答卷复核']]:[]),['cross','交叉分析'],['compare','日期对比'],['records','答卷明细'],...(f.owner?[['channels','渠道转化']]:[])].map(([id,name])=>`<button data-tab="${id}">${name}</button>`).join('')}</div>
  <div id="criteria"></div><div id="reportBody"></div>`
  if($('#alertOpen'))$('#alertOpen').onclick=e=>projects115.alerts(key,e.currentTarget)
  $('#reload').onclick=()=>refreshView()
@@ -652,12 +654,13 @@ function report(detail,{data,source:group}){
  const docs=data.rows.map((r,i)=>[...r,...(data.details[i]||[]),data.extra[i]].join(' ').toLowerCase())
  const fields=['keyword','groupBy','pick','from','until','channel','review','duration','compareFrom','compareTo']
  if(['board','audience'].includes(tab)&&(group!=='online'||!reportManager(f)))tab='stats'
+ if(tab==='quality'&&(group!=='online'||!f.owner))tab='stats'
  if(tab==='channels'&&!channels.length)tab='stats'
  const dateControls=(a,b,label)=>`<div class="dateBox"><input type="date" id="${a}" aria-label="${label}起始日期">至<input type="date" id="${b}" aria-label="${label}截止日期"></div>`
  $('#criteria').innerHTML=`<div class="box insFilter">
  <div class="filters reportFilters">${searchBox('搜索编号、回答或日期')}<select id="groupBy" aria-label="筛选题目">${reportOptions([['','按题目筛选'],...choiceQuestions.map(q=>[q.id,'Q'+q.id+' '+q.title+(q.kind==='rank'?' · #1':'')])])}</select><select id="pick" aria-label="选项" hidden></select>
  ${channels.length?`<select id="channel" aria-label="渠道">${reportOptions([['','全部渠道'],...channels.map(c=>[c.id||'none',c.name,!c.id])])}</select>`:''}
- ${f.owner?`<select id="review" aria-label="复核状态">${optionsHTML([['','全部复核状态'],['auto','有复核提示 ('+signals.filter(x=>x.length).length+')'],['todo','有提示且未处理'],...Object.entries(reviewStates),['untouched','未标记']])}</select>`:''}
+ ${f.owner?`<select id="review" aria-label="复核状态">${optionsHTML([['','全部复核状态'],['auto','有复核提示 ('+signals.filter(x=>x.length).length+')'],['todo','有提示且未处理'],...monitor116.filters,...Object.entries(reviewStates),['untouched','未标记']])}</select>`:''}
  ${group==='online'&&reportManager(f)?`<select id="duration" aria-label="填写时长">${optionsHTML([['','全部时长'],...projects115.buckets])}</select>`:''}
  <div class="insRange"><b id="labelA">提交日期</b>${dateControls('from','until','提交')}</div>
  <div class="insRange" id="periodB"><b>B 组</b>${dateControls('compareFrom','compareTo','对比')}</div></div>
@@ -774,7 +777,7 @@ function report(detail,{data,source:group}){
   const filterQuestion=choiceQuestions.find(q=>String(q.id)===v.groupBy)
   const subset=answers.map((_,i)=>i).filter(i=>{
    const state=reviews[i+1]?.at(-1)?.state
-   const matchReview=!v.review||(v.review==='auto'?signals[i].length:v.review==='todo'?signals[i].length&&!state:v.review==='untouched'?!state:state===v.review)
+   const matchReview=!v.review||(v.review.startsWith('signal:')?monitor116.matches(signals[i],v.review):v.review==='auto'?signals[i].length:v.review==='todo'?signals[i].length&&!state:v.review==='untouched'?!state:state===v.review)
    return (!v.duration||projects115.bucket(data.details[i]?.[3])===v.duration)&&matchReview&&analytics.accepts(answers[i])&&(!v.channel||(channelIds[i]||'none')===v.channel)&&(!v.groupBy||!v.pick||includesValue(filterQuestion?.kind==='rank'?answers[i][v.groupBy]?.[0]:answers[i][v.groupBy],v.pick))&&docs[i].includes(x)
   })
   const range=(start,end)=>subset.filter(i=>(!start||dates[i]>=start)&&(!end||dates[i]<=end))
@@ -803,6 +806,11 @@ function report(detail,{data,source:group}){
    return briefsUI.mount(panel,{kind:key,...(ids.length<answers.length?{serials:ids.map(i=>i+1)}:{})})
   }
   if(!ids.length){target.innerHTML=empty(answers.length?'未找到匹配的答卷':'暂未收到答卷');return}
+  if(tab==='quality')return monitor116.quality(target,ids,signals,reviews,value=>{
+   recordState.selected=null
+   $('#review').value=value
+   switchTab('records')
+  })
   if(tab==='audience')return projects115.audience(target,ids,answers,questions,data.details,audienceState)
   if(tab==='records')return records(key,data,ids,{signals,endpoint,state:recordState})
   if(tab==='cross')return analytics.cross(filtered)

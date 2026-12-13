@@ -10,7 +10,7 @@ tracked = subprocess.check_output(["git", "ls-files", "-z"], cwd=root).decode().
 for name in filter(None, tracked):
     if not re.fullmatch(
         r"(?:(?:server|launch)\.py|backend/(?:[a-z]+/)?[\w-]+\.py|public/(?:[a-z0-9]+/){1,2}[\w-]+\.(?:css|js|svg)|public/(?:index\.html|questions\.json)"
-        r"|tests/[\w-]+\.(?:py|cjs)|docs/[\w.\-]+\.md|docs/images/team\.png|\.github/workflows/source\.yml"
+        r"|tests/[\w-]+\.(?:py|cjs)|docs/[\w.\-]+\.md|docs/images/(?:team|wall)\.png|\.github/workflows/source\.yml"
         r"|LICENSE|CHANGELOG\.md|README\.md|\.gitignore|\.gitattributes|启动网站\.cmd|licenses/(?:Lucide|QR)-LICENSE\.txt|backend/audio/digits(?:-en)?\.bin)",
         name,
     ):
@@ -40,4 +40,7 @@ readme = (root / "README.md").read_text("utf-8")
 for path in re.findall(r'(?:href="|src="|\]\()([^")]+)', readme):
     if not path.startswith(("#", "https://", "http://")) and path.split("#")[0] not in tracked:
         raise SystemExit(f"Missing README link: {path}")
+license_text = (root / "LICENSE").read_text("utf-8")
+assert license_text.startswith("MIT License\n") and "MIT 许可证" in readme
+assert "PolyForm" not in readme
 print("PASS source checks, static assets, README links and survey schemas")

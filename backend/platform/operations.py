@@ -5,12 +5,55 @@ from contextlib import closing
 from pathlib import Path
 from backend.surveys.models import check
 TZ=timezone(timedelta(hours=8))
+def journal(db, body, user, post):
+    page=body.get('page',1)
+    check(type(page)==int and 1<=page<=100000)
+    filters=[body.get(k,'') for k in ('q','actor','event','day','endDay')]
+    check(all(type(v) is str and len(v)<=120 for v in filters))
+    query,actor,event,start,end=(v.strip() for v in filters)
+    for day in (start,end):
+        if day:
+            try:
+                check(datetime.strptime(day,'%Y-%m-%d').strftime('%Y-%m-%d')==day)
+            except ValueError:
+                check(False,'日期无效')
+    check(not (start and end) or start<=end,'结束日期不能早于开始日期')
+    sql=' FROM journal WHERE 1=1'
+    args=[]
+    if query:
+        sql+=" AND instr(lower(actor||' '||event||' '||target||' '||detail),lower(?))>0"
+        args.append(query)
+    for field, value in [('actor=?',actor),('event=?',event),('created>=?',start)]:
+        if value:
+            sql+=' AND '+field
+            args.append(value)
+    if end or start:
+        sql+=' AND created<=?'
+        args.append((end or start)+' 23:59:59')
+    count=db.execute('SELECT count(*)'+sql,args).fetchone()[0]
+    if body.get('export'):
+        import csv, io
+        check(post and body['export'] is True)
+        check(count<=5000,'最多导出 5000 条，请缩小范围')
+        stream=io.StringIO()
+        writer=csv.writer(stream)
+        writer.writerow(['时间','操作人','操作类型','对象'])
+        for row in db.execute('SELECT created,actor,event,target'+sql+' ORDER BY id DESC LIMIT 5000',args):
+            writer.writerow(["'"+v if v and v.lstrip().startswith(('=','+','-','@')) else v for v in row])
+        log(db,user,'导出操作日志',detail=str(count))
+        return dict(csv=stream.getvalue(),count=count)
+    rows=db.execute('SELECT *'+sql+' ORDER BY id DESC LIMIT 20 OFFSET ?',args+[(page-1)*20])
+    events=db.execute('SELECT DISTINCT event FROM journal ORDER BY event')
+    return dict(count=count, rows=[dict(r) for r in rows], events=[r[0] for r in events])
+
+
 def date():
     return datetime.now(TZ).strftime('%Y-%m-%d %H:%M:%S')
 
 def init(db):
     db.executescript("""
     CREATE TABLE IF NOT EXISTS journal(id INTEGER PRIMARY KEY,actor TEXT,event TEXT,target TEXT,detail TEXT,created TEXT);
+    CREATE INDEX IF NOT EXISTS journal_event ON journal(event,id);
     CREATE INDEX IF NOT EXISTS journal_date ON journal(created);
     CREATE TABLE IF NOT EXISTS prefs(id INTEGER PRIMARY KEY,register_ok INTEGER,always_on INTEGER,notice TEXT);
     INSERT OR IGNORE INTO prefs VALUES(1,1,0,'');
@@ -124,14 +167,7 @@ def handle(h,db,path,b,user,admin,post,key,root,owns):
             else: db.execute('DELETE FROM branding')
             log(db,user,'更新站点图标')
         elif action=='journal':
-            page=b.get('page',1)
-            q=b.get('q','').strip()
-            day=b.get('day','')
-            check(type(page)==int and 1<=page<=100000 and len(q)<=80 and len(day)<=10)
-            sql=" FROM journal WHERE instr(lower(actor||' '||event||' '||target||' '||detail),lower(?))>0 AND created LIKE ?"
-            args=(q,day+'%')
-            result=dict(count=db.execute('SELECT count(*)'+sql,args).fetchone()[0],
-                        rows=[dict(r) for r in db.execute('SELECT *'+sql+' ORDER BY id DESC LIMIT 20 OFFSET ?',args+((page-1)*20,))])
+            result=journal(db,b,user,post)
         elif action=='cases':
             if post:
                 note=b.get('note','').strip()

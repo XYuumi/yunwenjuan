@@ -73,6 +73,7 @@ def handle(h,db,path,body,user,admin,post):
                       reached=CASE WHEN goal=excluded.goal THEN reached ELSE 0 END,
                       version=version+1""",(kind,goal,hours))
         evaluate(db,kind)
+        operations.log(db,user,'更新收集提醒',kind)
     row=db.execute('''SELECT goal,hours,version FROM collection_alerts WHERE kind=?''',(kind,)).fetchone()
     end=db.execute('SELECT deadline FROM forms WHERE kind=?',(kind,)).fetchone()[0]
     total=db.execute('SELECT count(*) FROM answers WHERE kind=?',(kind,)).fetchone()[0]

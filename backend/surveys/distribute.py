@@ -288,7 +288,9 @@ def handle(h, db, path, body, user, admin, post):
         check(db.execute('SELECT 1 FROM forms WHERE kind=?', (kind,)).fetchone(), '问卷不存在', 404)
         if post:
             h.rate('distribution', 40)
+            from backend.platform import operations
             update(db, kind, body)
+            operations.log(db,user,'新增渠道' if body['action']=='channel' else '更新分享卡片',kind)
             db.commit()
         data = public_info(db, kind)
         channels = [dict(id=i, name=name) for i, name in db.execute(

@@ -159,13 +159,21 @@ def handle(h,db,path,body,user,admin,post):
     check(post,'请使用 POST',405)
     check(user,'请先登录',401)
     action,kind,pid = body.get('action'),body.get('kind'),body.get('project')
-    check(action in ('read','configure','pdf') and type(kind) is str)
+    check(action in ('read','configure','pdf','screen') and type(kind) is str)
     h.rate('briefs',100)
-    db.execute('BEGIN' if action=='read' else 'BEGIN IMMEDIATE')
+    db.execute('BEGIN' if action in ('read','screen') else 'BEGIN IMMEDIATE')
     check(db.execute('SELECT 1 FROM forms WHERE kind=?',(kind,)).fetchone() and not studio.trashed(db,kind),'问卷不存在',404)
     owner = operations.owner(db,kind)
     check(admin or teams.enabled(db,user),'无权访问此项目',403)
     personal = pid is None and (user==owner or admin)
+    if action=='screen':
+        check(personal,'仅发布者可查看',403)
+        schema = teams.definition(db,kind)
+        pins = settings(db,kind,questions(schema))['pins']
+        summary = summarize(db,kind,schema,pins)
+        db.commit()
+        h.reply(dict(summary=summary))
+        return True
     can_export = personal
     if not personal:
         check(pid is not None and not admin,'无权访问此项目',403)

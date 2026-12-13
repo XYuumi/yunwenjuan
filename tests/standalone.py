@@ -35,6 +35,18 @@ with TemporaryDirectory() as folder:
         try:
             assert experience.VERSION.encode() in get("")
             assert json.loads(get("api/session"))["forms"] == {}
+            from urllib.request import Request
+            import gzip
+            for path, cache in [("", "no-store"), ("api/session", "no-store"), ("app.js", "no-cache"),
+                                ("app.js?v=old", "no-cache"), ("app.js?v="+experience.VERSION, "immutable")]:
+                for enc in ("gzip", "gzip;q=0"):
+                    req = Request(f"http://127.0.0.1:{httpd.server_port}/{path}",headers={"Accept-Encoding":enc})
+                    with opener.open(req,timeout=5) as res:
+                        assert cache in res.headers['Cache-Control']
+                        zipped = res.headers.get('Content-Encoding')=='gzip'
+                        assert zipped == (path.startswith("app.js") and enc=="gzip")
+                        if zipped:
+                            assert gzip.decompress(res.read())==server.ASSETS["app.js"].read_bytes()
             for name, source in server.ASSETS.items():
                 assert get(name) == source.read_bytes(), name
         finally:

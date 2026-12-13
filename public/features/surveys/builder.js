@@ -159,7 +159,7 @@ async function builder(def){
  work().innerHTML=heading(edit?'编辑问卷':'创建问卷',`<button id="preview">${icon('Eye',16)}预览</button><button class="primary" id="publish">${icon('Send',16)}${edit?'保存修改':'发布问卷'}</button>`)+`<div class="designer">
  <div class="box palette"><div class="spread"><h3>添加题目</h3><button class="soft" id="bulkOpen">${icon('FileText',15)}批量录题</button></div><button id="openBank" class="wide soft">${icon("BookMarked",17)}常用题库</button><div class="typeGrid">${Object.entries(toolset).map(([kind,ic])=>`<button data-type="${kind}">${icon(ic,17)}${types[kind]}</button>`).join('')}</div><h4>问卷主题</h4><div class="btns">${['blue','green','purple','orange'].map((theme,i)=>`<button data-color="${theme}" aria-label="${['蓝色','青色','紫色','橘色'][i]}" style="background:${tint([0,1,3,2][i])}">${icon('Check',16)}</button>`).join('')}</div></div>
  <div class="canvas"><div class="box docHead"><div class="spread"><div class="draftMeta"><small id="saveState" role="status">${draft?'已恢复云端草稿':'编辑后自动保存至云端'}</small><button class="link" id="retryDraft" hidden>${icon('RefreshCw',14)}重试保存</button><small id="savedAt" hidden><span>上次自动保存</span> <time></time></small></div><button id="discard" class="link">清除草稿</button></div><input id="docTitle" placeholder="请输入问卷标题" value="${esc(model.title)}" maxlength="64"><textarea id="intro" maxlength="800" placeholder="问卷说明（选填）">${esc(model.intro)}</textarea></div>
- <div class="tools115"><button id="skinOpen">${icon('Image',16)}主题设计</button><button id="logicOpen">${icon('ListFilter',16)}逻辑编辑器</button></div><div id="editList"></div><button id="more" class="wide">${icon('Plus')}继续添加题目</button></div>
+ <div class="tools115"><button id="skinOpen">${icon('Image',16)}主题设计</button><button id="check116" type="button">${icon("Check",16)}发布检查</button><button id="logicOpen">${icon('ListFilter',16)}逻辑编辑器</button></div><div id="editList"></div><button id="more" class="wide">${icon('Plus')}继续添加题目</button></div>
  <div class="box studioProps"><h3>问卷属性</h3><div class="btns"><button id="undo">撤销</button><button id="redo">重做</button></div>
  <p id="studioCount"></p><small id="pageCount"></small><div class="btns"><button id="allReq">全部必答</button><button id="allOpt">全部选填</button></div>
  <div class="draftRules"><label for="draftMode">填写规则</label>
@@ -371,6 +371,7 @@ C. 其他
   update();input.focus()
  }
  $('#skinOpen').onclick=()=>design115.theme(model,()=>{theme();save()})
+ $('#check116').onclick=()=>quality116.open(items)
  $('#logicOpen').onclick=()=>design115.logic(items,()=>{render();save()})
  function theme(){
   const head=$('.docHead')
@@ -515,13 +516,14 @@ C. 其他
   const f=revision?.settings||session.forms[edit]||{}
   const checks=[[items.length,L('道题','questions','問')],[items.filter(q=>q.required!==false).length,L('必答','required','必須')],[items.reduce((n,q)=>n+!!q.source+!!q.jumpTo,0),L('条显示条件','display rules','表示条件')]]
   popup('发布前确认',`<div class="publish112"><b data-raw>${esc(model.title)}</b><div>${checks.map(([n,label])=>`<span>${icon('Check',15)}${n} ${label}</span>`).join('')}</div></div>
-  <form id="publishForm">
+  ${quality116.list(items)}<form id="publishForm">
    ${revision?.shared?'<p class="hint">仅发布问卷内容，收集设置由所有者管理。</p>':`
    ${typeof scheduleFields==='function'?scheduleFields({...f,responseMode:model.responseMode,responseIdentity:model.responseIdentity,allowResume:model.allowResume}):''}
    <label>截止时间（北京时间，留空不限）<input type="datetime-local" name="deadline" value="${esc(f.deadline||'')}"></label>
    <label>在线答卷上限（0 表示不限）<input type="number" name="quota" min="0" max="1000000" value="${f.quota||0}" required></label>`}
    <button class="primary wide" id="commitPublish">${edit?'确认保存修改':'确认发布'}</button>
   </form>`)
+  quality116.bind(items)
   const publishForm=$('#publishForm')
   const mode=publishForm.elements.responseMode,resume=publishForm.elements.allowResume
   const identity=publishForm.elements.responseIdentity

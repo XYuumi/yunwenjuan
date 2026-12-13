@@ -54,3 +54,4 @@ backend/**
 *.pyc
 
 !docs/images/team.png
+!docs/images/wall.png

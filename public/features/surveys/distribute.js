@@ -62,6 +62,8 @@ function shareLinks(title,summary){
  <div><canvas aria-label="填写二维码" id="dsCode"></canvas><a class="link" download="问卷二维码.png" id="dsSaveQR">保存二维码</a></div>
  <div><canvas aria-label="邀请海报" id="dsPoster"></canvas><a class="link" download="问卷邀请.png" id="dsSavePoster">下载海报</a></div>
  </div><input aria-label="填写链接" id="dsUrl" readonly><button type="button" class="primary wide" id="copyForm">${icon('Link2')}复制填写链接</button>
+ <div class="share116"><button type="button" id="dsInvite">复制邀请语</button><button type="button" id="dsNative" hidden>系统分享</button><button type="button" id="dsLarge" aria-expanded="false">长按保存海报</button></div>
+ <textarea id="dsManual" aria-label="邀请语" readonly hidden></textarea><img id="dsImage" alt="邀请海报" hidden>
  ${local&&!site.domain?'<p>当前链接仅供本机访问，跨设备填写需使用已部署的域名。</p>':''}`
 }
 function bindShareLinks(path,card){
@@ -69,6 +71,24 @@ function bindShareLinks(path,card){
  $('#dsUrl').value=url
  $('#dsUrl').onclick=e=>e.target.select()
  $('#copyForm').onclick=()=>copyLink(path)
+ const invite=[card.title,card.summary,url].filter(Boolean).join('\n')
+ const manual=$('#dsManual'),image=$('#dsImage'),large=$('#dsLarge'),native=$('#dsNative')
+ manual.hidden=image.hidden=true
+ large.setAttribute('aria-expanded','false')
+ $('#dsInvite').onclick=async()=>{
+  try{await navigator.clipboard.writeText(invite);toast('已复制')}
+  catch{manual.value=invite;manual.hidden=false;manual.select()}
+ }
+ native.hidden=!navigator.share
+ native.onclick=async()=>{
+  try{await navigator.share({title:card.title,text:card.summary||card.title,url})}
+  catch(e){if(e.name!=='AbortError')$('#dsInvite')?.click()}
+ }
+ large.onclick=()=>{
+  image.hidden=!image.hidden
+  large.setAttribute('aria-expanded',String(!image.hidden))
+  if(!image.hidden){image.src=$('#dsSavePoster').href;image.scrollIntoView({block:'nearest'})}
+ }
  shareCode(qr,url)
  $('#dsSaveQR').href=qr.toDataURL()
  poster.redraw=()=>{
@@ -76,12 +96,16 @@ function bindShareLinks(path,card){
   $('#dsSaveQR').download=L('问卷二维码.png','survey-qr.png','回答用QRコード.png')
   $('#dsSavePoster').download=L('问卷邀请.png','survey-invitation.png','アンケートのお願い.png')
   $('#dsSavePoster').href=poster.toDataURL()
+  if(!image.hidden)image.src=$('#dsSavePoster').href
  }
  poster.redraw()
 }
 window.addEventListener('languagechange',()=>$('#dsPoster')?.redraw?.())
-function shareRoute(kind,channel){
- return '/'+kind+(channel?'?ch='+encodeURIComponent(channel):'')
+function shareRoute(kind,channel,lang){
+ const query=new URLSearchParams()
+ if(channel)query.set('ch',channel)
+ if(lang==='original'||Object.prototype.hasOwnProperty.call(interfaceLanguages,lang))query.set('lang',lang)
+ return '/'+kind+(query.toString()?'?'+query:'')
 }
 async function shareSurvey(k){
  let card
@@ -91,6 +115,7 @@ async function shareSurvey(k){
  <h3 data-raw>${titles[k]}</h3>
  ${card.available?'':'<p class="hint">当前未开放，打开链接只能看到状态说明。</p>'}
  <label>发放渠道<select id="dsChoice"></select></label>
+ <label>问卷语言<select id="dsLanguage">${optionsHTML([['','跟随界面'],['original','原文'],...Object.entries(interfaceLanguages)],'')}</select></label>
  <form id="dsNew"><input id="dsName" aria-label="新渠道名称" maxlength="32" placeholder="如班级群、线下展台" required><button type="submit">新增渠道</button></form>
  ${shareLinks()}
  <p class="hint">选择渠道后，链接和二维码同步更新。在数据报表中可查看各渠道的打开、开始与提交次数。</p>
@@ -116,7 +141,8 @@ async function shareSurvey(k){
  })
  function channels(selected){
   select.innerHTML=optionsHTML([['','默认链接（未区分）']],selected)+editorRawOptions(card.channels.map(x=>[x.id,x.name]),selected)
-  select.onchange=()=>bindShareLinks(shareRoute(k,select.value),card)
+  const lang=$('#dsLanguage')
+  lang.onchange=select.onchange=()=>bindShareLinks(shareRoute(k,select.value,lang.value),card)
   select.onchange()
  }
  channels('')
@@ -187,7 +213,10 @@ const inWeChat=/MicroMessenger/i.test(navigator.userAgent)
 let wechatLibrary
 async function configureWeChat(card,channel){
  if(!inWeChat||!card.wxEnabled)return
- const current=location.href.split('#')[0]
+ const current=location.href.split('#')[0],form=$('#survey')
+ const stillHere=()=>form?.isConnected&&!card.hideShare&&location.href.split('#')[0]===current
+ const failed=()=>{if(stillHere()&&$('#dsWechat'))$('#dsWechat').textContent='微信卡片暂不可用，可复制填写链接或保存二维码。'}
+ const timer=setTimeout(failed,10000)
  try{
   if(!wechatLibrary)wechatLibrary=new Promise((resolve,reject)=>{
    const script=document.createElement('script')
@@ -197,23 +226,29 @@ async function configureWeChat(card,channel){
    document.head.append(script)
   })
   const [wx,config]=await Promise.all([wechatLibrary,api('wx-config/'+page,{url:current})])
-  const stillHere=()=>!card.hideShare&&$('#survey')&&location.href.split('#')[0]===current
   if(!stillHere())return
-  const failed=()=>{if(stillHere()&&$('#dsWechat'))$('#dsWechat').textContent='微信卡片暂不可用，可复制填写链接或保存二维码。'}
-  wx.error(failed)
-  wx.ready(()=>{
+  wx.error(()=>{clearTimeout(timer);failed()})
+  const refresh=()=>{
    if(!stillHere())return
-   const common={link:publicOrigin()+shareRoute(page,channel)+(params.get('lang')?(channel?'&':'?')+'lang='+encodeURIComponent(params.get('lang')):''),imgUrl:publicOrigin()+card.cover,fail:failed}
+   const common={link:publicOrigin()+shareRoute(page,channel,card.shareLanguage),imgUrl:publicOrigin()+card.cover,fail:failed}
    try{
     wx.updateAppMessageShareData({...common,title:card.title,desc:card.summary})
     wx.updateTimelineShareData({...common,title:card.timeline})
    }catch{failed()}
+  }
+  card.refreshShare=null
+  wx.ready(()=>{
+   clearTimeout(timer)
+   if(stillHere()){
+    if($('#dsWechat'))$('#dsWechat').textContent='可使用微信右上角菜单分享问卷。'
+    card.refreshShare=refresh;refresh()
+   }
   })
   wx.config({...config,debug:false,jsApiList:['updateAppMessageShareData','updateTimelineShareData']})
- }catch{if($('#dsWechat'))$('#dsWechat').textContent=L('微信卡片暂不可用，可复制填写链接或保存二维码。','Share by link or QR code.','リンクまたはQRコードで共有してください。')}
+ }catch{clearTimeout(timer);failed()}
 }
 function respondentShare(card,channel,lang){
  popup('分享填写链接',(inWeChat?'<p>请使用微信右上角菜单转发，或保存下方二维码。</p>':'')+shareLinks())
  modal.className='ds-modal'
- bindShareLinks(shareRoute(page,channel)+(lang?(channel?'&':'?')+'lang='+encodeURIComponent(lang):''),card)
+ bindShareLinks(shareRoute(page,channel,lang),card)
 }

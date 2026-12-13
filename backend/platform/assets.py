@@ -7,10 +7,10 @@ BUNDLES = {
     "core": """app calendar experience112 navigation112 night preferences select style ui""",
     "assets": """design.svg icons.svg logo.svg""",
     "vendor": """flatpickr qr""",
-    "i18n": """admin-en admin-ja editor-en editor-ja extra interface-i18n languages locales portal-en portal-ja report-en report-ja""",
-    "features/surveys": """builder builder111 design115 collection distribute fill fill111 fill-guard studio""",
+    "i18n": """release116 admin-en admin-ja editor-en editor-ja extra interface-i18n languages locales portal-en portal-ja report-en report-ja""",
+    "features/surveys": """builder builder111 quality116 design115 collection distribute fill fill111 fill-guard studio""",
     "features/portal": """demo gallery guard site template-forms updates""",
-    "features/reporting": """analysis111 briefs brief-pdf export112 insights report stats""",
+    "features/reporting": """analysis111 monitor116 briefs brief-pdf export112 insights report stats""",
     "features/workspace": """access console permissions workspace""",
     "features/collaboration": """revisions teams projects115""",
 }

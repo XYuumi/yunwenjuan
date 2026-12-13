@@ -139,6 +139,10 @@ def run(db):
     from datetime import date
     assert briefs.period(date(2024,3,1),'month')==(date(2024,1,1),date(2024,2,1),date(2024,3,1))
     assert briefs.period(date(2026,3,9),'week')[1]==date(2026,3,2)
+    request('','brief:screen',401,kind=KIND)
+    request('analyst','brief:screen',403,**report)
+    wall=request('owner','brief:screen',kind=KIND)
+    assert set(wall)=={'summary'} and set(wall['summary'])=={'total','title','days','charts'}
     request('','brief:read',401,kind=KIND)
     request('viewer','brief:read',403,**report)
     request('analyst','brief:pdf',403,**report)

@@ -116,6 +116,39 @@ with tempfile.TemporaryDirectory() as folder:
   await guest.goto(memberUrl)
   await owner.goto(base+'/mine?view=results&q=q0123456789abcdef&tab=board')
   await owner.waitForSelector('#brSettings')
+  await owner.click('#liveScreen')
+  await owner.waitForSelector('#wallData strong')
+  assert.equal(await owner.innerText('#wallData strong'),'2')
+  assert(!/192\.0\.2|Sample text/.test(await owner.innerText('#wallData')))
+  await owner.click('#wallAuto')
+  assert.equal(await owner.getAttribute('#wallAuto','aria-pressed'),'false')
+  if(process.env.DESIGN_SHOTS){
+   const counts=[22,34,28,45,63,48,56,74,68,79,62,88,93,81]
+   const total=counts.reduce((a,b)=>a+b,0)
+   const sample={title:'服务体验调研 · 示例项目',total,days:counts.map((v,i)=>['2026-11-'+(10+i),v]),
+    charts:[{id:'1',title:'您对本次服务的整体体验如何？',answered:total,type:'one',
+     options:['非常满意','满意','一般','不满意','非常不满意'].map((label,i)=>({label,count:[385,264,118,54,total-821][i]}))},
+     {id:'2',title:'补充意见',answered:20,options:[]}]}
+   await owner.route('**/api/briefs',r=>r.fulfill({json:{summary:sample}}),{times:1})
+   await owner.click('#wallAuto')
+   await owner.waitForSelector('.meter116:nth-of-type(5)')
+   await shot(owner,'wall')
+  }
+  await owner.setViewportSize({width:320,height:720})
+  await fit(owner)
+  await owner.setViewportSize({width:1280,height:812})
+  await owner.click('#close')
+  await owner.click('[data-tab=quality]')
+  assert(await owner.evaluate(()=>{
+   const signals=[[],[],[]]
+   monitor116.detect({answers:[{1:[3,3,3,3,3]},{},{}],details:[1,2,3].map(()=>['192.0.2.4',null,'2026-11-10 20:30:23'])},[{id:1,kind:'matrix'}],signals)
+   return signals[0].length===2&&signals.every(f=>monitor116.matches(f,'signal:burst'))
+  }))
+  await owner.click('[data-signal=auto]')
+  assert.equal(await owner.inputValue('#review'),'auto')
+  await owner.click('#reset')
+  await owner.click('[data-tab=board]')
+  await owner.waitForSelector('#brSettings')
   assert.equal(await owner.innerText('.brMetrics div:first-child b'),'2')
   await owner.locator('.brDays button').first().hover()
   assert.match(await owner.innerText('.brTrack output'),/2025-08-01/)
@@ -142,6 +175,16 @@ with tempfile.TemporaryDirectory() as folder:
   assert.equal(await owner.locator('#durBars').count(),0)
   await owner.click('#reset')
   await owner.waitForSelector('#durBars')
+  await owner.evaluate(()=>shareSurvey('q0123456789abcdef'))
+  await owner.selectOption('#dsLanguage','ja-JP')
+  assert.match(await owner.inputValue('#dsUrl'),/lang=ja-JP$/)
+  await owner.click('#dsLarge')
+  await owner.waitForSelector('#dsImage')
+  await owner.fill('#dsName','Demo')
+  await owner.click('#dsNew button')
+  await owner.waitForFunction(()=>document.querySelector('#dsUrl').value.includes('ch='))
+  assert.match(await owner.inputValue('#dsUrl'),/ch=[a-f0-9]+&lang=ja-JP$/)
+  await owner.click('#close')
   await owner.click('#alertOpen')
   await owner.fill('#goal115','2')
   await owner.selectOption('#lead115','24')
@@ -216,6 +259,9 @@ with tempfile.TemporaryDirectory() as folder:
    await owner.goto(base+'/mine?view=results&q=q0123456789abcdef&tab=audience&lang='+lang)
    await owner.waitForSelector('#region115')
    await fit(owner)
+   await owner.evaluate(()=>shareSurvey('q0123456789abcdef'))
+   await fit(owner)
+   await owner.click('#close')
    await owner.click('#alertOpen')
    await fit(owner)
    await owner.goto(base+'/mine?view=results&q=q0123456789abcdef&tab=board&lang='+lang)
@@ -263,15 +309,37 @@ with tempfile.TemporaryDirectory() as folder:
   assert(!await owner.isVisible('.studioTest #q2'))
   await owner.click('#close')
   await owner.setViewportSize({width:1200,height:900})
+  assert(await owner.evaluate(()=>{
+   const tips=quality116.advice([{title:'A',uid:1,jumpValue:'x',jumpTo:3},{title:' A ',uid:2,source:1,value:'x'},{title:'B',uid:3}])
+   return tips.length===2&&tips.every(t=>t.i===1)
+  }))
+  await owner.click('#check116')
+  await owner.waitForSelector('.check116')
+  await owner.click('#close')
   await owner.click('#publish')
   const posted=owner.waitForResponse(r=>r.url().endsWith('/api/create'))
   await owner.click('#commitPublish')
   const response=await posted
   assert.equal(response.status(),200)
   const {kind}=await response.json()
+  await guest.addInitScript(()=>Object.defineProperty(navigator,'userAgent',{value:'MicroMessenger/8.0'}))
+  await guest.route('https://res.wx.qq.com/**',r=>r.fulfill({contentType:'text/javascript',body:`
+    window.wx={ready(fn){this.callback=fn},config(){this.callback()},error(){},
+      updateAppMessageShareData(d){window.chatLink=d.link},updateTimelineShareData(d){window.timelineLink=d.link}}`}))
+  await guest.route('**/api/wx-config/**',r=>r.fulfill({json:{}}))
   await guest.goto(base+'/'+kind)
   await guest.waitForSelector('.skin115[data-paper=dots] img.cover115')
   await fit(guest)
+  await guest.evaluate(async()=>{
+   window.mockShare={wxEnabled:true,title:'Preview',timeline:'Title',cover:'/logo.svg',summary:'Summary',shareLanguage:'ja-JP'}
+   await configureWeChat(window.mockShare,'demo')
+  })
+  assert.match(await guest.evaluate(()=>window.chatLink),/ch=demo&lang=ja-JP$/)
+  assert.match(await guest.evaluate(()=>{
+   window.mockShare.shareLanguage='fr-FR'
+   window.mockShare.refreshShare()
+   return window.timelineLink
+  }),/ch=demo&lang=fr-FR$/)
   const color=()=>guest.locator('.skin115').evaluate(el=>getComputedStyle(el).getPropertyValue('--brand'))
   const originalColor=await color()
   await guest.click('#quickTheme')

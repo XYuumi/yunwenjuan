@@ -216,6 +216,7 @@ async function form({editNow=false}={}){
   if(typeof state.hideShare==='boolean')card.hideShare=state.hideShare
   applySurveyCopyPolicy(!!card.noCopy)
   if(card.hideShare){
+   card.refreshShare=null
    $('#share')?.remove()
    $('#dsWechat')?.remove()
    if(modal.querySelector('#dsCode')){
@@ -246,6 +247,8 @@ async function form({editNow=false}={}){
   const target=chosen||document.documentElement.lang
   contentLang=versions[target]?target:chosen==='original'||preset(page)?'zh-CN':document.documentElement.lang
   display={...source,...versions[target]}
+  card.shareLanguage=chosen||contentLang
+  card.refreshShare?.()
   if($('#answerLanguage'))$('#answerLanguage').value=chosen
   const set=(selector,text)=>{const node=$(selector);if(node&&text!==undefined)node.textContent=text}
   document.title=(display.title||card.title)+' · '+site.name

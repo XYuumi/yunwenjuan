@@ -70,6 +70,8 @@ def init(db):
 
 
 def log(db, project, user, event, kind='', target=''):
+    if event!='导出 PDF':
+        operations.log(db,user,event,kind or str(project))
     db.execute('INSERT INTO team_events(project,actor,event,kind,target,created) VALUES(?,?,?,?,?,?)',
                (project,user,event,kind,target,operations.date()))
 

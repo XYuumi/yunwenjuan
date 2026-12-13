@@ -163,19 +163,33 @@ async function casePage(){
  $('.search input').oninput=$('#caseType').onchange=draw;draw()
 }
 async function journalPage(){
- work().innerHTML=heading('操作日志')+`<section class="box"><form id="logSearch" class="filters">${searchBox('操作人、操作类型或问卷编号')}<input type="date" aria-label="日期"><button class="primary">查询</button><button type="reset">重置</button></form><div id="events"></div></section>`
- $('#logSearch input').value=params.get('actor')||''
+ work().innerHTML=heading('操作日志')+`<section class="box"><form id="logSearch" class="filters">${searchBox('操作人、操作类型或问卷编号')}<input id="logActor" placeholder="操作人" aria-label="操作人" maxlength="120"><select id="logEvent" aria-label="操作类型"><option value="">全部操作</option></select>
+ <label>开始日期<input type="date" id="logDay"></label><label>结束日期<input type="date" id="logEnd"></label>
+ <button class="primary">查询</button><button type="reset">重置</button><button id="logCsv" type="button">导出 CSV</button></form><div id="events"></div></section>`
+ $('#logActor').value=params.get('actor')||''
+ const filters=()=>({q:$('#logSearch input').value,actor:$('#logActor').value,event:$('#logEvent').value,day:$('#logDay').value,endDay:$('#logEnd').value})
+ $('#logCsv').onclick=async e=>{
+  const button=e.currentTarget
+  button.disabled=true
+  try{
+   const d=await api('journal',{...filters(),export:true})
+   if(button.isConnected)saveBlob(new Blob(['\uFEFF',d.csv],{type:'text/csv;charset=utf-8'}),'journal.csv')
+  }catch(err){if(button.isConnected)errorText(err)}
+  finally{button.disabled=false}
+ }
  const node=$('#events')
  let serial=0
  async function draw(page){
   const n=++serial
-  const data=await api('journal',{page,q:$('#logSearch input').value,day:$('#logSearch [type=date]').value})
+  const data=await api('journal',{page,...filters()})
   if(serial!==n||!node.isConnected)return
+  const event=$('#logEvent')
+  if(data.events&&event.options.length===1)event.innerHTML=optionsHTML([['','全部操作'],...data.events.map(v=>[v,v])],'')
   node.innerHTML=journalRows(data.rows)+`<div class="spread pagerOps"><small>共 ${data.count} 条 · 第 ${page} 页</small><div class="btns"><button id="logPrev" ${page<=1?'disabled':''}>上一页</button><button id="logNext" ${page*20>=data.count?'disabled':''}>下一页</button></div></div>`
-  $('#logPrev').onclick=()=>draw(page-1);$('#logNext').onclick=()=>draw(page+1)
+  $('#logPrev').onclick=()=>draw(page-1).catch(errorText);$('#logNext').onclick=()=>draw(page+1).catch(errorText)
  }
  $('#logSearch').onsubmit=e=>{e.preventDefault();draw(1).catch(errorText)}
- $('#logSearch').onreset=()=>queueMicrotask(()=>draw(1))
+ $('#logSearch').onreset=()=>queueMicrotask(()=>draw(1).catch(errorText))
  await draw(1)
 }
 async function healthPage(){
