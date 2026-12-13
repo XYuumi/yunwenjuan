@@ -610,11 +610,12 @@ function report(detail,{data,source:group}){
  const guarded=f.noCopy&&!reportManager(f)
  const canExport=reportExportEnabled(f)
  const headingText=detail?'答卷明细':'统计分析'
- work().innerHTML=heading(headingText,`<button id="reload" title="刷新">${icon('RefreshCw',16)}</button>${reportManager(f)?`<button class="soft" id="shareReport">${icon('Share2',16)}分享统计</button>`:''}${canExport?exportControls():exportRequestClosed(f)?'':`<button id="upgrade" ${f.request?.state==='pending'?'disabled':''}>${f.request?.state==='pending'?'导出权限审核中':'申请导出权限'}</button>`}`)+`<div class="box reportHeader"><div class="spread reportTools">
+ work().innerHTML=heading(headingText,`${f.owner&&!session.admin?`<button id="alertOpen">${icon('Bell',16)}收集提醒</button>`:''}<button id="reload" title="刷新">${icon('RefreshCw',16)}</button>${reportManager(f)?`<button class="soft" id="shareReport">${icon('Share2',16)}分享统计</button>`:''}${canExport?exportControls():exportRequestClosed(f)?'':`<button id="upgrade" ${f.request?.state==='pending'?'disabled':''}>${f.request?.state==='pending'?'导出权限审核中':'申请导出权限'}</button>`}`)+`<div class="box reportHeader"><div class="spread reportTools">
  <select id="surveySelect" aria-label="选择问卷">${reportOptions(kinds.map(k=>[k,session.forms[k].title]),key)}</select>
  ${preset(key)&&f.original?`<div class="pills"><button data-source="online">在线新增</button><button data-source="original">原始问卷</button></div>`:`<span class="reportSource112">${L('在线答卷','Online responses','オンライン回答')}</span>`}</div><div id="totals"></div></div>
- <div class="tabs">${[['stats','逐题统计'],...(group==='online'&&reportManager(f)?[['board','数据看板']]:[]),['cross','交叉分析'],['compare','日期对比'],['records','答卷明细'],...(f.owner?[['channels','渠道转化']]:[])].map(([id,name])=>`<button data-tab="${id}">${name}</button>`).join('')}</div>
+ <div class="tabs">${[['stats','逐题统计'],...(group==='online'&&reportManager(f)?[['board','数据看板'],['audience','样本分析']]:[]),['cross','交叉分析'],['compare','日期对比'],['records','答卷明细'],...(f.owner?[['channels','渠道转化']]:[])].map(([id,name])=>`<button data-tab="${id}">${name}</button>`).join('')}</div>
  <div id="criteria"></div><div id="reportBody"></div>`
+ if($('#alertOpen'))$('#alertOpen').onclick=e=>projects115.alerts(key,e.currentTarget)
  $('#reload').onclick=()=>refreshView()
  if($('#shareReport'))$('#shareReport').onclick=()=>statsSharing(key,group)
  if($('#upgrade'))$('#upgrade').onclick=()=>apply(key)
@@ -649,14 +650,15 @@ function report(detail,{data,source:group}){
  const dates=data.rows.map(r=>String(r[key==='operator'?2:1]).slice(0,10))
  const allDates=[...new Set(dates)].sort()
  const docs=data.rows.map((r,i)=>[...r,...(data.details[i]||[]),data.extra[i]].join(' ').toLowerCase())
- const fields=['keyword','groupBy','pick','from','until','channel','review','compareFrom','compareTo']
- if(tab==='board'&&(group!=='online'||!reportManager(f)))tab='stats'
+ const fields=['keyword','groupBy','pick','from','until','channel','review','duration','compareFrom','compareTo']
+ if(['board','audience'].includes(tab)&&(group!=='online'||!reportManager(f)))tab='stats'
  if(tab==='channels'&&!channels.length)tab='stats'
  const dateControls=(a,b,label)=>`<div class="dateBox"><input type="date" id="${a}" aria-label="${label}起始日期">至<input type="date" id="${b}" aria-label="${label}截止日期"></div>`
  $('#criteria').innerHTML=`<div class="box insFilter">
  <div class="filters reportFilters">${searchBox('搜索编号、回答或日期')}<select id="groupBy" aria-label="筛选题目">${reportOptions([['','按题目筛选'],...choiceQuestions.map(q=>[q.id,'Q'+q.id+' '+q.title+(q.kind==='rank'?' · #1':'')])])}</select><select id="pick" aria-label="选项" hidden></select>
  ${channels.length?`<select id="channel" aria-label="渠道">${reportOptions([['','全部渠道'],...channels.map(c=>[c.id||'none',c.name,!c.id])])}</select>`:''}
  ${f.owner?`<select id="review" aria-label="复核状态">${optionsHTML([['','全部复核状态'],['auto','有复核提示 ('+signals.filter(x=>x.length).length+')'],['todo','有提示且未处理'],...Object.entries(reviewStates),['untouched','未标记']])}</select>`:''}
+ ${group==='online'&&reportManager(f)?`<select id="duration" aria-label="填写时长">${optionsHTML([['','全部时长'],...projects115.buckets])}</select>`:''}
  <div class="insRange"><b id="labelA">提交日期</b>${dateControls('from','until','提交')}</div>
  <div class="insRange" id="periodB"><b>B 组</b>${dateControls('compareFrom','compareTo','对比')}</div></div>
  <div class="filters insActions"><select id="presets" aria-label="已保存方案"></select><button id="saveFilter">保存方案</button><button id="deleteFilter" hidden>删除方案</button><button id="reset" class="link">清除筛选</button><span id="matches" role="status"></span></div></div>`
@@ -747,6 +749,7 @@ function report(detail,{data,source:group}){
   $('#periodB').hidden=tab!=='compare'
   $('#labelA').textContent=tab==='compare'?'A 组':'提交日期'
  }
+ const audienceState={}
  const recordState={notes:new Map(),reverse:false,full:false,selected:null}
  let stateSearch='',autoRange=false
  function switchTab(value){
@@ -772,7 +775,7 @@ function report(detail,{data,source:group}){
   const subset=answers.map((_,i)=>i).filter(i=>{
    const state=reviews[i+1]?.at(-1)?.state
    const matchReview=!v.review||(v.review==='auto'?signals[i].length:v.review==='todo'?signals[i].length&&!state:v.review==='untouched'?!state:state===v.review)
-   return matchReview&&analytics.accepts(answers[i])&&(!v.channel||(channelIds[i]||'none')===v.channel)&&(!v.groupBy||!v.pick||includesValue(filterQuestion?.kind==='rank'?answers[i][v.groupBy]?.[0]:answers[i][v.groupBy],v.pick))&&docs[i].includes(x)
+   return (!v.duration||projects115.bucket(data.details[i]?.[3])===v.duration)&&matchReview&&analytics.accepts(answers[i])&&(!v.channel||(channelIds[i]||'none')===v.channel)&&(!v.groupBy||!v.pick||includesValue(filterQuestion?.kind==='rank'?answers[i][v.groupBy]?.[0]:answers[i][v.groupBy],v.pick))&&docs[i].includes(x)
   })
   const range=(start,end)=>subset.filter(i=>(!start||dates[i]>=start)&&(!end||dates[i]<=end))
   ids=range(v.from,v.until)
@@ -800,6 +803,7 @@ function report(detail,{data,source:group}){
    return briefsUI.mount(panel,{kind:key,...(ids.length<answers.length?{serials:ids.map(i=>i+1)}:{})})
   }
   if(!ids.length){target.innerHTML=empty(answers.length?'未找到匹配的答卷':'暂未收到答卷');return}
+  if(tab==='audience')return projects115.audience(target,ids,answers,questions,data.details,audienceState)
   if(tab==='records')return records(key,data,ids,{signals,endpoint,state:recordState})
   if(tab==='cross')return analytics.cross(filtered)
   target.innerHTML=`<p class="anHint">选中人数或图表区域，可查看对应答卷。</p><div class="spread chartNav"><select id="jump" aria-label="题目定位">${reportOptions([['','快速定位题目'],...questions.map(q=>[q.id,'Q'+q.id+' '+q.title])])}</select><div class="btns"><button data-mode="bar" class="${mode==='bar'?'soft':''}">${icon('ChartBar',16)}条形图</button><button data-mode="pie" class="${mode==='pie'?'soft':''}">${icon('ChartPie',16)}环形图</button>${canExport?`<button id="print" title="打印统计报告">${icon('Printer',16)}</button>`:''}</div></div>
@@ -834,7 +838,7 @@ function report(detail,{data,source:group}){
   draw()
  }
  search.oninput=()=>{clearTimeout(timeoutId);timeoutId=setTimeout(()=>{if(search.value!==stateSearch)draw()},180)}
- $('#reset').onclick=()=>{listPresets();restore()}
+ $('#reset').onclick=()=>{delete audienceState.region;listPresets();restore()}
  $$('[data-tab]').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab))
  draw()
  const poll=new AbortController()

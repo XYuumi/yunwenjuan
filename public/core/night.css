@@ -327,3 +327,6 @@
 :where(html[data-theme=dark]) #guideText .isLatest small{background-color:var(--soft);color:var(--brand)}
 :where(html[data-theme=dark]) #hits a.chosen,:where(html[data-theme=dark]) #hits a:hover{background-color:#1c2b42;color:var(--brand)}
 }
+
+html[data-theme=dark] .catalogue .libtools .channels button{background:#1b2b44;color:#e0eaff}
+html[data-theme=dark] .catalogue .libtools .channels button:is(:hover,[aria-pressed=true]){background:#28487c;color:#fff}

@@ -132,7 +132,22 @@ function decideRequest(id,state){
 async function inboxPage(){
  const [rows,teams]=await Promise.all([api('inbox'),platform?null:api('teams',{action:'list'})])
  if(view!=='inbox')return
- work().innerHTML=heading('消息中心','<button id="readAll">全部标为已读</button>')+teamWorkspace.inbox(teams)+`<section class="box">${soonKeys().map(k=>opLink('forms','CalendarClock',titles[k],fmt(deadline(k)),'&due=1')).join('')}${rows.map(r=>`<a class="opLine" href="${r.title.startsWith('收到新的')&&platform?route('cases'):r.title.endsWith('申请查看问卷结果')?route('approval'):r.kind&&session.forms[r.kind]?reportLink(r.kind):route('overview')}">${icon(r.seen?'Mail':'BellRing')}<span>${esc(r.title)}<small>${titles[r.kind]||''}　${r.created}</small></span>${r.seen?'':badge('未读')}</a>`).join('')||empty('暂无新的站内通知')}</section>`
+ work().innerHTML=heading('消息中心','<button id="onlyUnread" aria-pressed="false">只看未读</button><button id="readAll">全部标为已读</button>')+teamWorkspace.inbox(teams)+`<section class="box">${soonKeys().map(k=>opLink('forms','CalendarClock',titles[k],fmt(deadline(k)),'&due=1')).join('')}${rows.map(r=>`<a class="opLine" data-inbox-id="${r.id}" data-seen="${r.seen}" href="${r.title.startsWith('收到新的')&&platform?route('cases'):r.title.endsWith('申请查看问卷结果')?route('approval'):r.kind&&session.forms[r.kind]?reportLink(r.kind):route('overview')}">${icon(r.seen?'Mail':'BellRing')}<span>${esc(r.title)}<small>${titles[r.kind]||''}　${r.created}</small></span>${r.seen?'':badge('未读')}</a>`).join('')||empty('暂无新的站内通知')}</section>`
+ const unread=$('#onlyUnread')
+ unread.onclick=()=>{
+  unread.ariaPressed=String(unread.ariaPressed!=='true')
+  const active=unread.ariaPressed==='true'
+  const messages=$$('[data-inbox-id]')
+  for(const a of messages)a.hidden=active&&a.dataset.seen==='1'
+  $('#allRead115')?.remove()
+  if(active&&!messages.some(a=>!a.hidden))unread.closest('.btns')?.parentElement?.insertAdjacentHTML('afterend','<p id="allRead115" role="status">暂无未读消息</p>')
+ }
+ for(const a of $$('[data-inbox-id]'))a.onclick=async e=>{
+  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button||a.dataset.seen==='1')return
+  e.preventDefault();e.stopPropagation()
+  try{await (a.hasAttribute('data-team-notice')?api('teams',{action:'read',id:+a.dataset.inboxId}):api('inbox',{id:+a.dataset.inboxId}));if(a.isConnected)navigate(a.getAttribute('href'))}
+  catch(err){toast(err.message)}
+ }
  $('#readAll').onclick=async()=>{await Promise.all([api('inbox',{}),platform?null:api('teams',{action:'read'})]);refreshView()}
 }
 async function casePage(){

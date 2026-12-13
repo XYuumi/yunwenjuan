@@ -7,7 +7,7 @@ from backend.surveys.survey import META
 from backend.reporting import history_import
 from backend.reporting.workbook import custom_export, append_fields
 
-FILTERS = {'keyword', 'groupBy', 'pick', 'from', 'until', 'channel', 'review', 'compareFrom', 'compareTo'}
+FILTERS = {'duration','keyword', 'groupBy', 'pick', 'from', 'until', 'channel', 'review', 'compareFrom', 'compareTo'}
 RULE_OPS = {'eq', 'ne', 'gte', 'gt', 'lt', 'lte', 'has', 'empty', 'text'}
 ROUTE = re.compile(r'/api/insights/(tourist|operator|q[a-f0-9]{16})/(online|original)/(save|delete|review|export|chart)')
 

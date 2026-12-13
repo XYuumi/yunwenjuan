@@ -108,15 +108,17 @@ def as_draft(schema):
         item={**q,'uid':int(q['id'])}
         if 'when' in q:
             item.update(source=int(q['when']['id']),value=q['when']['value'])
+        if 'jump' in q:
+            item.update(jumpTo=int(q['jump']['to']),jumpValue=q['jump']['value'])
         questions.append(item)
-    return dict(title=schema['title'],intro=schema['intro'],theme=schema['theme'],questions=questions)
+    return dict(title=schema['title'],intro=schema['intro'],theme=schema['theme'],questions=questions,**({'design':schema['design']} if 'design' in schema else {}))
 
 
 def shared_content(doc):
     check(type(doc)==dict and type(doc.get('questions'))==list,'草稿题目格式错误')
     ids=[q.get('uid') if type(q)==dict else None for q in doc['questions']]
     check(all(type(i)==int and 0<i<=10**9 for i in ids) and len(set(ids))==len(ids),'草稿题目格式错误')
-    return {k:doc[k] for k in ('title','intro','theme','questions') if k in doc}
+    return {k:doc[k] for k in ('title','intro','theme','design','questions') if k in doc}
 
 
 def handle(h,db,path,body,user,admin,post):

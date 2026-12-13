@@ -407,6 +407,7 @@ async function form({editNow=false}={}){
  const peak=()=>['5月','6月','7月','8月','9月','10月'].includes(answers[1])
  function active(q){
   if(page==='operator'&&q.id==='12')return answers[11]==='是'
+  if(!preset(page))return design115.visible(questions,(id,value)=>includesValue(answers[id],value)).has(q.id)
   if(q.when)return includesValue(answers[q.when.id],q.when.value)
   return true
  }
@@ -419,7 +420,7 @@ async function form({editNow=false}={}){
   <div class="spread"><a class="back" href="/">${icon('ChevronLeft',16)} 问卷首页</a></div>
     ${window.showBrand111?.(info.distribution)||''}${languageBar()}<h1 data-raw>${titles[page]}</h1>${step===0?`<p id="surveyIntro" data-raw>${esc(intro.replace('问卷匿名填写，不收集姓名与联系方式，','问卷无需登录，').replace('匿名处理，',''))}</p>
   <p class="hint" id="surveyHint" data-raw>${page==='operator'?'每家住宿设施填写一份。旺季为 5—10 月，淡季为 11 月至次年 4 月。':page==='tourist'?'请年满 18 周岁、2023 年 11 月以来到访过迪庆州的游客填写。':''}</p>`:''}
-  ${step===0||last?'<p class="privacy">提交后将记录 IP 地址、开始时间、提交时间和填写时长，用于回收核验。IP 及填写过程信息仅问卷发布者和平台管理员可见。</p>':''}
+  ${step===0||last?'<p class="privacy">提交后将记录 IP 地址、开始时间、提交时间和填写时长，用于回收核验。发布者和平台管理员可查看这些信息。发布者可向团队成员或统计链接访问者单独授权查看 IP。</p>':''}
   <p class="hint" id="time"></p>
   ${mode==='repeat'?'':`<div class="f111edit">${icon('FileText',18)}<div>${browserNote}${msg(previous?'editHint':mode==='once'?'onceDone':'editLater')}${previous?.reenter?.length?msg('sign'):''}</div></div>`}
   ${card.allowResume===false?'':`<div id="dsResumeRow"><label class="ds-check"><input type="checkbox" id="dsResume" ${resume?'checked':''} ${storage?'':'disabled'}>${storage?msg('local'):'此浏览器无法暂存进度，请勿关闭页面'}</label>
@@ -430,6 +431,7 @@ async function form({editNow=false}={}){
   <form id="survey" autocomplete="off" novalidate>${stage.questions.map(q=>questionMarkup(q,peak())).join('')}
   <div class="spread"><button type="button" id="prev">${icon('ArrowLeft')}${step?'上一页':'返回首页'}</button><button class="primary" id="next">${last?'提交问卷':'下一页'}${icon(last?'Send':'ArrowRight')}</button></div><p id="dsSendStatus" role="status"></p></form>
   <button class="link" id="dsFeedback">反馈或举报此问卷</button></div></div>`
+  design115.decorate(main.querySelector('.panel.form'),info.form.design,step===0)
   $('#survey').insertAdjacentHTML('afterbegin','<div class="completion"><span></span><progress></progress></div>')
   syncPolicy(card)
   if($('#answerLanguage'))$('#answerLanguage').onchange=e=>{chosen=e.target.value;useText();remember()}

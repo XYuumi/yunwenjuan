@@ -195,3 +195,13 @@
  :lang(en) .desk:has(.reportHeader) .heading{flex-wrap:wrap}
  :lang(en) .insResponse .insReview p{font-size:13px}
 }
+
+/* Long localized column labels must stay in their own tracks. */
+.breakdown .barrow.legendHead :is(b,strong),.breakdown .barrow b{
+ min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.4
+}
+@media(max-width:640px){
+ .breakdown .barrow.legendHead{align-items:end}
+ .breakdown .barrow.legendHead :is(b,strong){font-size:11px;hyphens:auto}
+ :is(:lang(fr),:lang(es),:lang(en)) .insFilter .reportFilters select{width:100%;grid-column:1/-1;min-width:0}
+}

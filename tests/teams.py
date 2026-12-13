@@ -21,6 +21,9 @@ def request(actor,action='list',status=200,**body):
     h=object.__new__(server.Handler)
     h.command='POST'
     h.path='/api/platform/teams' if actor=='admin' else '/api/teams'
+    if action.startswith(('library:','reminders:')):
+        route,action=action.split(':')
+        h.path=h.path.replace('/teams','/'+route)
     if action.startswith('brief:'):
         h.path=h.path.replace('/teams','/briefs')
         action=action.split(':')[1]
@@ -44,6 +47,14 @@ def download(**kwargs):
 
 
 def run(db):
+    schema=server.custom_schema(dict(title='Logic',design={'accent':'#116699','back':'dots'},questions=[
+        dict(kind='multi',title='A',options=['a','b'],jump=dict(value='b',to='3')),
+        dict(kind='one',title='B',options=['c','d']),
+        dict(kind='text',title='C'),dict(kind='text',title='D',when=dict(id='2',value='c'))]))
+    assert server.validate_custom(schema,{'1':['b'],'3':'yes'})
+    assert not server.validate_custom(schema,{'1':['a'],'3':'yes'})
+    assert not server.validate_custom(schema,{'1':['b'],'2':'c','3':'yes','4':'bad'})
+    assert server.validate_custom(schema,{'1':['a'],'2':'c','3':'yes','4':'yes'})
     people=['owner','editor','analyst','viewer','external','admin']
     for user in people:
         if user!='admin':
@@ -92,6 +103,31 @@ def run(db):
     request('viewer','preview',project=pid,kind=EDIT)
     request('external','preview',403,project=pid,kind=EDIT)
     report=dict(project=pid,kind=KIND)
+    request('external','library:publish',403,category='Demo',**report)
+    request('viewer','library:publish',403,category='Demo',**report)
+    request('owner','library:publish',category='Service',**report)
+    request('viewer','library:star',value=True,**report)
+    assert any(f.get('template',{}).get('favorite') for f in request('viewer')['projects'][0]['forms'])
+    key=request('viewer','library:copy',**report)['key']
+    draft=db.execute("SELECT content FROM studio_drafts WHERE owner='viewer' AND key=?",(key,)).fetchone()[0]
+    assert 'PrivateNote' not in draft and '192.0.2.' not in draft and len(json.loads(draft)['questions'])==3
+    request('external','library:copy',403,**report)
+    request('owner','library:remove',**report)
+    request('viewer','library:copy',404,**report)
+    assert not db.execute('SELECT * FROM team_stars').fetchone()
+    request('owner','library:publish',category='Service',**report)
+    from backend.reporting import reminders
+    request('analyst','reminders:read',403,kind=KIND)
+    cfg=dict(kind=KIND,version=0,goal=3,hours=24)
+    request('owner','reminders:save',400,**dict(cfg,hours=12))
+    assert request('owner','reminders:save',**cfg)['total']==3
+    request('owner','reminders:save',409,**cfg)
+    with db:
+        db.execute("UPDATE forms SET deadline='2028-01-03T12:00' WHERE kind=?",(KIND,))
+        for day in (1,2,2,3):
+            reminders.evaluate(db,KIND,datetime(2028,1,day,12,tzinfo=server.TZ))
+        db.execute("UPDATE forms SET deadline='' WHERE kind=?",(KIND,))
+    assert db.execute("SELECT count(*) FROM messages WHERE kind=? AND (title LIKE '收集目标%' OR title LIKE '问卷即将%')",(KIND,)).fetchone()[0]==2
     request('viewer','report',403,**report)
     request('editor','detail',403,serial=1,**report)
     request('analyst','detail',403,serial=1,**report)
@@ -165,6 +201,7 @@ def run(db):
     db.execute("INSERT INTO survey_guards VALUES(?,?,1)",(KIND,json.dumps(dict(noCopy=True))))
     db.commit()
     request('analyst','export',403,**report)
+    request('viewer','library:copy',403,**report)
     db.execute('UPDATE survey_guards SET settings=?',(json.dumps(dict(privateResults=True)),))
     db.commit()
     for action in ('report','detail','preview','export'):
@@ -222,7 +259,7 @@ def run(db):
     db.execute("UPDATE published SET owner='external' WHERE kind=?",(KIND,))
     db.commit()
     request('newViewer','preview',403,**report)
-    for table in ('brief_settings','brief_editions'):
+    for table in ('brief_settings','brief_editions','collection_alerts','team_templates'):
         assert not db.execute('SELECT 1 FROM '+table+' WHERE kind=?',(KIND,)).fetchone()
     assert all('PrivateNote' not in str(tuple(r)) for r in db.execute('SELECT * FROM team_events'))
     print('PASS calendar reports, PDF grants, team permissions, invitations, isolation, filters, protected XLSX, expiry and revocation')

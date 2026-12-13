@@ -57,8 +57,13 @@ def custom_schema(body):
     theme=body.get('theme','blue')
     intro=body.get('intro','')
     check(theme in ('blue','green','purple','orange') and (intro=='' or valid_text(intro,800)),'请检查问卷说明和外观')
+    design=body.get('design',{})
+    check(type(design)==dict)
+    accent,font,cover,back=(design.get(k,'') for k in ('accent','font','cover','back'))
+    check(font in ('','sans','serif','mono') and back in ('','mist','paper','dots','plain'))
+    check(type(accent)==str and (not accent or re.fullmatch(r'#[0-9a-fA-F]{6}',accent)) and type(cover)==str)
     items=[]
-    total_bytes=0
+    total_bytes=len(decode_blob(cover,163840,('image/jpeg','image/png'))[1]) if cover else 0
     for i,q in enumerate(qs,1):
         check(type(q)==dict and valid_text(q.get('title'),120) and q.get('kind') in TYPES,f'请检查第 {i} 题标题')
         mode=q['kind']
@@ -86,20 +91,32 @@ def custom_schema(body):
             item.update(minimum=lo,maximum=hi)
         if q.get('when'):
             rule=q['when']
-            check(type(rule)==dict and str(rule.get('id','')).isdigit() and 0<int(rule['id'])<i,'关联题必须在当前题前面')
+            check(type(rule)==dict and re.fullmatch(r'[1-9][0-9]?',str(rule.get('id',''))) and 0<int(rule['id'])<i,'关联题必须在当前题前面')
             src=items[int(rule['id'])-1]
             check(src['kind'] in CHOICES|{'picture'} and rule.get('value') in src['options'],f'请重新设置第 {i} 题的显示条件')
             item['when']={'id':src['id'],'value':rule['value']}
+        if q.get('jump'):
+            jump=q['jump']
+            check(type(jump)==dict and mode in CHOICES|{'picture'} and jump.get('value') in item['options']
+                  and type(jump.get('to')) is str and jump['to'] in [str(k) for k in range(i+2,len(qs)+1)],
+                  '跳题目标或选项无效')
+            item['jump']=dict(value=jump['value'],to=jump['to'])
         items.append(item)
-    return dict(title=body['title'],intro=intro,theme=theme,steps=[dict(name='问卷内容',questions=items)],total=len(items))
+    schema=dict(title=body['title'],intro=intro,theme=theme,steps=[dict(name='问卷内容',questions=items)],total=len(items))
+    if design:
+        schema['design']=dict(accent=accent,font=font,cover=cover,back=back)
+    return schema
 
 
 def validate_custom(schema,a):
     if type(a)!=dict:
         return False
     allowed=set()
+    skip=0
     for q in schema['steps'][0]['questions']:
         key=q['id']
+        if int(key)<skip:
+            continue
         if 'when' in q:
             rule=q['when']
             ans=a.get(rule['id'])
@@ -110,6 +127,9 @@ def validate_custom(schema,a):
             continue
         v=a.get(key)
         mode=q['kind']
+        jump=q.get('jump')
+        if jump and jump['value'] in (v if type(v)==list else [v]):
+            skip=int(jump['to'])
         if mode in ('one','yesno','dropdown','picture'):
             if v not in q['options']: return False
         elif mode=='rank':
@@ -127,7 +147,11 @@ def validate_custom(schema,a):
         elif mode=='number':
             if type(v) not in (int,float) or not q['minimum']<=v<=q['maximum']: return False
         elif mode=='date':
-            if not valid_text(v,10) or not re.fullmatch(r'\d{4}-\d\d-\d\d',v) or date.fromisoformat(v).isoformat()!=v: return False
+            if not valid_text(v,10) or not re.fullmatch(r'\d{4}-\d\d-\d\d',v): return False
+            try:
+                date.fromisoformat(v)
+            except ValueError:
+                return False
         elif mode=='email':
             if not valid_text(v,254) or not re.fullmatch(r'[^@\s]+@[^@\s]+\.[^@\s]+',v): return False
         elif not valid_text(v,2000 if mode=='long' else 500):

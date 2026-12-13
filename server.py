@@ -9,7 +9,8 @@ from backend.reporting import insights
 from backend.reporting import history_import
 from backend.platform import site_config
 from backend.collaboration import teams, revisions
-from backend.reporting import briefs
+from backend.reporting import briefs, reminders
+from backend.collaboration import library
 from pathlib import Path
 import hashlib, hmac, ipaddress, json, os, re, secrets, sqlite3, threading, time
 from collections import defaultdict, Counter
@@ -83,7 +84,7 @@ def setup():
                 db.execute("INSERT OR IGNORE INTO forms VALUES (?,'')",(kind,))
             elif db.execute("SELECT 1 FROM forms WHERE kind=?",(kind,)).fetchone():
                 raise RuntimeError(f'既有数据库缺少 {kind} 的配套工作簿，已停止启动，请核对数据目录。')
-        for module in (identity,operations,studio,distribute,insights,experience,locales,collection,bank,responses,stats,history_import,teams,revisions,briefs):
+        for module in (identity,operations,studio,distribute,insights,experience,locales,collection,bank,responses,stats,history_import,teams,revisions,briefs,library,reminders):
             module.init(db)
         if not db.execute('SELECT 1 FROM config').fetchone():
             db.execute('INSERT INTO config VALUES (?)',(secrets.token_hex(32),))
@@ -208,6 +209,8 @@ class Handler(BaseHTTPRequestHandler):
             if user and db.execute("SELECT 1 FROM decisions d JOIN requests r USING(id) WHERE r.state='approved' AND d.until<>'' AND d.until<=? LIMIT 1",(now().strftime('%Y-%m-%dT%H:%M'),)).fetchone():
                 operations.expiry(db)
                 db.commit()
+            if library.handle(self,db,path,body,user,admin,post): return
+            if reminders.handle(self,db,path,body,user,admin,post): return
             if briefs.handle(self,db,path,body,user,admin,post): return
             if teams.handle(self,db,path,body,user,admin,post): return
             if stats.handle(self,db,path,body,user,admin,post): return
@@ -499,6 +502,7 @@ class Handler(BaseHTTPRequestHandler):
                     return self.reply(dict(updated=True,revision=revision+1))
                 db.execute('INSERT OR IGNORE INTO details VALUES(?,?,?,?)',(token,self.client_ip(),started,seconds))
                 distribute.record(db,kind,body)
+                reminders.evaluate(db,kind)
                 quota=db.execute("SELECT quota FROM controls WHERE kind=?",(kind,)).fetchone()
                 if quota and quota[0] and db.execute('SELECT count(*) FROM answers WHERE kind=?',(kind,)).fetchone()[0]==quota[0]:
                     operations.notify(db,operations.owner(db,kind),'在线答卷已达上限',kind)

@@ -9,7 +9,7 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="PolyForm Noncommercial 1.0.0" src="https://img.shields.io/badge/License-PolyForm%20Noncommercial-4764cf"></a>
-  <a href="CHANGELOG.md"><img alt="Version 1.14.0" src="https://img.shields.io/badge/Version-v1.14.0-269663"></a>
+  <a href="CHANGELOG.md"><img alt="Version 1.15.0" src="https://img.shields.io/badge/Version-v1.15.0-269663"></a>
   <img alt="Python 3.10+" src="https://img.shields.io/badge/Python-3.10%2B-3977ab">
   <img alt="SQLite 3" src="https://img.shields.io/badge/SQLite-3-07889b">
   <img alt="7 languages" src="https://img.shields.io/badge/Languages-7-805bc4">
@@ -38,11 +38,11 @@
 
 | 场景 | 可以做什么 |
 | --- | --- |
-| 设计问卷 | 40 个模板、17 种题型、分页与条件显示、题库、自动保存和移动预览 |
-| 收集反馈 | 链接与渠道二维码、开放时间、问卷口令、断点续填、重复提交和修改策略 |
+| 设计问卷 | 40 个模板、17 种题型、跳题与条件显示、封面与字体、题库、自动保存和移动预览 |
+| 收集反馈 | 链接与渠道二维码、目标与截止提醒、开放时间、问卷口令、断点续填、重复提交和修改策略 |
 | 定期报告 | 自选看板题目、按周或按月生成快照、站内通知、受权限控制的 PDF 导出 |
-| 分析数据 | 回收趋势、按题统计、交叉分析、时间对比、筛选方案和答卷复核 |
-| 团队协作 | 定向邀请、成员到期提醒、共享草稿、冲突保护、历史版本和项目活动 |
+| 分析数据 | 回收趋势、按题统计、交叉分析、时长与地区分布、时间对比、筛选方案和答卷复核 |
+| 团队协作 | 项目模板库、分类与收藏、定向邀请、成员到期提醒、共享草稿、冲突保护、历史版本和项目活动 |
 | 分享与下载 | 免登录统计链接，分别控制单份答卷、开放题原文、IP 和 Excel 导出 |
 | 管理站点 | 独立管理端、账号管理、品牌及备案设置、版本公告和运行状态 |
 

@@ -144,9 +144,9 @@ function studioClean(raw,fallback={}){
   const picture=q.kind==='picture'
   const images=picture?choices(q.options).map((v,i)=>builderImageSize(q.images?.[i])?q.images[i]:''):[]
   return {uid:q.uid,kind:q.kind,pageBreak:q.pageBreak===true,...(picture?{images}:{}),title:str(q.title),required:q.required!==false,options:q.kind==='yesno'?['是','否']:choices(q.options),factors:choices(q.factors),
-   minimum:num(q.minimum),maximum:num(q.maximum??100),source:num(q.source),value:str(q.value)}
+   minimum:num(q.minimum),maximum:num(q.maximum??100),source:num(q.source),value:str(q.value),jumpTo:num(q.jumpTo),jumpValue:str(q.jumpValue)}
  })
- return {...studioRules(raw,fallback),title:str(raw.title),intro:str(raw.intro),theme:['blue','purple','green','orange'].includes(raw.theme)?raw.theme:'blue',questions}
+ return {...studioRules(raw,fallback),title:str(raw.title),design:design115.clean(raw.design),intro:str(raw.intro),theme:['blue','purple','green','orange'].includes(raw.theme)?raw.theme:'blue',questions}
 }
 function studioId(){
  return 'd-'+Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(16).padStart(2,'0')).join('')
@@ -325,6 +325,7 @@ function studioIssues(items){
    if(picture&&(q.images.length!==a.length||q.images.some(v=>!builderImageSize(v))))issue('每个选项都需要一张图片')
   }
   if(q.kind==='number'&&!(q.minimum>=-1e12&&q.minimum<q.maximum&&q.maximum<=1e12))issue('请检查数字范围')
+  if(q.jumpTo&&!design115.validJump(q,i,items))issue('跳题目标或选项无效')
   if(q.source){
    const src=items.slice(0,i).find(x=>x.uid===q.source)
    if(!src||!['one','multi','yesno','dropdown','picture'].includes(src.kind)||!src.options.includes(q.value))issue('请重新选择前置题和触发项')
@@ -339,6 +340,7 @@ function studioPreview(def){
  modal.className='detailDialog preview studioPreview'
  modal.scrollTop=0
  $$('.studioTest').forEach((form,i)=>{
+  design115.decorate(form,def.design)
   const el=id=>form.querySelector((i?'#mobileq':'#q')+id)
   let pageIndex=0,selected=0
   const pages=def.questions.map((q,index)=>{
@@ -353,16 +355,18 @@ function studioPreview(def){
    form.append(nav)
   }
   function show(){
-   const active=new Set(),available=new Set()
+   const active=design115.visible(def.questions,(id,value)=>[...el(id).querySelectorAll('input:checked,option:checked')].some(x=>x.value===value))
+   const available=new Set()
    def.questions.forEach((q,k)=>{
-    if(q.when){
-     const src=el(q.when.id)
-     if(!active.has(q.when.id)||![...src.querySelectorAll('input:checked,option:checked')].some(x=>x.value===q.when.value))return
-    }
-    active.add(q.id)
-    available.add(pages[k])
+    const box=el(q.id)
+    if(active.has(q.id))available.add(pages[k])
+    else if(fill111.custom(box))fill111.reset(box)
+    else box.querySelectorAll('input,textarea,select').forEach(input=>{
+     if(['checkbox','radio'].includes(input.type))input.checked=false
+     else input.value=''
+    })
+    box.hidden=!active.has(q.id)||pages[k]!==selected
    })
-   def.questions.forEach((q,k)=>{el(q.id).hidden=!active.has(q.id)||pages[k]!==selected})
    if(!nav)return
    const visible=[...available],n=visible.indexOf(selected)
    const [back,label,next]=nav.children

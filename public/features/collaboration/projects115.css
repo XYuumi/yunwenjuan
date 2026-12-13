@@ -1,0 +1,25 @@
+.libFilters{display:flex;gap:12px;flex-wrap:wrap;padding:20px 0}
+.libFilters input,.libFilters select{flex:1 1 140px;width:auto;min-width:0}
+#libGrid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
+#libGrid article{display:grid;grid-template-rows:auto 1fr auto;gap:16px;padding:18px;border:1px solid var(--line);border-radius:16px;overflow-wrap:anywhere;min-width:0;background:linear-gradient(140deg,var(--soft),transparent 65%)}
+#libGrid h3{margin:0;font-size:18px}
+#libGrid small{color:var(--brand);font-weight:600}
+#libGrid .spread>*{min-width:0}
+#libGrid .spread button{flex:none;min-width:36px;height:36px;border-radius:10px;justify-content:center}
+#libGrid [aria-pressed=true],#libFavorites[aria-pressed=true],#onlyUnread[aria-pressed=true]{color:var(--brand);background:var(--soft);border-color:var(--brand)}
+#libGrid [aria-pressed=true] svg{fill:currentColor}
+#libPublish h3,#alert115 h3{overflow-wrap:anywhere}
+#alert115 label{margin-top:16px}
+#alert115 small{color:var(--muted)}
+#region115{width:100%;text-overflow:ellipsis}
+#reportBody .brMetrics{min-width:0}
+[data-inbox-id][hidden]{display:none!important}
+.tmTabs{overflow-x:auto}
+.tmTabs a{flex-shrink:0}
+@media(max-width:600px){
+ .libFilters{gap:8px}
+ .libFilters input{flex-basis:100%}
+ #libGrid article{padding:14px}
+ #libGrid .btns{flex-wrap:wrap}
+ .brMetrics b{font-size:21px}
+}

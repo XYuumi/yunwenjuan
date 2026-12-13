@@ -9,7 +9,7 @@ import time
 
 from backend.collaboration import teams
 from backend.platform import operations
-from backend.reporting import stats
+from backend.reporting import stats,reminders
 from backend.surveys import studio
 from backend.surveys.models import check, Problem, canonical
 
@@ -126,6 +126,7 @@ def generate(db, kind, today):
 def tick(connect):
     today = datetime.now(operations.TZ).date()
     with closing(connect()) as db:
+        reminders.tick(db)
         due = list(db.execute("SELECT kind,cadence FROM brief_settings WHERE cadence<>'off'"))
         for kind,cadence in due:
             if all(db.execute("SELECT 1 FROM brief_editions WHERE kind=? AND mode=? AND start=?",

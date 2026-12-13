@@ -258,7 +258,7 @@
   "提交问卷会记录什么？": "What does a submission record?",
   "提交时会保存作答内容、IP 地址、开始时间、提交时间和填写时长，供发布者核验回收情况。请避免填写与调查无关的个人信息。": "We save your answers, IP address, start time, submission time and elapsed time so the owner can verify responses. Avoid sharing personal details unrelated to the survey.",
   "谁可以查看答卷？": "Who can see responses?",
-  "发布者和平台管理员可以查看问卷及答卷详情。其他用户需要申请权限，获批后可查看结果或按授权导出。IP 地址和填写时长仅对发布者和平台管理员开放。": "The survey owner and platform administrators can see surveys and individual responses. Other users need approval to view or export results. Only the owner and administrators can see IP addresses and completion times.",
+  "发布者和平台管理员可以查看问卷及答卷详情。其他人可通过获批的权限、团队项目或统计分享链接查看授权内容。发布者可单独授权查看 IP，请勿转发受限链接。":"Owners and administrators can view responses. Others need an approved request, project access or a shared link. Owners can grant IP access separately. Keep restricted links private.",
   "账号和草稿如何保存？": "How are sessions and drafts stored?",
   "编辑草稿自动同步到账号，离线时可能在本机留存恢复副本。允许续填时，浏览器默认暂存未提交的回答 24 小时，签名和附件除外。免登录限填或修改时，本站在浏览器中保存随机 Cookie，最长一年。共用浏览器的其他人可能查看或修改原答卷，请避免在公用设备填写敏感内容。清除 Cookie 后可能无法找回原答卷。使用账号识别时，会关联登录账号以核对次数和修改权限，报表不显示填写账号。渠道链接会记录打开、开始和提交情况。": "Drafts sync to your account and may have a local recovery copy. Where enabled, the browser saves unfinished responses for 24 hours, except signatures and uploads. Guest limits and edits use a random cookie for up to one year. Others sharing this browser may access or edit your response. Clearing cookies may remove access. Account-based forms link submissions to the signed-in account for limits and editing. Reports do not display account names. Channel links track opens, starts and submissions.",
   "如何反馈数据问题？": "How can I report a data issue?",

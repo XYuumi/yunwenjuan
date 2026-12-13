@@ -4,7 +4,7 @@ const teamWorkspace=(()=>{
  const roles={owner:'所有者',editor:'项目编辑',analyst:'分析员',viewer:'只读成员'}
  const grantNames={edit:'编辑草稿',publish:'发布修改',stats:'查看汇总',individual:'查看单份答卷',text:'查看开放题原文',ip:'查看 IP',export:'导出 Excel'}
  const members={active:'已加入',expired:'已过期',pending:'待接受'}
- const labels={forms:'项目问卷',members:'项目成员',activity:'项目动态'}
+ const labels={forms:'项目问卷',templates:'团队模板库',members:'项目成员',activity:'项目动态'}
  const entries=Object.entries
  const href=(id,tab='forms')=>route('teams')+(id?'&project='+id+'&section='+tab:'')
  const reportUrl=(id,kind,filter)=>href(id)+'&report='+encodeURIComponent(kind)+(filter?'&filter='+filter:'')
@@ -142,7 +142,7 @@ const teamWorkspace=(()=>{
    const invitation=data.invites.find(i=>i.project===n.project)
    const project=data.projects.find(p=>p.id===n.project)
    const url=invitation?href()+'&invite='+invitation.id:project?href(project.id,'activity'):href()
-   return `<a class="opLine" href="${esc(url)}">${icon(n.read?'Mail':'BellRing')}<span>${esc(n.event)}<small>${user(n.name)} · ${user(n.actor)} · ${esc(n.created)}</small></span>${n.read?'':badge('未读')}</a>`
+   return `<a class="opLine" data-inbox-id="${n.id}" data-team-notice data-seen="${Number(n.read)}" href="${esc(url)}">${icon(n.read?'Mail':'BellRing')}<span>${esc(n.event)}<small>${user(n.name)} · ${user(n.actor)} · ${esc(n.created)}</small></span>${n.read?'':badge('未读')}</a>`
   }).join('')}</section>`
  }
  function invitations(data){
@@ -181,12 +181,14 @@ const teamWorkspace=(()=>{
      ${!f.paused?`<button data-preview-team="${i}">${icon('Eye',15)}预览</button>
       ${!preset(f.kind)&&f.permissions.edit?`<button data-history-team="${i}">${icon('FileClock',15)}修订历史</button>${f.editable?`<a class="btn" href="/create?edit=${esc(f.kind)}&project=${p.id}">${icon('SquarePen',15)}编辑草稿</a>`:''}`:''}
       ${f.permissions.stats?`<a class="primary" href="${esc(reportUrl(p.id,f.kind))}">${icon('ChartPie',15)}查看汇总</a><a class="btn" href="${esc(reportUrl(p.id,f.kind)+'&board=1')}">数据看板</a>`:''}`:''}
+      ${owner&&!preset(f.kind)&&!f.noCopy&&!f.paused?`<button data-template-team="${i}">${f.template?'编辑分类':'存为模板'}</button>`:''}
       ${owner?`<button class="plain tmDetach" data-detach="${i}" title="移除问卷" aria-label="移除问卷">${icon('Trash2',16)}</button>`:''}</div>
     </div>
     ${!f.paused&&f.permissions.stats&&(f.filters?.length||f.presets?.length)?`<div class="tmFilters"><b>${icon('ListFilter',15)}共享筛选</b>
       ${(f.filters||[]).map((r,j)=>`<div><a class="link" href="${esc(reportUrl(p.id,f.kind,r.id))}">${user(r.name)}</a>${owner||r.author===session.user?`<button class="plain" data-unshare="${i}:${j}" aria-label="删除筛选">${icon('X',14)}</button>`:''}</div>`).join('')}
       ${f.presets?.length?`<button class="link" data-share-team="${i}">${icon('Plus',15)}共享到项目</button>`:''}</div>`:''}
    </article>`).join(''):empty(owner?'选择已发布的问卷加入项目。':'项目中还没有问卷')
+  for(const b of $$('[data-template-team]'))b.onclick=()=>projects115.publish(p,p.forms[+b.dataset.templateTeam])
   for(const b of $$('[data-history-team]'))b.onclick=()=>window.revisionHistory(p.forms[+b.dataset.historyTeam].kind,p.id)
   for(const b of $$('[data-preview-team]'))b.onclick=async()=>{
    const f=p.forms[+b.dataset.previewTeam]
@@ -285,11 +287,11 @@ const teamWorkspace=(()=>{
     <div class="btns"><button class="plain" id="tmRefresh" aria-label="刷新">${icon('RefreshCw',16)}</button>
     ${owner?`<button class="soft" id="tmInvite">${icon('UserPlus',16)}邀请成员</button><button class="primary" id="tmAttach">${icon('Plus',17)}加入问卷</button>`:''}</div>
    </div>
-   <nav class="tmTabs">${entries(labels).map(([k,v])=>`<a href="${href(p.id,k)}" ${k===tab?'aria-current="page"':''}>${v}${k==='activity'||k==='members'&&!owner?'':' <span>'+(k==='forms'?p.forms.length:p.members.length+1)+'</span>'}</a>`).join('')}</nav>
+   <nav class="tmTabs">${entries(labels).map(([k,v])=>`<a href="${href(p.id,k)}" ${k===tab?'aria-current="page"':''}>${v}${k==='activity'||k==='templates'||k==='members'&&!owner?'':' <span>'+(k==='forms'?p.forms.length:p.members.length+1)+'</span>'}</a>`).join('')}</nav>
    <div id="tmPanel"></div></section>`
   $('#tmRefresh').onclick=()=>refreshView()
   if(owner){$('#tmInvite').onclick=()=>assign(p);$('#tmAttach').onclick=()=>attach(p)}
-  ;({forms,members:memberList,activity})[tab](p,$('#tmPanel'),owner)
+  ;({forms,templates:projects115.templates,members:memberList,activity})[tab](p,$('#tmPanel'),owner)
  }
  return {render,inbox,shareControl}
 })()

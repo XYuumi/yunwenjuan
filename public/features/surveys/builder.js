@@ -114,7 +114,7 @@ async function builder(def){
  if(copy||edit){
   const id=edit||copy
   if((!revision&&!session.forms[id]?.owner)||preset(id)||studioInfo(id).trashed)return work().innerHTML=empty('该问卷无法直接编辑，请返回问卷列表。')
-  model={title:def.title+(copy?L('（副本）',' (copy)','（コピー）'):''),intro:def.intro,theme:def.theme||'blue',questions:qsOf(def).map(q=>({...blank(q.kind),...q,uid:+q.id,source:q.when?+q.when.id:null,value:q.when?.value}))}
+  model={title:def.title+(copy?L('（副本）',' (copy)','（コピー）'):''),intro:def.intro,design:design115.clean(def.design),theme:def.theme||'blue',questions:qsOf(def).map(q=>({...blank(q.kind),...q,uid:+q.id,jumpTo:Number(q.jump?.to)||0,jumpValue:q.jump?.value,source:q.when?+q.when.id:null,value:q.when?.value}))}
  }else if(tpl){
   model.title=tpl[0]
   model.questions=window.templateQuestions(templateId).map(q=>({...blank(q.kind),...q}))
@@ -155,11 +155,11 @@ async function builder(def){
   key=studioId();rev='';edit=null;revision=null
   toast('已有答卷，当前草稿将另存为新版')
  }
- nextId=Math.max(0,...model.questions.flatMap(q=>[q.uid,q.source||0]))+1
+ nextId=Math.max(0,...model.questions.flatMap(q=>[q.uid,q.source||0,q.jumpTo||0]))+1
  work().innerHTML=heading(edit?'编辑问卷':'创建问卷',`<button id="preview">${icon('Eye',16)}预览</button><button class="primary" id="publish">${icon('Send',16)}${edit?'保存修改':'发布问卷'}</button>`)+`<div class="designer">
  <div class="box palette"><div class="spread"><h3>添加题目</h3><button class="soft" id="bulkOpen">${icon('FileText',15)}批量录题</button></div><button id="openBank" class="wide soft">${icon("BookMarked",17)}常用题库</button><div class="typeGrid">${Object.entries(toolset).map(([kind,ic])=>`<button data-type="${kind}">${icon(ic,17)}${types[kind]}</button>`).join('')}</div><h4>问卷主题</h4><div class="btns">${['blue','green','purple','orange'].map((theme,i)=>`<button data-color="${theme}" aria-label="${['蓝色','青色','紫色','橘色'][i]}" style="background:${tint([0,1,3,2][i])}">${icon('Check',16)}</button>`).join('')}</div></div>
  <div class="canvas"><div class="box docHead"><div class="spread"><div class="draftMeta"><small id="saveState" role="status">${draft?'已恢复云端草稿':'编辑后自动保存至云端'}</small><button class="link" id="retryDraft" hidden>${icon('RefreshCw',14)}重试保存</button><small id="savedAt" hidden><span>上次自动保存</span> <time></time></small></div><button id="discard" class="link">清除草稿</button></div><input id="docTitle" placeholder="请输入问卷标题" value="${esc(model.title)}" maxlength="64"><textarea id="intro" maxlength="800" placeholder="问卷说明（选填）">${esc(model.intro)}</textarea></div>
- <div id="editList"></div><button id="more" class="wide">${icon('Plus')}继续添加题目</button></div>
+ <div class="tools115"><button id="skinOpen">${icon('Image',16)}主题设计</button><button id="logicOpen">${icon('ListFilter',16)}逻辑编辑器</button></div><div id="editList"></div><button id="more" class="wide">${icon('Plus')}继续添加题目</button></div>
  <div class="box studioProps"><h3>问卷属性</h3><div class="btns"><button id="undo">撤销</button><button id="redo">重做</button></div>
  <p id="studioCount"></p><small id="pageCount"></small><div class="btns"><button id="allReq">全部必答</button><button id="allOpt">全部选填</button></div>
  <div class="draftRules"><label for="draftMode">填写规则</label>
@@ -205,7 +205,7 @@ async function builder(def){
  showRules()
  function inspect(){
   $('#undo').disabled=!past.length;$('#redo').disabled=!future.length
-  $('#studioCount').textContent=items.length+' 题 · '+items.filter(q=>q.required).length+' 必答 · '+items.filter(q=>q.source).length+' 条逻辑'
+  $('#studioCount').textContent=items.length+' 题 · '+items.filter(q=>q.required).length+' 必答 · '+items.reduce((n,q)=>n+!!q.source+!!q.jumpTo,0)+' 条逻辑'
   $('#pageCount').textContent=items.length?String(1+items.filter(q=>q.pageBreak).length)+' 页':''
   const issues=studioIssues(items)
   $('#studioAudit').innerHTML=issues.length?issues.map(({i,msg})=>`<button data-jump="${i}">Q${i+1} · <span>${msg}</span></button>`).join(''):'<small>检查通过</small>'
@@ -224,9 +224,9 @@ async function builder(def){
  }
  function applyDoc(doc){
   items.splice(0,items.length,...doc.questions)
-  Object.assign(model,{title:doc.title,intro:doc.intro,theme:doc.theme},studioRules(doc))
+  Object.assign(model,{title:doc.title,intro:doc.intro,design:doc.design,theme:doc.theme},studioRules(doc))
   showRules()
-  nextId=Math.max(nextId,...items.flatMap(q=>[q.uid+1,(q.source||0)+1]))
+  nextId=Math.max(nextId,...items.flatMap(q=>[q.uid+1,(q.source||0)+1,(q.jumpTo||0)+1]))
   $('#docTitle').value=model.title;$('#intro').value=model.intro
   theme();render()
  }
@@ -370,12 +370,18 @@ C. 其他
   }
   update();input.focus()
  }
+ $('#skinOpen').onclick=()=>design115.theme(model,()=>{theme();save()})
+ $('#logicOpen').onclick=()=>design115.logic(items,()=>{render();save()})
  function theme(){
+  const head=$('.docHead')
+  head.querySelector('.cover115')?.remove()
+  if(model.design?.cover)head.insertAdjacentHTML('afterbegin','<img class="cover115" alt="" src="'+esc(model.design.cover)+'">')
+  $('#skinOpen').style.borderColor=model.design?.accent||''
   $('.canvas').className='canvas theme-'+model.theme
   $$('[data-color]').forEach(b=>b.classList.toggle('picked',b.dataset.color===model.theme))
  }
  theme()
- $$('[data-color]').forEach(b=>b.onclick=()=>{model.theme=b.dataset.color;theme();save()})
+ $$('[data-color]').forEach(b=>b.onclick=()=>{model.theme=b.dataset.color;if(model.design)model.design.accent='';theme();save()})
  function untouched(){
   const q=items[0]
   return !edit&&!copy&&!tpl&&items.length===1&&q.kind==='one'&&!q.title&&!q.options.length&&!q.factors.length&&q.required&&!q.source&&q.uid===1
@@ -416,7 +422,7 @@ C. 其他
    <div class="btns">${[['up','ArrowUp','上移'],['down','ArrowDown','下移'],['copy','Copy','复制'],['delete','Trash2','删除']].map(([a,ic,t])=>`<button data-act="${a}" title="${t}" aria-label="${t}" class="plain">${icon(ic,16)}</button>`).join('')}</div></div>
    <input class="editTitle" placeholder="请输入题目" maxlength="120" value="${esc(q.title)}">
    ${q.kind==='picture'?builderPicture(q):['one','multi','dropdown','matrix','rank'].includes(q.kind)?`<textarea class="editOpts" placeholder="${q.kind==='rank'?'每行一个排序项，共 2 至 12 项':q.kind==='matrix'?'请输入矩阵评价项目，每行一项，均为五级量表':'选项每行一个，至少填写两个'}">${esc(values.join('\n'))}</textarea>`:q.kind==='number'?`<div class="btns"><label>最小值<input type="number" value="${q.minimum}" class="lo"></label><label>最大值<input type="number" value="${q.maximum}" class="hi"></label></div>`:`<p class="hint">${({slider:'滑动选择 0 至 100 的整数',file:'填写者可上传附件',signature:'填写者可手写签名',yesno:'是 / 否',rating:'1 — 5 星',nps:'0 — 10 分',date:'年 / 月 / 日',email:'校验邮箱格式',long:'最多 2000 字',text:'最多 500 字'})[q.kind]}</p>`}
-   <div class="btns editBottom"><label><input type="checkbox" ${q.required?'checked':''}> 必答</label>${i?`<label><input class="pageBreak" type="checkbox" ${q.pageBreak?"checked":""}> 从此题分页</label>`:""}<button class="saveBank link">${icon("BookMarked",15)}存入题库</button><div class="rules"></div></div></section>`
+   <div class="btns editBottom"><label><input type="checkbox" ${q.required?'checked':''}> 必答</label>${i?`<label><input class="pageBreak" type="checkbox" ${q.pageBreak?"checked":""}> 从此题分页</label>`:""}<button class="saveBank link">${icon("BookMarked",15)}存入题库</button>${q.jumpTo?`<span class="flowTag" data-raw>${design115.validJump(q,i,items)?esc(q.jumpValue)+' → Q'+(items.findIndex(x=>x.uid===q.jumpTo)+1):'条件失效，请重选'}</span>`:''}<div class="rules"></div></div></section>`
   }).join('')
   let dragging=null
   items.forEach((q,i)=>{
@@ -453,16 +459,16 @@ C. 其他
      while(q.options.length<2)q.options.push('')
      q.images=q.options.map(()=>'')
     }
-    q.kind=kind
+    q.kind=kind;q.jumpTo=0;q.jumpValue=''
     render();save()
    }
    el('.editTitle').oninput=e=>{q.title=e.target.value;save()}
    el('[type=checkbox]').onchange=e=>{q.required=e.target.checked;save()}
-   if(el('.editOpts'))el('.editOpts').oninput=e=>{q[q.kind==='matrix'?'factors':'options']=e.target.value.split('\n').map(x=>x.trim()).filter(Boolean);save()}
+   if(el('.editOpts'))el('.editOpts').oninput=e=>{q[q.kind==='matrix'?'factors':'options']=e.target.value.split('\n').map(x=>x.trim()).filter(Boolean);save();rules()}
    if(el('.lo'))for(let [s,key] of [['.lo','minimum'],['.hi','maximum']])el(s).oninput=e=>{q[key]=Number(e.target.value);save()}
    card.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{
     const action=b.dataset.act
-    if(action==='copy')return add({...structuredClone(q),pageBreak:false,uid:nextId++},i+1)
+    if(action==='copy')return add({...structuredClone(q),jumpTo:0,jumpValue:'',pageBreak:false,uid:nextId++},i+1)
     if(action==='delete')items.splice(i,1)
     else return move(i,action==='up'?i-1:i+1)
     render();save()
@@ -485,11 +491,14 @@ C. 其他
  function payload(){
   if($('.picUpload:disabled'))throw Error('正在处理图片，请稍候')
   if(!model.title.trim()||!items.length)throw Error('请填写标题，并至少添加一道题')
+  if(builderTotal(items)+builderImageSize(model.design?.cover)>builderTotalMax)throw Error('问卷图片合计不能超过 3 MB')
   const issue=studioIssues(items)[0]
   if(issue)throw Error('第 '+(issue.i+1)+' 题 · '+issue.msg)
   const questions=items.map((q,i)=>{
    let entry={...q,id:String(i+1)}
    delete entry.when
+   delete entry.jump
+   if(q.jumpTo)entry.jump={value:q.jumpValue,to:String(items.findIndex(x=>x.uid===q.jumpTo)+1)}
    if(!q.title.trim())throw Error('请填写第 '+(i+1)+' 题标题')
    if(q.source){
     const idx=items.findIndex(x=>x.uid===q.source)
@@ -504,7 +513,7 @@ C. 其他
  $('#publish').onclick=()=>{
   try{payload()}catch(e){return toast(e.message)}
   const f=revision?.settings||session.forms[edit]||{}
-  const checks=[[items.length,L('道题','questions','問')],[items.filter(q=>q.required!==false).length,L('必答','required','必須')],[items.filter(q=>q.source).length,L('条显示条件','display rules','表示条件')]]
+  const checks=[[items.length,L('道题','questions','問')],[items.filter(q=>q.required!==false).length,L('必答','required','必須')],[items.reduce((n,q)=>n+!!q.source+!!q.jumpTo,0),L('条显示条件','display rules','表示条件')]]
   popup('发布前确认',`<div class="publish112"><b data-raw>${esc(model.title)}</b><div>${checks.map(([n,label])=>`<span>${icon('Check',15)}${n} ${label}</span>`).join('')}</div></div>
   <form id="publishForm">
    ${revision?.shared?'<p class="hint">仅发布问卷内容，收集设置由所有者管理。</p>':`

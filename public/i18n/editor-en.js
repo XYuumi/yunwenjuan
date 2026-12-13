@@ -147,7 +147,7 @@ window.words({
  "正在提交，请勿关闭页面…": "Submitting. Keep this page open…",
  "问卷首页": "Home",
  "分享问卷": "Share survey",
- "提交后将记录 IP 地址、开始时间、提交时间和填写时长，用于回收核验。IP 及填写过程信息仅问卷发布者和平台管理员可见。": "To verify your response, we record your IP address, start and submission times, and time spent. Only the survey owner and site admins can see these details.",
+  "提交后将记录 IP 地址、开始时间、提交时间和填写时长，用于回收核验。发布者和平台管理员可查看这些信息。发布者可向团队成员或统计链接访问者单独授权查看 IP。":"We record your IP, start and submission times and duration to verify responses. The owner and administrators see these details. The owner can also grant IP access to team members or report link visitors.",
  "可使用微信右上角菜单分享问卷。": "Use the top-right menu in WeChat to share this survey.",
  "在本机保存进度 24 小时，公用设备请勿开启": "Save progress here for 24 hours. Avoid this on shared devices.",
  "此浏览器无法暂存进度，请勿关闭页面": "This browser cannot save progress. Keep this page open.",

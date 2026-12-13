@@ -216,6 +216,12 @@ def overview(db,user):
                                       WHERE project=? AND kind=? ORDER BY id DESC""",(pid,kind))]
                 info['presets']=[dict(r) for r in db.execute("""SELECT name FROM report_filters
                                   WHERE username=? AND kind=? AND source='online' ORDER BY name""",(user,kind))]
+            if owner or not (info['paused'] or info['noCopy']):
+                template=db.execute('''SELECT category, EXISTS(SELECT 1 FROM team_stars
+                    WHERE project=? AND kind=? AND username=?) AS favorite
+                    FROM team_templates WHERE project=? AND kind=?''',(pid,kind,user,pid,kind)).fetchone()
+                if template:
+                    info['template']=dict(template)
             p['forms'].append(info)
         # Non-owners see just their own activity, without membership targets.
         p['activity']=[dict(r) for r in db.execute("""SELECT actor,event,kind,CASE WHEN ? THEN target ELSE '' END target,created
@@ -301,7 +307,7 @@ def respond(db,user,pid,action,token):
 def filter_predicate(schema,payload):
     """Compile only shareable date and objective question rules. Never query hidden fields."""
     check(insights.valid_settings(payload),INVALID_FILTER)
-    check(not any(payload.get(key) for key in ('keyword','review','channel','compareFrom','compareTo')),FILTER_SCOPE)
+    check(not any(payload.get(key) for key in ('keyword','duration','review','channel','compareFrom','compareTo')),FILTER_SCOPE)
     start,end=payload.get('from',''),payload.get('until','')
     for day in (start,end):
         if day:
@@ -375,7 +381,8 @@ def filters(db,user,pid,kind,action,body,owner):
 
 def change(db,user,action,b):
     if action=='read':
-        db.execute('UPDATE team_notices SET seen=1 WHERE recipient=?',(user,))
+        notice=check_id(b['id']) if 'id' in b else 0
+        db.execute('UPDATE team_notices SET seen=1 WHERE recipient=? AND (?=0 OR id=?)',(user,notice,notice))
         return
     if action=='create':
         check(valid_text(b.get('name'),40) and not re.search(r'[\r\n]',b['name']),'项目名称无效')
