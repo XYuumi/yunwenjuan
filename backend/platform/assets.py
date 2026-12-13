@@ -10,7 +10,7 @@ BUNDLES = {
     "i18n": """admin-en admin-ja editor-en editor-ja extra interface-i18n languages locales portal-en portal-ja report-en report-ja""",
     "features/surveys": """builder builder111 collection distribute fill fill111 fill-guard studio""",
     "features/portal": """demo gallery guard site template-forms updates""",
-    "features/reporting": """analysis111 export112 insights report stats""",
+    "features/reporting": """analysis111 briefs brief-pdf export112 insights report stats""",
     "features/workspace": """access console permissions workspace""",
     "features/collaboration": """revisions teams""",
 }

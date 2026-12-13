@@ -180,7 +180,7 @@ const teamWorkspace=(()=>{
      <div class="btns">
      ${!f.paused?`<button data-preview-team="${i}">${icon('Eye',15)}预览</button>
       ${!preset(f.kind)&&f.permissions.edit?`<button data-history-team="${i}">${icon('FileClock',15)}修订历史</button>${f.editable?`<a class="btn" href="/create?edit=${esc(f.kind)}&project=${p.id}">${icon('SquarePen',15)}编辑草稿</a>`:''}`:''}
-      ${f.permissions.stats?`<a class="primary" href="${esc(reportUrl(p.id,f.kind))}">${icon('ChartPie',15)}查看汇总</a>`:''}`:''}
+      ${f.permissions.stats?`<a class="primary" href="${esc(reportUrl(p.id,f.kind))}">${icon('ChartPie',15)}查看汇总</a><a class="btn" href="${esc(reportUrl(p.id,f.kind)+'&board=1')}">数据看板</a>`:''}`:''}
       ${owner?`<button class="plain tmDetach" data-detach="${i}" title="移除问卷" aria-label="移除问卷">${icon('Trash2',16)}</button>`:''}</div>
     </div>
     ${!f.paused&&f.permissions.stats&&(f.filters?.length||f.presets?.length)?`<div class="tmFilters"><b>${icon('ListFilter',15)}共享筛选</b>
@@ -266,6 +266,10 @@ const teamWorkspace=(()=>{
    const f=p.forms.find(f=>f.kind===report&&f.permissions.stats&&!f.paused)
    work().innerHTML=`<a class="link tmBack" href="${href(p.id)}">${icon('ArrowLeft',16)}${user(p.name)}</a>`
    if(!f){work().insertAdjacentHTML('beforeend',empty('无权执行此操作'));return}
+   if(params.get('board')==='1'){
+    work().insertAdjacentHTML('beforeend','<div id="teamBoard"></div>')
+    return briefsUI.mount($('#teamBoard'),{kind:report,project:id})
+   }
    const filter=+params.get('filter')
    if(filter&&!f.filters.some(r=>r.id===filter)){work().insertAdjacentHTML('beforeend',empty('筛选方案已失效'));return}
    if(f.filters?.length){

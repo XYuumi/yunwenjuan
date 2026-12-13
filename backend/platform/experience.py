@@ -5,7 +5,7 @@ from datetime import datetime
 from backend.surveys.models import check
 from backend.platform.operations import log, date
 
-VERSION = '1.13.0'
+VERSION = '1.14.0'
 PRODUCT_DATES = {
     "1.0.0": "2025-06-24",
     "1.2.0": "2025-07-19",
@@ -36,12 +36,14 @@ PRODUCT_DATES = {
     "1.11.2": "2026-12-12",
     "1.11.3": "2026-12-13",
     "1.12.0": "2026-12-13",
+    "1.14.0": "2026-12-14",
     "1.13.0": "2026-12-14"
 }
 OPTIONS = dict(mode=('system','light','dark'),lang=('auto','zh-CN','zh-TW','en-US','ja-JP','ko-KR','fr-FR','es-ES'),accent=('blue','green','purple'),
                size=('normal','large','larger'),density=('compact','normal','roomy'),motion=('auto','reduce'))
 # The deployment log stays separate from editable public announcements.
 BUILTIN = [
+    ('1.14.0', '数据看板与定期报告', '自选展示题目，生成周报和月报，按权限导出 PDF。交叉分析支持分组条形图。', 'Dashboards and scheduled reports', 'Choose questions, generate weekly and monthly reports and export PDFs with permission. Compare groups with bar charts.'),
     ('1.13.0', '团队项目与版本恢复', '邀请成员协作编辑，分别设置查看、发布和导出权限。支持共享筛选、编辑冲突提醒与历史版本恢复。', 'Team projects and version recovery', 'Invite collaborators, set viewing, publishing and export rights, share filters and restore previous versions. Editors are warned about conflicting changes.'),
     ('1.12.0','移动体验与一键导出','优化官网、工作台和后台的布局与切换动效。支持直接导出当前答卷范围、按需附加字段，以及预览统计分享权限。','Mobile experience and one-click exports','Improved navigation, mobile layouts and page transitions. Export the current results with one click, choose extra fields and preview what recipients can see.'),
     ('1.11.3','答卷浏览和导出体验优化','优化页面切换和下拉菜单。连续查看答卷时保持翻页栏稳定，导出时可按权限选取 IP、时间和填写时长。管理员可在用户列表查看和搜索登录账号。','Smoother navigation and response exports','Switch between responses without losing your place. Updated dropdowns and account search. Choose permitted IP and timing fields for Excel exports.'),
@@ -63,6 +65,7 @@ BUILTIN = [
     ('1.11.0','分页设计、答题权限与交叉分析','编辑器支持拖拽排序、撤销重做和个人题库。新增滑块、排序、图片选择、签名和附件题。可设置答题口令和填写次数，按多项条件比较回答。修复模板卡片越界。','Survey design, access and cross-tabs','Reorder questions, undo edits, save questions and create pages. Use sliders, ranking, image choices, signatures and attachments. Set access rules and compare groups. Fixed overflowing template cards.')
 ]
 JAPANESE={
+ '1.14.0':('ダッシュボードと定期レポート','設問を選び、週報・月報を作成して権限に応じて PDF を出力できます。クロス集計にグループ別棒グラフを追加しました。'),
  '1.13.0':('チームプロジェクトとバージョンの復元', 'メンバーを招待し、閲覧・公開・出力権限を個別に設定できます。フィルター共有、編集の競合通知、以前のバージョンの復元に対応しました。'),
  '1.12.0':('モバイル表示とワンクリック出力','画面の切り替えとスマートフォン表示を改善しました。絞り込み結果の出力、追加項目の選択、共有権限のプレビューができます。'),
  '1.11.3':('回答の閲覧と出力を改善','ページの切り替えや選択メニューを改善しました。回答を連続して閲覧でき、権限に応じて IP アドレスや日時を出力できます。管理者はログイン名を検索できます。'),

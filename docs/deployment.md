@@ -57,3 +57,9 @@ node tests/revisions.cjs
 ```
 
 源码检查需要 Git 与 Node.js。可通过 `PLAYWRIGHT_CHROMIUM_EXECUTABLE` 指定兼容的浏览器。历史兼容套件如 `tests/transfer.py`、`tests/locale_audit.cjs` 需配置隔离的配套工作簿目录。不要在生产数据目录运行测试，也不要将工作簿、凭据或含有真实答卷的测试输出提交到 Git。
+
+## 1.14 定期报告
+
+标准入口 `python -B server.py` 在初始化后启动后台线程，每 5 分钟检查一次北京时间的上一完整周期。无需外部任务队列或邮件服务。重启时仅补最近一期。默认关闭，开启后在 `brief_settings` 保存配置，在 `brief_editions` 存储聚合快照。问卷、类型和周期起日构成唯一键。更新代码前用 SQLite 备份接口复制数据库。回滚应用代码时保留当前数据库。
+
+运行 `python -B tests/teams.py` 检查权限和定期报告，运行 `node tests/teams.cjs` 检查看板、手机布局和 PDF 下载。两项测试均使用临时数据库。

@@ -5,11 +5,11 @@
 <h1 align="center">云问卷 · Yunwenjuan</h1>
 
 <p align="center"><strong>面向个人与团队的自托管问卷与数据分析平台</strong></p>
-<p align="center">可视化设计 · 多渠道收集 · 交叉分析 · 团队协作 · Excel 导出</p>
+<p align="center">可视化设计 · 多渠道收集 · 交叉分析 · 团队协作 · Excel 与 PDF 导出</p>
 
 <p align="center">
   <a href="LICENSE"><img alt="PolyForm Noncommercial 1.0.0" src="https://img.shields.io/badge/License-PolyForm%20Noncommercial-4764cf"></a>
-  <a href="CHANGELOG.md"><img alt="Version 1.13.0" src="https://img.shields.io/badge/Version-v1.13.0-269663"></a>
+  <a href="CHANGELOG.md"><img alt="Version 1.14.0" src="https://img.shields.io/badge/Version-v1.14.0-269663"></a>
   <img alt="Python 3.10+" src="https://img.shields.io/badge/Python-3.10%2B-3977ab">
   <img alt="SQLite 3" src="https://img.shields.io/badge/SQLite-3-07889b">
   <img alt="7 languages" src="https://img.shields.io/badge/Languages-7-805bc4">
@@ -40,6 +40,7 @@
 | --- | --- |
 | 设计问卷 | 40 个模板、17 种题型、分页与条件显示、题库、自动保存和移动预览 |
 | 收集反馈 | 链接与渠道二维码、开放时间、问卷口令、断点续填、重复提交和修改策略 |
+| 定期报告 | 自选看板题目、按周或按月生成快照、站内通知、受权限控制的 PDF 导出 |
 | 分析数据 | 回收趋势、按题统计、交叉分析、时间对比、筛选方案和答卷复核 |
 | 团队协作 | 定向邀请、成员到期提醒、共享草稿、冲突保护、历史版本和项目活动 |
 | 分享与下载 | 免登录统计链接，分别控制单份答卷、开放题原文、IP 和 Excel 导出 |

@@ -86,8 +86,8 @@ with closing(server.connect()) as db:
     assert db.execute('SELECT detail FROM journal WHERE target=? ORDER BY id DESC',(note['version'],)).fetchone()[0]=='2025-08-01 19:05'
 a('releases',dict(action='withdraw',id=nid,revision=3))
 assert note['version'] not in anon('releases')['dates']
-assert len(anon('releases')['items'])==13
-assert anon('releases')['version']=='1.13.0'
+assert len(anon('releases')['items'])==14
+assert anon('releases')['version']=='1.14.0'
 existing=next(r for r in a('releases')['items'] if r['version']=='1.11.1')
 a('releases',dict(existing,action='save',released='2026-12-09'))
 assert anon('releases')['dates']['1.11.1']=='2026-12-09'

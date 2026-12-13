@@ -21,6 +21,9 @@ def request(actor,action='list',status=200,**body):
     h=object.__new__(server.Handler)
     h.command='POST'
     h.path='/api/platform/teams' if actor=='admin' else '/api/teams'
+    if action.startswith('brief:'):
+        h.path=h.path.replace('/teams','/briefs')
+        action=action.split(':')[1]
     raw=json.dumps(dict(body,action=action)).encode()
     h.headers={'Cookie':('dq_admin=' if actor=='admin' else 'dq=')+'test-'+actor,
                'X-Survey':'1','Content-Length':str(len(raw)),'Content-Type':'application/json'}
@@ -96,10 +99,45 @@ def run(db):
     summary=request('analyst','report',**report)
     assert summary['total']==3 and summary['questions'][0]['options'][0]['count']==2
     assert 'PrivateNote' not in str(summary) and '192.0.2.' not in str(summary)
+    from backend.reporting import briefs
+    from datetime import date
+    assert briefs.period(date(2024,3,1),'month')==(date(2024,1,1),date(2024,2,1),date(2024,3,1))
+    assert briefs.period(date(2026,3,9),'week')[1]==date(2026,3,2)
+    request('','brief:read',401,kind=KIND)
+    request('viewer','brief:read',403,**report)
+    request('analyst','brief:pdf',403,**report)
+    request('analyst','brief:configure',403,**report)
+    request('analyst','brief:read',403,serials=[1],**report)
+    result=request('owner','brief:read',kind=KIND,serials=[2])
+    assert result['summary']['total']==1 and result['summary']['charts'][0]['options'][1]['count']==1
+    opts=dict(kind=KIND,pins=['2','1'],shared=False,cadence='both',version=0)
+    request('owner','brief:configure',400,**dict(opts,pins=['1','1']))
+    first=request('owner','brief:configure',**opts)
+    request('owner','brief:configure',409,**opts)
+    assert len(first['editions'])==2
+    assert not request('analyst','brief:read',**report)['editions']
+    eid=first['editions'][0]['id']
+    request('analyst','brief:read',403,edition=eid,**report)
+    request('owner','brief:read',404,kind=EDIT,edition=eid)
+    opts.update(shared=True,version=1)
+    request('owner','brief:configure',**opts)
+    briefs.tick(server.connect)
+    assert len(request('analyst','brief:read',**report)['editions'])==2
+    assert 'texts' not in str(request('analyst','brief:read',edition=eid,**report))
+    with db:
+        db.execute('BEGIN IMMEDIATE')
+        briefs.generate(db,KIND,date(2026,4,1))
+        briefs.generate(db,KIND,date(2026,4,1))
+    march=db.execute("SELECT summary FROM brief_editions WHERE mode='month' AND start='2026-03-01'").fetchone()
+    assert json.loads(march[0])['total']==3 and 'PrivateNote' not in march[0]
     def update(**permissions):
         return request('owner','update',project=pid,member=mids['analyst'],role='analyst',
                        permissions=dict(stats=True,export=True,**permissions))
     update()
+    pdf=request('analyst','brief:pdf',**report)
+    assert pdf['canExport'] and 'PrivateNote' not in str(pdf) and '192.0.2.' not in str(pdf)
+    request('owner','brief:configure',**dict(opts,version=2,shared=False,cadence='off'))
+    request('analyst','brief:pdf',403,edition=eid,**report)
     assert 'PrivateNote' not in download(project=pid)
     request('analyst','export',403,fields=['ip'],**report)
     update(individual=True)
@@ -144,6 +182,7 @@ def run(db):
     request('analyst','report',403,**report)
     request('analyst','detail',403,serial=1,**report)
     request('analyst','export',403,**report)
+    request('analyst','brief:pdf',403,**report)
     request('owner','remove',member=mids['editor'],project=pid)
     assert teams.can(db,'editor',EDIT,'edit') is None
     request('owner','invite',project=pid,user='editor',role='editor')
@@ -183,8 +222,10 @@ def run(db):
     db.execute("UPDATE published SET owner='external' WHERE kind=?",(KIND,))
     db.commit()
     request('newViewer','preview',403,**report)
+    for table in ('brief_settings','brief_editions'):
+        assert not db.execute('SELECT 1 FROM '+table+' WHERE kind=?',(KIND,)).fetchone()
     assert all('PrivateNote' not in str(tuple(r)) for r in db.execute('SELECT * FROM team_events'))
-    print('PASS team permissions, invitations, isolation, filters, protected XLSX, expiry and revocation')
+    print('PASS calendar reports, PDF grants, team permissions, invitations, isolation, filters, protected XLSX, expiry and revocation')
 
 
 if __name__=='__main__':

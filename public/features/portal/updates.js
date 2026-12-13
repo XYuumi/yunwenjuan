@@ -24,7 +24,7 @@ function releaseArchive(){
   if(i===1&&archive)return plannedArchive(archive)
   if(i===2){
    const items=[
-    ["1.14", "定期报告", "Scheduled reports", "探索按周或按月生成项目摘要，仅向仍有查看权限的成员开放。", "Explore weekly or monthly summaries for authorized team members."]]
+    ["1.15", "团队模板库", "Team templates", "计划支持按项目整理和复用问卷模板。", "Organize and reuse templates for each project."]]
    body.innerHTML=`<h2>开发计划</h2><p class="archiveNote">${L('以下为拟开发方向，具体功能和发布时间可能调整。','Proposed features and timing may change.')}</p>`+items.map(([v,cn,en,desc,detail])=>`<article class="releaseItem"><div><span>v${v}</span></div><div class="releaseText"><b>${L(cn,en)}</b><p>${L(desc,detail)}</p></div></article>`).join('')
    return
   }

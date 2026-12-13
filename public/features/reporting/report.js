@@ -613,7 +613,7 @@ function report(detail,{data,source:group}){
  work().innerHTML=heading(headingText,`<button id="reload" title="刷新">${icon('RefreshCw',16)}</button>${reportManager(f)?`<button class="soft" id="shareReport">${icon('Share2',16)}分享统计</button>`:''}${canExport?exportControls():exportRequestClosed(f)?'':`<button id="upgrade" ${f.request?.state==='pending'?'disabled':''}>${f.request?.state==='pending'?'导出权限审核中':'申请导出权限'}</button>`}`)+`<div class="box reportHeader"><div class="spread reportTools">
  <select id="surveySelect" aria-label="选择问卷">${reportOptions(kinds.map(k=>[k,session.forms[k].title]),key)}</select>
  ${preset(key)&&f.original?`<div class="pills"><button data-source="online">在线新增</button><button data-source="original">原始问卷</button></div>`:`<span class="reportSource112">${L('在线答卷','Online responses','オンライン回答')}</span>`}</div><div id="totals"></div></div>
- <div class="tabs">${[['stats','逐题统计'],['cross','交叉分析'],['compare','日期对比'],['records','答卷明细'],...(f.owner?[['channels','渠道转化']]:[])].map(([id,name])=>`<button data-tab="${id}">${name}</button>`).join('')}</div>
+ <div class="tabs">${[['stats','逐题统计'],...(group==='online'&&reportManager(f)?[['board','数据看板']]:[]),['cross','交叉分析'],['compare','日期对比'],['records','答卷明细'],...(f.owner?[['channels','渠道转化']]:[])].map(([id,name])=>`<button data-tab="${id}">${name}</button>`).join('')}</div>
  <div id="criteria"></div><div id="reportBody"></div>`
  $('#reload').onclick=()=>refreshView()
  if($('#shareReport'))$('#shareReport').onclick=()=>statsSharing(key,group)
@@ -650,6 +650,7 @@ function report(detail,{data,source:group}){
  const allDates=[...new Set(dates)].sort()
  const docs=data.rows.map((r,i)=>[...r,...(data.details[i]||[]),data.extra[i]].join(' ').toLowerCase())
  const fields=['keyword','groupBy','pick','from','until','channel','review','compareFrom','compareTo']
+ if(tab==='board'&&(group!=='online'||!reportManager(f)))tab='stats'
  if(tab==='channels'&&!channels.length)tab='stats'
  const dateControls=(a,b,label)=>`<div class="dateBox"><input type="date" id="${a}" aria-label="${label}起始日期">至<input type="date" id="${b}" aria-label="${label}截止日期"></div>`
  $('#criteria').innerHTML=`<div class="box insFilter">
@@ -792,6 +793,11 @@ function report(detail,{data,source:group}){
    const second=range(v.compareFrom,v.compareTo)
    target.innerHTML=comparePeriods(questions,filtered,second.map(i=>answers[i]),[rangeLabel(v.from,v.until),rangeLabel(v.compareFrom,v.compareTo)],!!m)
    return
+  }
+  if(tab==='board'){
+   const panel=document.createElement('div')
+   target.replaceChildren(panel)
+   return briefsUI.mount(panel,{kind:key,...(ids.length<answers.length?{serials:ids.map(i=>i+1)}:{})})
   }
   if(!ids.length){target.innerHTML=empty(answers.length?'未找到匹配的答卷':'暂未收到答卷');return}
   if(tab==='records')return records(key,data,ids,{signals,endpoint,state:recordState})
