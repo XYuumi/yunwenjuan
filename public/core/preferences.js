@@ -6,6 +6,7 @@
  const languages={'zh-CN':'简体中文','zh-TW':'繁體中文','en-US':'English','ja-JP':'日本語','ko-KR':'한국어','fr-FR':'Français','es-ES':'Español'}
  window.interfaceLanguages=languages
  const requested=new URLSearchParams(location.search).get('lang')
+ let formLocale
  let linkLanguage=Object.keys(languages).find(k=>k===requested||k.slice(0,2)===requested)
  const short={'zh-CN':'简','zh-TW':'繁','en-US':'EN','ja-JP':'日','ko-KR':'한','fr-FR':'FR','es-ES':'ES'}
  const autoLang=()=>/^zh-(TW|HK|Hant|MO)/i.test(navigator.language)?'zh-TW':Object.keys(languages).find(k=>k.startsWith(navigator.language.toLowerCase().split('-')[0]+'-'))||'zh-CN'
@@ -86,7 +87,7 @@
   const before=root.lang
   root.dataset.theme=p.mode==='system'?(night.matches?'dark':'light'):p.mode
   root.dataset.accent=p.accent;root.dataset.font=p.size;root.dataset.density=p.density;root.dataset.motion=p.motion
-  root.lang=linkLanguage||(p.lang==='auto'?autoLang():p.lang)
+  root.lang=formLocale||linkLanguage||(p.lang==='auto'?autoLang():p.lang)
   if(observer){
    if(root.lang!==before){
     observer.disconnect()
@@ -96,6 +97,10 @@
    }
    entry()
   }
+ }
+ window.applyFormLocale=lang=>{
+  formLocale=Object.hasOwn(languages,lang)?lang:undefined
+  apply(current)
  }
  apply(current)
  night.addEventListener?.('change',()=>{if(!preview)apply(current)})
@@ -114,7 +119,13 @@
  async function change(key,value){
   if(preview||writing||!fields[key].includes(value))return
   const previous=current,previousLink=linkLanguage
-  if(key==='lang')linkLanguage=undefined
+  if(key==='lang'){
+   linkLanguage=undefined
+   if(formLocale){
+    formLocale=undefined
+    window.dispatchEvent(new Event('followinterface'))
+   }
+  }
   current={...previous,[key]:value}
   writing=true;apply(current)
   try{

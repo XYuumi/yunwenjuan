@@ -53,7 +53,7 @@
 }
 .wf .wf-preview input::placeholder{color:var(--muted)}
 .wf .wf-preview :is(.wf-text,.wf-settings) input:focus,.wf .wf-report select:focus,.wf .wf-editor:focus-within{
- border-color:var(--brand);box-shadow:0 0 0 3px var(--wf-glow);outline:none;
+ border-color:var(--brand);box-shadow:0 0 0 1px var(--wf-glow);outline:none;
 }
 .wf .wf-answers label:has(:focus-visible),.wf :is(button,a):focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 .wf .wf-answers label:has(:focus-visible) input{outline:none}
@@ -65,7 +65,7 @@
 .wf .wf-settings label{display:block;margin-bottom:17px;color:var(--text)}
 .wf .wf-settings label input{margin-top:5px}
 .wf .wf-report>div:first-child{gap:12px;flex-wrap:wrap}
-.wf .wf-report select{width:auto;padding-right:9px}
+.wf .wf-report select{display:inline-flex;width:auto;padding-right:9px}
 .wf .wf-chart{gap:clamp(12px,2vw,30px)}
 .wf .wf-key{min-width:0}
 .wf .wf-key>div{line-height:1.45}

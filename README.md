@@ -9,7 +9,7 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-4764cf"></a>
-  <a href="CHANGELOG.md"><img alt="Version 1.18.0" src="https://img.shields.io/badge/Version-v1.18.0-269663"></a>
+  <a href="CHANGELOG.md"><img alt="Version 1.19.0" src="https://img.shields.io/badge/Version-v1.19.0-269663"></a>
   <img alt="Python 3.10+" src="https://img.shields.io/badge/Python-3.10%2B-3977ab">
   <img alt="SQLite 3" src="https://img.shields.io/badge/SQLite-3-07889b">
   <img alt="7 languages" src="https://img.shields.io/badge/Languages-7-805bc4">
@@ -39,9 +39,9 @@
 
 | 发布前 | 收集中 | 回收后 |
 | :--- | :--- | :--- |
-| **整理问卷** · 用文件夹与标签批量分类，从六套预设开始设计主题 | **协作跟进** · 围绕问卷讨论、分派任务，在消息中心订阅周报或月报 | **编排报告** · 逐题选择图表，设置配色、分栏和 PDF 分页 |
+| **批量编排** · 拖动题组，从题库多选插入，用多个条件决定题目是否显示 | **精细收集** · 随机题序和选项，按选项限制人数，切换问卷语言同步翻译界面 | **分组分析** · 按第三个字段筛选，比较组间差异，组合图表并导出 CSV |
 
-管理员可以在运营数据页查看回收趋势、填写转化和待办事项，按时间范围下载汇总数据。
+管理员可以为登录页、问卷和提交成功页设置品牌文案。所有账号都可开启二次验证、核对登录设备并单独退出其他会话。
 
 [查看完整更新日志](CHANGELOG.md) · [反馈问题](https://github.com/XYuumi/yunwenjuan/issues)
 

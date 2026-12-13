@@ -502,7 +502,7 @@ class Handler(BaseHTTPRequestHandler):
                 end=require_open(db,kind,prior is not None or (not scope and not user and policy=='edit'))
                 if not collection.admit(self,db,kind,user,cookies,False,policy,prior is not None,bool(scope)):return
                 started=now().isoformat(timespec='seconds')
-                return self.reply(dict(form=schema,resumeScope=scope,previous=responses.previous(prior,schema),translations=locales.visible(db,kind,schema),distribution=distribute.public_info(db,kind),deadline=end,now=now().isoformat(),started=started,signature=stamp(db,responses.signing_key(kind+digest(json.dumps(schema,sort_keys=True)),policy,who,prior),started)))
+                return self.reply(dict(form=schema,fullOptions=collection.full_options(db,kind,schema,prior) if custom else {},resumeScope=scope,previous=responses.previous(prior,schema),translations=locales.visible(db,kind,schema),distribution=distribute.public_info(db,kind),deadline=end,now=now().isoformat(),started=started,signature=stamp(db,responses.signing_key(kind+digest(json.dumps(schema,sort_keys=True)),policy,who,prior),started)))
             if post and action=='submit':
                 self.rate('submit',30)
                 db.execute('BEGIN IMMEDIATE')
@@ -523,6 +523,7 @@ class Handler(BaseHTTPRequestHandler):
                 check(validate_custom(schema,answers) if custom else validate(kind,answers),'请检查必填项、数值范围及到访月份')
                 started,signature=body.get('started'),body.get('signature')
                 check(type(started)==str and type(signature)==str and hmac.compare_digest(stamp(db,responses.signing_key(kind+digest(json.dumps(schema,sort_keys=True)),policy,who,prior),started),signature),'请重新打开问卷')
+                if custom:collection.check_quotas(db,kind,schema,answers,prior)
                 when=now()
                 seconds=max(0,int((when-datetime.fromisoformat(started)).total_seconds()))
                 if prior:responses.record_edit(db,prior,body,self.client_ip(),when,seconds)

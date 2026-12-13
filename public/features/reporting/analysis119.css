@@ -1,0 +1,26 @@
+.layer119{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px;margin-top:14px}
+.layer119 label{min-width:0;font-size:13px;color:var(--text);font-weight:500}
+.layer119 select{margin-top:6px;width:100%;min-width:0;font-weight:400;height:41px}
+.layer119 [hidden]{display:none}
+.tools119{margin-top:15px;flex-wrap:wrap}
+.tools119 button,.report119 button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+#compare119[aria-pressed=true]{background:var(--soft);color:var(--brand);border-color:var(--brand)}
+.anCross small.delta119{display:block;color:var(--brand);font-size:12px;white-space:normal}
+.report119{margin-top:18px}
+.report119 h3{margin:0}
+#count119{font-size:13px;color:var(--muted);font-weight:400;margin-inline-start:8px}
+#title119{width:100%;margin-top:14px}
+#items119 article{padding:18px 0;border-top:1px solid var(--line);overflow-wrap:anywhere;min-width:0}
+#items119 article>.spread>strong{flex:1 1 240px}
+#items119 .spread,.report119>.spread{flex-wrap:wrap;gap:10px}
+.remove119,.move119{font-size:13px}
+@media(max-width:540px){
+ .tools119 button,.layer119 select,.report119 .spread button{min-height:42px}
+ .tools119 .brCheck{width:100%}
+ .anCross .anAxes label:last-child{grid-column:1/-1}
+}
+.anCross .anCell:has(.delta119){min-width:76px}
+.anCross .anCell:disabled:has(.delta119){opacity:1;color:var(--muted)}
+.anCross .anCell .delta119{white-space:nowrap}
+.anCross .anCell:disabled .delta119{color:var(--text)}
+.anCross .hint span+span{margin-inline-start:.3em}

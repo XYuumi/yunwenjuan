@@ -21,6 +21,8 @@ jobs:
           python -B tests/standalone.py
           python -B tests/teams.py
           python -B tests/organize.py
+          python -B tests/logic119.py
+          python -B tests/security119.py
           python -B tests/design118.py
           python -B tests/revisions.py
       - name: Browser flows with disposable accounts
@@ -29,3 +31,4 @@ jobs:
           npx playwright install --with-deps chromium
           node tests/teams.cjs
           node tests/revisions.cjs
+          node tests/logic119.cjs

@@ -71,14 +71,26 @@ for(const role of ['admin','survey_owner','guest']){
   assert.equal(status,403)
  }
  for(const view of (role==='guest'?['/about?guide=4','/','/tourist']:role==='admin'?['overview','forms','account','policy','users','releases','health']:['overview','forms','results','records','account'])){
-  await page.goto(root+(role==='guest'?view:url+'?view='+view))
+  if(touch&&view==='results'){
+   await page.setViewportSize({width:320,height:820})
+   let resume
+   const pendingSession=new Promise(resolve=>{resume=resolve})
+   await page.route('**/api/session*',async r=>{await pendingSession;await r.fallback()},{times:1})
+   await page.goto(root+url+'?view=results',{waitUntil:'domcontentloaded'})
+   try{
+    await page.waitForSelector('main .loading119')
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'loading placeholder overflow')
+   }finally{resume()}
+   await page.waitForSelector('#work')
+  }else await page.goto(root+(role==='guest'?view:url+'?view='+view))
   await page.waitForTimeout(230)
   for(const width of [1280,320]){
    await page.setViewportSize({width,height:820})
    await page.waitForTimeout(100)
    const issues=await page.evaluate(()=>{
     const gov=[...document.querySelectorAll('main *')].filter(e=>e.offsetWidth&&e.getBoundingClientRect().right>innerWidth+2).map(e=>e.tagName+'.'+e.className).slice(0,5)
-    return {overflow:document.documentElement.scrollWidth-innerWidth,gov}
+    const outside=[...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>innerWidth+1).slice(0,8).map(e=>[e.tagName,e.id,String(e.className),e.getBoundingClientRect().right])
+    return {overflow:document.documentElement.scrollWidth-innerWidth,gov,outside}
    })
    assert(issues.overflow<=0,JSON.stringify({view,width,issues}))
    if(view==='/'||view==='overview'||view==='records'||view==='/tourist'||view==='/about?guide=4')await shot(role+'-'+view.replace(/\W/g,'')+width)

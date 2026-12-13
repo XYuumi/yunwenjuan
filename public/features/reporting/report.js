@@ -813,7 +813,7 @@ function report(detail,{data,source:group}){
   })
   if(tab==='audience')return projects115.audience(target,ids,answers,questions,data.details,audienceState)
   if(tab==='records')return records(key,data,ids,{signals,endpoint,state:recordState})
-  if(tab==='cross')return analytics.cross(filtered)
+  if(tab==='cross')return analytics.cross(filtered,{key,group,canExport})
   target.innerHTML=`<p class="anHint">选中人数或图表区域，可查看对应答卷。</p><div class="spread chartNav"><select id="jump" aria-label="题目定位">${reportOptions([['','快速定位题目'],...questions.map(q=>[q.id,'Q'+q.id+' '+q.title])])}</select><div class="btns"><button data-mode="bar" class="${mode==='bar'?'soft':''}">${icon('ChartBar',16)}条形图</button><button data-mode="pie" class="${mode==='pie'?'soft':''}">${icon('ChartPie',16)}环形图</button>${canExport?`<button id="print" title="打印统计报告">${icon('Printer',16)}</button>`:''}</div></div>
   ${questions.map(q=>questionStats(q,filtered,mode,!!m)).join('')}`
   analytics.charts()

@@ -109,7 +109,15 @@ def previous(row,schema):
     data=json.loads(row['content'])
     removed=[key for key in data if key in private]
     for key in removed:del data[key]
-    return dict(answers=data,revision=row['revision'],submitted=row['created'],modified=row['modified'] or row['created'],reenter=removed)
+    result=dict(answers=data,revision=row['revision'],submitted=row['created'],modified=row['modified'] or row['created'],reenter=removed)
+    if schema.get('shuffleQuestions') or any(q.get('shuffleOptions') for s in schema['steps'] for q in s['questions']):
+        # Reopen the first submission's layout without exposing the receipt token.
+        # Mirrors logic119.random's 32-bit FNV-1a initialization on ASCII tokens.
+        seed=2166136261
+        for char in row['token']:
+            seed=((seed^ord(char))*16777619)&0xffffffff
+        result['orderSeed']=seed
+    return result
 
 
 def signing_key(base,policy,user,row):

@@ -24,28 +24,29 @@ const flow117=(()=>{
  function open(items,edit){
   if(!items.length)return toast(t('empty'))
   const positions=new Map(items.map((q,i)=>[q.uid,i+1]))
-  const sources=new Set(items.map(q=>q.source))
+  const sources=new Set(items.flatMap(q=>logic119.rules(q).map(r=>r.source)))
   const errors=new Set(studioIssues(items).map(v=>v.i))
   const conflicts=new Set(quality116.advice(items).filter(v=>v.msg==='触发条件会跳过本题').map(v=>v.i))
   const path=[],answers=new Map()
   let page=1
   const cards=items.map((q,i)=>{
-   const id=i+1,source=positions.get(q.source),jump=positions.get(q.jumpTo)
-   const before=items[source-1]
-   const canShow=source<id&&['one','multi','dropdown','yesno','picture'].includes(before.kind)&&q.value&&before.options.includes(q.value)
+   const id=i+1,jump=positions.get(q.jumpTo)
+   const canShow=q.source&&logic119.valid(q,i,items)
    const canJump=q.jumpTo&&design115.validJump(q,i,items)
    const invalid=q.source&&!canShow||q.jumpTo&&!canJump
    const issue=invalid?'invalid':conflicts.has(i)?'conflict':errors.has(i)?'check':''
    const options=(sources.has(q.uid)||canJump)?q.options||[]:[]
    path.push({
     id:String(id),
-    when:canShow?{id:String(source),value:q.value}:null,
+    when:canShow?logic119.condition(q,items):null,
     jump:canJump?{to:String(jump),value:q.jumpValue}:null
    })
    if(i&&q.pageBreak)page++
    return `<li data-flow-node="${id}" tabindex="-1">
     <div class="flowHead"><b>Q${id}</b><strong>${esc(q.title||'—')}</strong><small>${t('page')} ${page}</small></div>
-    ${canShow?`<button data-flow-link="${source}">${t('show')} · Q${source} → ${esc(q.value)}</button>`:''}
+    ${canShow?logic119.rules(q).map(r=>`<button data-flow-link="${positions.get(r.source)}">${t('show')} · Q${positions.get(r.source)} → ${esc(r.value)}</button>`).join(`<small>${logic119.t(q.match||'all')}</small>`):''}
+    ${q.shuffleOptions?`<small>${logic119.t('options')}</small>`:''}
+    ${q.quotas?.length?`<small>${logic119.t('quota')} · ${q.quotas.map(r=>esc(r.value)+' × '+r.limit).join(' / ')}</small>`:''}
     ${canJump?`<button data-flow-link="${jump}">${t('jump')} · ${esc(q.jumpValue)} → Q${jump}</button>`:''}
     ${options.length?`<div class="flowChoices">${q.kind==='multi'?`<small>${t('multi')}</small>`:''}
      ${options.map((v,j)=>`<button data-flow-choice="${id}:${j}">${esc(v||'—')}</button>`).join('')}</div>`:''}

@@ -62,15 +62,15 @@ window.fill111=(()=>{
   if(q.kind==='rank')return `<p class="hint">请按优先顺序排列，第一项排在最上方。</p>
    <ol class="f111rank" ${label}>${(q.options||[]).map((opt,i)=>`<li draggable="true" data-index="${i}"><span data-raw data-option-index="${i}">${esc(opt)}</span>
    <button type="button" data-shift="-1" title="上移一位" aria-label="上移一位">↑</button><button type="button" data-shift="1" title="下移一位" aria-label="下移一位">↓</button></li>`).join('')}</ol>
-   <div class="f111actions"><button type="button" class="soft" data-confirm>确认当前顺序</button><output aria-live="polite"></output><button type="button" class="link" data-clear>清空回答</button></div>`
+   <div class="f111actions"><button type="button" class="soft" data-confirm>确认当前顺序</button><span class="f111measure" aria-hidden="true">已记录顺序</span><output aria-live="polite"></output><button type="button" class="link" data-clear hidden>清空回答</button></div>`
   if(q.kind==='picture')return `<div class="f111pictures" role="radiogroup" ${label}>${(q.options||[]).map((opt,i)=>{
    const src=q.images?.[i]
    return `<label>${typeof src==='string'&&/^data:image\/(?:jpeg|png);base64,[A-Za-z0-9+/]+=*$/i.test(src)?`<img alt="" src="${src}" loading="lazy" draggable="false">`:''}
      <span><input type="radio" name="q${q.id}" value="${esc(opt)}"><span data-raw data-option-index="${i}">${esc(opt)}</span></span></label>`
   }).join('')}</div>`
   if(q.kind==='signature')return `<p class="hint">用手指或鼠标在框内签名。</p><canvas class="f111sign" width="800" height="280" aria-label="签名区域"></canvas>
-   <div class="f111actions"><output aria-live="polite"></output><button type="button" data-clear>清除签名</button></div>`
-  if(q.kind==='file')return `<div class="f111file"><label><input type="file" aria-label="请选择文件" accept=".png,.jpg,.jpeg,.pdf,image/png,image/jpeg,application/pdf"><span>请选择文件</span></label>
+   <div class="f111actions"><span class="f111measure" aria-hidden="true">已签名</span><output aria-live="polite"></output><button type="button" data-clear>清除签名</button></div>`
+  if(q.kind==='file')return `<div class="f111file"><label><input type="file" aria-label="请选择文件" accept=".png,.jpg,.jpeg,.pdf,image/png,image/jpeg,application/pdf"><span>请选择文件</span><span class="f111measure" aria-hidden="true">请选择文件</span><span class="f111measure" aria-hidden="true">替换文件</span></label>
     <p class="hint">支持 PNG、JPEG 或 PDF，单个文件不超过 1 MB。</p>
     <div class="f111actions"><output role="status"></output><button type="button" class="link" data-clear hidden>移除文件</button></div></div>`
   return ''
@@ -119,8 +119,8 @@ window.fill111=(()=>{
    item.ondragend=()=>{drag=null}
    for(const b of item.querySelectorAll('button'))b.onclick=()=>move(item,Array.from(list.children).indexOf(item)+Number(b.dataset.shift),b)
   }
-  confirm.onclick=()=>{announce(true);changed()}
-  clear.onclick=()=>{reset();changed()}
+  confirm.onclick=()=>{announce(true);changed();clear.focus({preventScroll:true})}
+  clear.onclick=()=>{reset();changed();confirm.focus({preventScroll:true})}
   return {reset,read:()=>ranked?Array.from(list.children,n=>q.options[n.dataset.index]):null}
  }
  function slider(box,saved,changed){
@@ -201,7 +201,15 @@ window.fill111=(()=>{
    button.hidden=!value&&!issue
    status.toggleAttribute('data-raw',!!value)
    status.textContent=value?value.name:issue==='正在读取文件…'?issue:''
+   if(value){
+    status.title=value.name
+    status.tabIndex=0
+   }else{
+    status.removeAttribute('title')
+    status.removeAttribute('tabindex')
+   }
    label.textContent=value?'替换文件':'请选择文件'
+   input.setAttribute('aria-label',label.textContent)
   }
   function reset(){revision++;input.value='';value=null;issue='';refresh()}
   input.onchange=async()=>{
@@ -221,7 +229,7 @@ window.fill111=(()=>{
    refresh();changed()
    box.querySelector('.error').textContent=issue
   }
-  button.onclick=()=>{reset();changed()}
+  button.onclick=()=>{reset();changed();input.focus({preventScroll:true})}
   refresh()
   return {reset,read:()=>value,error:()=>issue}
  }

@@ -1,6 +1,26 @@
 'use strict';
 ;(()=>{
- const translations=new Map(`运营数据|Platform analytics|運営データ|운영 데이터|Statistiques du site|Estadísticas del sitio
+ const translations=new Map(`批量编辑、分组分析与账号安全|Bulk editing, group reports and account security|一括編集・グループ比較・アカウント保護|일괄 편집, 그룹 보고서와 계정 보안|Édition groupée, rapports et sécurité|Edición por lotes, informes y seguridad
+支持题组编辑、组合条件、随机顺序和选项配额。新增分组报表、品牌页面与二次验证，优化手机填写与暂存体验。|Edit groups of questions, combine conditions, shuffle items and set quotas. Compare groups, customize branding and enable two-factor authentication. Improved mobile forms and autosave.|複合条件、ランダム表示、選択肢別の定員、グループ別レポート、ブランド設定と二要素認証に対応。スマホでの回答と一時保存を改善しました。|일괄 편집, 복합 조건, 무작위 표시, 할당량, 그룹 보고서, 브랜드 설정 및 2단계 인증을 지원합니다. 모바일 응답과 임시 저장을 개선했습니다.|Édition groupée, conditions multiples, ordre aléatoire, quotas, rapports par groupe, personnalisation et double authentification. Amélioration du formulaire mobile.|Edición por lotes, condiciones combinadas, orden aleatorio, cupos, informes por grupos, marca y verificación en dos pasos. Mejoras para móviles y autoguardado.
+接下来将集中修复已知问题，逐项检查手机和电脑上的操作体验。|Maintenance will focus on known issues and testing desktop and mobile workflows.|既知の問題の修正とスマホ・パソコンの動作確認に集中します。|알려진 문제 해결과 모바일 및 PC 테스트에 집중합니다.|Priorité aux correctifs et aux tests sur mobile et ordinateur.|Prioridad a las correcciones y las pruebas en móviles y ordenadores.
+等待填写|Ready to save|入力待ち|입력 대기|En attente|En espera
+未开启暂存|Autosave off|一時保存オフ|자동 저장 꺼짐|Sauvegarde désactivée|Autoguardado desactivado
+使用二次验证|Use two-factor authentication|二要素認証を使う|2단계 인증 사용|Utiliser la double authentification|Usar verificación en dos pasos
+退出此设备|Sign out device|この端末からログアウト|기기 로그아웃|Déconnecter|Cerrar sesión
+从新的浏览器或网络登录时，消息中心会提醒你。|Your inbox will alert you to sign-ins from a new browser or network.|新しいブラウザやネットワークからのログインは受信箱に通知されます。|새 브라우저나 네트워크에서 로그인하면 알림이 전송됩니다.|Votre messagerie vous avertira en cas de nouveau navigateur ou réseau.|Recibirás un aviso al acceder desde otro navegador o red.
+检测到新的登录环境，请核对登录设备|New sign-in environment. Check your devices.|新しい環境からのログインです。端末を確認してください。|새 로그인 환경입니다. 기기를 확인하세요.|Nouvelle connexion. Vérifiez vos appareils.|Nuevo entorno de acceso. Revisa los dispositivos.
+动态口令或恢复码|Authenticator or recovery code|認証コードまたは復旧コード|인증 코드 또는 복구 코드|Code de vérification ou de secours|Código de autenticación o recuperación
+请输入动态口令或恢复码|Enter your authenticator or recovery code|認証コードまたは復旧コードを入力してください|인증 코드 또는 복구 코드를 입력하세요|Saisissez un code de vérification ou de secours|Introduce el código de autenticación o recuperación
+动态口令或恢复码无效|Invalid authenticator or recovery code|認証コードまたは復旧コードが無効です|잘못된 인증 코드 또는 복구 코드|Code incorrect|Código no válido
+扫码或将密钥手动录入验证器，10 分钟内有效。|Scan or enter the key in your authenticator within 10 minutes.|10分以内に認証アプリで読み取るかキーを入力してください。|10분 이내에 스캔하거나 인증 앱에 키를 입력하세요.|Scannez ou saisissez la clé dans votre application sous 10 minutes.|Escanea o introduce la clave en la aplicación en 10 minutos.
+品牌页面|Branded pages|ブランド設定|브랜드 페이지|Personnalisation|Páginas de marca
+登录页标题|Sign-in heading|ログイン見出し|로그인 제목|Titre de connexion|Título de acceso
+登录页说明|Sign-in description|ログイン説明|로그인 안내|Description de connexion|Descripción de acceso
+问卷页署名|Survey signature|アンケート署名|설문 서명|Signature du questionnaire|Firma de la encuesta
+提交成功标题|Confirmation heading|送信後の見出し|제출 완료 제목|Titre de confirmation|Título de confirmación
+提交成功说明|Confirmation message|送信後の説明|제출 완료 메시지|Message de confirmation|Mensaje de confirmación
+品牌色|Brand color|ブランドカラー|브랜드 색상|Couleur de marque|Color de marca
+运营数据|Platform analytics|運営データ|운영 데이터|Statistiques du site|Estadísticas del sitio
 平台现状|Platform overview|プラットフォーム概要|플랫폼 현황|Vue d’ensemble|Resumen de la plataforma
 已开启定期报告|Scheduled reports|定期レポート有効|정기 보고서 활성|Rapports planifiés|Informes programados
 填写转化|Response funnel|回答の転換率|응답 전환|Parcours de réponse|Conversión de respuestas

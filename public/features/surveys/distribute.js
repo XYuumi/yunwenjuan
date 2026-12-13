@@ -114,8 +114,8 @@ async function shareSurvey(k){
  <div id="dsChannels">
  <h3 data-raw>${titles[k]}</h3>
  ${card.available?'':'<p class="hint">当前未开放，打开链接只能看到状态说明。</p>'}
- <label>发放渠道<select id="dsChoice"></select></label>
- <label>问卷语言<select id="dsLanguage">${optionsHTML([['','跟随界面'],['original','原文'],...Object.entries(interfaceLanguages)],'')}</select></label>
+ <div class="shareFields119"><label><span>发放渠道</span><select id="dsChoice"></select></label>
+ <label><span>问卷语言</span><select id="dsLanguage">${optionsHTML([['','跟随界面'],['original','原文'],...Object.entries(interfaceLanguages)],'')}</select></label></div>
  <form id="dsNew"><input id="dsName" aria-label="新渠道名称" maxlength="32" placeholder="如班级群、线下展台" required><button type="submit">新增渠道</button></form>
  ${shareLinks()}
  <p class="hint">选择渠道后，链接和二维码同步更新。在数据报表中可查看各渠道的打开、开始与提交次数。</p>

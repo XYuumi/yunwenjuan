@@ -107,18 +107,22 @@ def as_draft(schema):
     for q in schema['steps'][0]['questions']:
         item={**q,'uid':int(q['id'])}
         if 'when' in q:
-            item.update(source=int(q['when']['id']),value=q['when']['value'])
+            rules=q['when'].get('rules',[q['when']])
+            item.update(source=int(rules[0]['id']),value=rules[0]['value'])
+            if len(rules)>1:
+                item.update(match=q['when']['match'],extraRules=[
+                    dict(source=int(r['id']),value=r['value']) for r in rules[1:]])
         if 'jump' in q:
             item.update(jumpTo=int(q['jump']['to']),jumpValue=q['jump']['value'])
         questions.append(item)
-    return dict(title=schema['title'],intro=schema['intro'],theme=schema['theme'],questions=questions,**({'design':schema['design']} if 'design' in schema else {}))
+    return dict(title=schema['title'],intro=schema['intro'],theme=schema['theme'],questions=questions,**{k:schema[k] for k in ('design','shuffleQuestions') if k in schema})
 
 
 def shared_content(doc):
     check(type(doc)==dict and type(doc.get('questions'))==list,'草稿题目格式错误')
     ids=[q.get('uid') if type(q)==dict else None for q in doc['questions']]
     check(all(type(i)==int and 0<i<=10**9 for i in ids) and len(set(ids))==len(ids),'草稿题目格式错误')
-    return {k:doc[k] for k in ('title','intro','theme','design','questions') if k in doc}
+    return {k:doc[k] for k in ('title','intro','theme','design','questions','shuffleQuestions') if k in doc}
 
 
 def handle(h,db,path,body,user,admin,post):

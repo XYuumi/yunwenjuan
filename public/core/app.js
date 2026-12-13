@@ -21,7 +21,7 @@ async function api(url,data,signal){
  const v=await r.json()
  if(r.status===401&&v.loginRequired&&url.startsWith('form/'))return signIn111()
  if(r.status===401&&v.passcode&&url.startsWith('form/'))return unlockSurvey111(url,signal)
- if(!r.ok)throw Object.assign(new Error(v.error),{status:r.status})
+ if(!r.ok)throw Object.assign(new Error(v.error),{status:r.status,factorRequired:v.factorRequired===true})
  return v
 }
 function popup(title,content){
@@ -347,7 +347,12 @@ async function navigate(href,mode='push'){
  const controller=navigation=new AbortController()
  const {signal}=controller
  main.setAttribute('aria-busy','true')
- const slow=setTimeout(()=>{if(!signal.aborted)document.body.classList.add('loadingView')},150)
+ const slow=setTimeout(()=>{
+  if(!signal.aborted){
+   document.body.classList.add('loadingView')
+   if(initial&&main.querySelector('.loading'))main.querySelector('.loading').classList.add('loading119')
+  }
+ },180)
  const initial=!session
  let ready=false
  try{
@@ -435,6 +440,7 @@ async function init(){
  }
  useSession(await api(sessionPath))
  publicHeader()
+ document.body.classList.add("respond119")
  publicFooter()
  if(kinds.includes(page))return form()
  message('CircleAlert','问卷不存在','请确认您打开的链接是否正确。')

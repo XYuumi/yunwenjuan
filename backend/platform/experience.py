@@ -5,7 +5,7 @@ from datetime import datetime
 from backend.surveys.models import check
 from backend.platform.operations import log, date
 
-VERSION = '1.18.0'
+VERSION = '1.19.0'
 PRODUCT_DATES = {
     "1.0.0": "2025-06-24",
     "1.2.0": "2025-07-19",
@@ -36,6 +36,7 @@ PRODUCT_DATES = {
     "1.11.2": "2026-12-12",
     "1.11.3": "2026-12-13",
     "1.12.0": "2026-12-13",
+    "1.19.0": "2026-12-14",
     "1.18.0": "2026-12-14",
     "1.17.0": "2026-12-14",
     "1.16.0": "2026-12-14",
@@ -47,6 +48,7 @@ OPTIONS = dict(mode=('system','light','dark'),lang=('auto','zh-CN','zh-TW','en-U
                size=('normal','large','larger'),density=('compact','normal','roomy'),motion=('auto','reduce'))
 # The deployment log stays separate from editable public announcements.
 BUILTIN = [
+    ('1.19.0', '批量编辑、分组分析与账号安全', '支持题组编辑、组合条件、随机顺序和选项配额。新增分组报表、品牌页面与二次验证，优化手机填写与暂存体验。', 'Bulk editing, group reports and account security', 'Edit groups of questions, combine conditions, shuffle items and set quotas. Compare groups, customize branding and enable two-factor authentication. Improved mobile forms and autosave.'),
     ('1.18.0', '问卷整理、团队任务与报告订阅', '批量整理问卷，分派团队任务，订阅周报和月报。新增报告排版、问卷主题预设和管理员运营数据。', 'Survey folders, tasks and subscriptions', 'Organize surveys in bulk, assign team tasks, subscribe to reports and customize layouts. New survey themes and platform metrics.'),
     ('1.17.0', '报告对比、逻辑视图与大屏设置', '并排查看两期报告，试走问卷分支，自定义大屏布局与轮播，在团队动态中定位问卷。', 'Report comparisons, logic maps and display settings', 'Compare two reports, trace survey paths, customize the live dashboard and find surveys in team activity.'),
     ('1.16.0', '发布检查、答卷复核与数据大屏', '检查题目与跳题路径，按提示复核答卷。新增自动刷新大屏、多语言分享链接和日志筛选导出。', 'Preflight checks, reviews and live dashboards', 'Check branching, review flagged responses and monitor results. Share localized links and export filtered activity logs.'),
@@ -73,6 +75,7 @@ BUILTIN = [
     ('1.11.0','分页设计、答题权限与交叉分析','编辑器支持拖拽排序、撤销重做和个人题库。新增滑块、排序、图片选择、签名和附件题。可设置答题口令和填写次数，按多项条件比较回答。修复模板卡片越界。','Survey design, access and cross-tabs','Reorder questions, undo edits, save questions and create pages. Use sliders, ranking, image choices, signatures and attachments. Set access rules and compare groups. Fixed overflowing template cards.')
 ]
 JAPANESE={
+ '1.19.0':('一括編集・グループ比較・アカウント保護','複合条件、ランダム表示、選択肢別の定員、グループ別レポート、ブランド設定と二要素認証に対応。スマホでの回答と一時保存を改善しました。'),
  '1.18.0':('アンケート整理・チームタスク・レポート購読','一括整理、タスクの割り当て、週報と月報の購読、レポートの書式、テーマと運営指標に対応しました。'),
  '1.17.0':('レポート比較・分岐図・表示設定','2期間の比較、分岐の確認、モニター設定とチーム履歴からの移動に対応しました。'),
  '1.16.0':('公開前チェック、回答確認とモニター','分岐の確認、回答の再確認、自動更新モニター、多言語リンクと操作ログ出力に対応しました。'),

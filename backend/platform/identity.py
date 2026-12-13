@@ -43,6 +43,16 @@ def init(db):
     END;
     CREATE TABLE IF NOT EXISTS factors (name TEXT PRIMARY KEY,seed TEXT,last INTEGER);
     CREATE TABLE IF NOT EXISTS recovery (name TEXT,proof TEXT PRIMARY KEY);
+    CREATE TABLE IF NOT EXISTS login_environments(name TEXT,proof TEXT,seen INT,PRIMARY KEY(name,proof));
+    CREATE TABLE IF NOT EXISTS enrollment(key TEXT PRIMARY KEY,proof TEXT,expires INT);
+    CREATE TRIGGER IF NOT EXISTS end_enrollment AFTER DELETE ON sessions BEGIN
+      DELETE FROM enrollment WHERE key=old.key;
+    END;
+    CREATE TRIGGER IF NOT EXISTS move_verification AFTER UPDATE OF name ON users BEGIN
+      UPDATE factors SET name=new.name WHERE name=old.name;
+      UPDATE recovery SET name=new.name WHERE name=old.name;
+      UPDATE login_environments SET name=new.name WHERE name=old.name;
+    END;
     CREATE TABLE IF NOT EXISTS emails (name TEXT PRIMARY KEY,address TEXT UNIQUE);
     CREATE TRIGGER IF NOT EXISTS move_mail AFTER UPDATE OF name ON users BEGIN
       UPDATE emails SET name=new.name WHERE name=old.name;
@@ -133,6 +143,24 @@ def check_factor(db,name,code):
             return bool(db.execute('UPDATE factors SET last=? WHERE name=? AND last<?',(i,name,i)).rowcount)
     return False
 
+def record_environment(db,name,agent,device,ip):
+    import ipaddress
+    browser=next((b for b in ('MicroMessenger','Edg','Firefox','FxiOS','CriOS','Chrome','Safari') if b in agent),'')
+    try:
+        address=ipaddress.ip_address(ip)
+        network=ipaddress.ip_network((address,24 if address.version==4 else 56),strict=False)
+    except ValueError:
+        network=''
+    proof=login_hash(db,'environment:'+device+'|'+browser+'|'+str(network))
+    now=int(time.time())
+    db.execute('DELETE FROM login_environments WHERE name=? AND seen<?',(name,now-90*86400))
+    if (db.execute('SELECT 1 FROM login_environments WHERE name=?',(name,)).fetchone()
+            and not db.execute('SELECT 1 FROM login_environments WHERE name=? AND proof=?',(name,proof)).fetchone()):
+        ops.notify(db,name,'检测到新的登录环境，请核对登录设备')
+    db.execute('INSERT OR REPLACE INTO login_environments VALUES(?,?,?)',(name,proof,now))
+    return ' · '.join(filter(None,(device.replace('MicroMessenger','微信'),browser if browser!=device else '')))
+
+
 def login(h,db,user,platform,body,reg,key,password):
     h.rate('login',20)
     name=body.get('name')
@@ -152,22 +180,29 @@ def login(h,db,user,platform,body,reg,key,password):
         check(db.execute('INSERT OR IGNORE INTO users VALUES (?,?,?)',(name,salt,password(pwd,salt))).rowcount,'账号已被使用',409)
     else:
         account=name
+        factor=body.get('factor','')
+        check(type(factor) is str and len(factor)<=32)
         name=resolve_login(db,account)
         row=db.execute('SELECT * FROM users WHERE name=?',(name,)).fetchone()
         computed=password(pwd,row['salt'] if row else 'unknown')
         db.execute('BEGIN IMMEDIATE')
-        if not (row and resolve_login(db,account)==name and hmac.compare_digest(row['hash'],computed) and db.execute('SELECT 1 FROM users WHERE name=? AND hash=?',(name,computed)).fetchone() and check_factor(db,name,body.get('factor','').strip())):
+        if not (row and resolve_login(db,account)==name and hmac.compare_digest(row['hash'],computed) and db.execute('SELECT 1 FROM users WHERE name=? AND hash=?',(name,computed)).fetchone()):
             ops.log(db,'访客','登录失败',account[:3]+'****'+account[-4:] if len(account)==11 and account.isdigit() else name)
             db.commit()
             raise Problem(401,'账号、密码或动态口令错误')
         check(not db.execute('SELECT 1 FROM disabled WHERE name=?',(name,)).fetchone(),'此账号已被停用',403)
+        if not check_factor(db,name,factor.strip()):
+            if factor.strip():ops.log(db,name,'二次验证失败')
+            db.commit()
+            return h.reply(dict(error='请输入动态口令或恢复码' if not factor.strip() else '动态口令或恢复码无效',factorRequired=True),401)
         with guard: attempts.pop(('login',h.client_ip()),None)
     token=secrets.token_hex(32)
     db.execute('DELETE FROM sessions WHERE expires<=? OR key=?',(time.time(),key))
     db.execute('INSERT INTO sessions VALUES (?,?,?)',(digest(token),name,time.time()+43200))
     ua=h.headers.get('User-Agent','')
     device=next((v for v in ('MicroMessenger','Android','iPhone','iPad','Windows','Macintosh','Linux') if v in ua),'其他设备')
-    db.execute('INSERT INTO devices VALUES (?,?,?)',(digest(token),device.replace('MicroMessenger','微信'),ops.date()))
+    label=record_environment(db,name,ua,device,h.client_ip())
+    db.execute('INSERT INTO devices VALUES (?,?,?)',(digest(token),label,ops.date()))
     ops.log(db,name,'注册' if reg else '登录','',device)
     h.cookie=('dq_admin' if platform else 'dq')+'='+token+'; Path=/; HttpOnly; SameSite=Strict; Max-Age=43200'
     db.commit()
@@ -225,25 +260,32 @@ def admin_reset(h,db,body,key,password):
 
 def manage(h,db,path,user,body,key,password):
     if path=='/api/factor':
-        check(user=='admin','需要管理权限',403)
+        check(user,'请先登录',401)
         h.rate('factor',8)
         db.execute('BEGIN IMMEDIATE')
-        salt,hashed=db.execute("SELECT salt,hash FROM users WHERE name='admin'").fetchone()
+        check(db.execute('SELECT 1 FROM sessions WHERE key=? AND name=? AND expires>?',(key,user,time.time())).fetchone(),'请先登录',401)
+        check(type(body.get('password')) is str and len(body['password'])<=128 and type(body.get('code','')) is str)
+        salt,hashed=db.execute("SELECT salt,hash FROM users WHERE name=?",(user,)).fetchone()
         check(hmac.compare_digest(password(body.get('password',''),salt),hashed),'请核对当前密码')
         if body.get('disable'):
-            check(check_factor(db,user,body['code']),'动态口令不正确')
+            check(db.execute('SELECT 1 FROM factors WHERE name=?',(user,)).fetchone() and check_factor(db,user,body.get('code','').strip()),'动态口令不正确')
             db.execute('DELETE FROM factors WHERE name=?',(user,))
             db.execute('DELETE FROM recovery WHERE name=?',(user,))
             result={}
         else:
-            check(not db.execute('SELECT 1 FROM factors').fetchone(),'已启用验证')
+            check(not db.execute('SELECT 1 FROM factors WHERE name=?',(user,)).fetchone(),'已启用验证')
             seed=body.get('seed')
             if not seed:
-                return h.reply(dict(seed=base64.b32encode(secrets.token_bytes(20)).decode()))
+                seed=base64.b32encode(secrets.token_bytes(20)).decode()
+                db.execute('INSERT OR REPLACE INTO enrollment VALUES(?,?,?)',(key,digest(seed),time.time()+600))
+                db.commit()
+                return h.reply(dict(seed=seed))
             import re
-            check(re.fullmatch('[A-Z2-7]{32}',seed),'密钥无效')
+            check(type(seed) is str and re.fullmatch('[A-Z2-7]{32}',seed),'密钥无效')
+            check(db.execute('SELECT 1 FROM enrollment WHERE key=? AND proof=? AND expires>?',(key,digest(seed),time.time())).fetchone(),'设置已过期，请重新开始')
             n=int(time.time()/30)
             check(totp(seed,n)==body.get('code'),'口令错误，请确认时间后重试')
+            db.execute('DELETE FROM enrollment WHERE key=?',(key,))
             db.execute('INSERT INTO factors VALUES (?,?,?)',(user,seed,n))
             recovery_codes=[secrets.token_hex(6) for _ in range(8)]
             db.executemany('INSERT INTO recovery VALUES (?,?)',[(user,digest(v)) for v in recovery_codes])

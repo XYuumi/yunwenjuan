@@ -140,12 +140,26 @@ def handle(h,db,path,b,user,admin,post,key,root,owns):
         result=[dict(r) for r in db.execute('SELECT * FROM messages WHERE name=? ORDER BY id DESC LIMIT 200',(user,))]
     elif action=='devices':
         if post:
-            db.execute('DELETE FROM sessions WHERE name=? AND key<>?',(user,key))
-            log(db,user,'退出其他设备')
-        rows=db.execute("""SELECT label,created,expires,key=? AS current FROM sessions LEFT JOIN devices USING(key)
-                        WHERE name=? AND expires>? ORDER BY expires DESC""",(key,user,time.time()))
+            db.execute('BEGIN IMMEDIATE')
+            check(db.execute('SELECT 1 FROM sessions WHERE key=? AND name=? AND expires>?',(key,user,time.time())).fetchone(),'请先登录',401)
+        rows=db.execute("""SELECT label,created,expires,key FROM sessions LEFT JOIN devices USING(key)
+                        WHERE name=? AND expires>? ORDER BY expires DESC""",(user,time.time())).fetchall()
+        if post:
+            if 'device' in b:
+                target=next((r['key'] for r in rows if r['key']!=key and identity.digest(r['key'])==b['device']),None)
+                check(target,'此设备已退出登录',409)
+                db.execute('DELETE FROM sessions WHERE key=? AND name=?',(target,user))
+                log(db,user,'退出指定设备')
+                rows=[r for r in rows if r['key']!=target]
+            else:
+                check(not b,'操作无效')
+                db.execute('DELETE FROM sessions WHERE name=? AND key<>?',(user,key))
+                log(db,user,'退出其他设备')
+                rows=[r for r in rows if r['key']==key]
         row=db.execute('SELECT address FROM emails WHERE name=?',(user,)).fetchone()
-        result=dict(devices=[dict(r) for r in rows],mfa=bool(db.execute('SELECT 1 FROM factors WHERE name=?',(user,)).fetchone()),email=row[0] if row else '')
+        result=dict(devices=[dict(id=identity.digest(r['key']),label=r['label'],created=r['created'],
+                                  expires=r['expires'],current=r['key']==key) for r in rows],
+                    mfa=bool(db.execute('SELECT 1 FROM factors WHERE name=?',(user,)).fetchone()),email=row[0] if row else '')
     elif action=='inspect':
         check(post and owns(db,user,b.get('kind')),'无权查看敏感字段',403)
         log(db,user,'查看答卷详情',b.get('kind'))

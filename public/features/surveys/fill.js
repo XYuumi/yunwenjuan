@@ -78,7 +78,7 @@ function booleanText(i,lang=document.documentElement.lang){
 }
 function questionMarkup(q,peak=true){
  function options(q,opts,key=q.id,multiple=false){
-  return `<div data-raw class="options ${opts.length===12?'months':''}">${opts.map((opt,i)=>`<label><input type="${multiple?'checkbox':'radio'}" name="q${key}" value="${esc(opt)}">${q.kind==='yesno'?booleanText(i):esc(opt)}</label>`).join('')}</div>`
+  return `<div data-raw class="options ${opts.length===12?'months':''}">${opts.map((opt,i)=>`<label><input type="${multiple?'checkbox':'radio'}" name="q${key}" value="${esc(opt)}">${q.kind==='yesno'?booleanText(q.optionIndex?.[i]??i):esc(opt)}</label>`).join('')}</div>`
  }
  function question(q){
   let body='',id=q.id
@@ -98,7 +98,7 @@ function questionMarkup(q,peak=true){
   }
   if(q.kind==='matrix')body=`<p class="hint" data-raw>1 非常不同意　2 不同意　3 一般　4 同意　5 非常同意</p>${q.factors.map((f,i)=>`<div class="matrix" data-raw>${esc(f)}${options(q,[1,2,3,4,5],id+'m'+i)}</div>`).join('')}`
   if(fill111.kinds[q.kind])body=fill111.markup(q)
-  return `<section class="question" id="q${id}" ><h3 id="f111title${id}"><em>${id}.</em> <span data-raw>${esc(q.title)}</span><small>${q.required===false?'选填':q.unit?'数值单选':q.kind==='cash'?'单选':types[q.kind]||fill111.kinds[q.kind]}</small></h3>${body}<div class="error"></div></section>`
+  return `<section class="question" id="q${id}" ><h3 id="f111title${id}"><em>${q.displayNumber??id}.</em> <span data-raw>${esc(q.title)}</span><small>${q.required===false?'选填':q.unit?'数值单选':q.kind==='cash'?'单选':types[q.kind]||fill111.kinds[q.kind]}</small></h3>${body}<div class="error"></div></section>`
  }
 
  return question(q)
@@ -140,8 +140,14 @@ async function form({editNow=false}={}){
  }
  function draftStatus(){
   const has=!!stored&&resume
-  if($('#dsErase'))$('#dsErase').hidden=!has
-  if($('#f111saved'))$('#f111saved').hidden=!has
+  const erase=$('#dsErase')
+  if(!erase)return
+  erase.disabled=!has
+  const state=has?'saved':resume?'ready':'off'
+  const row=$('#dsResumeRow')
+  if(row.dataset.state===state)return
+  row.dataset.state=state
+  row.querySelectorAll('[data-autosave]').forEach(el=>el.setAttribute('aria-hidden',String(el.dataset.autosave!==state)))
  }
  function discard(){
   saved=null
@@ -162,6 +168,7 @@ async function form({editNow=false}={}){
   const summary=closing?`<span data-raw>${esc(closing)}</span>`:'感谢您的参与，您的答卷已保存。'
   const extra=mode==='once'?msg('onceDone'):mode==='edit'?msg(previous?'editHint':'editLater'):''
   message('CircleCheck','提交成功',summary+(extra?'<br>'+extra:'')+(browserNote?'<span class="f111successNote">'+browserNote+'</span>':''))
+  experience119.done()
   if(mode!=='once'){
    $('#go').insertAdjacentHTML('beforebegin',`<div class="f111again"><button id="respondAgain" class="primary">${msg(mode==='edit'?'edit':'repeat')}</button></div>`)
    $('#go').className='link'
@@ -227,6 +234,7 @@ async function form({editNow=false}={}){
   }
   if(!$('#share')){
    $('.form .back').insertAdjacentHTML('afterend',`<button class="link" id="share">${icon('Link2')}分享问卷</button>`)
+   if(matchMedia('(max-width:760px)').matches)$('#dsFeedback').before($('#share'))
    $('#share').onclick=()=>{
     if(!card.hideShare)respondentShare({...card,title:display.title||card.title},channel,chosen||contentLang)
    }
@@ -236,12 +244,13 @@ async function form({editNow=false}={}){
  }
  document.title=card.title+' · '+site.name
  const {intro}=info.form
- const steps=fill111.stepsOf(info.form.steps),questions=steps.flatMap(s=>s.questions)
+ let steps=fill111.stepsOf(info.form.steps)
+ const questions=steps.flatMap(s=>s.questions)
  const paginated=steps.length!==info.form.steps.length
  const restrictedIds=new Set(questions.filter(fill111.sensitive).map(q=>q.id))
  const {source,versions}=info.translations
  const asked=params.get('lang')
- if(asked==='original')chosen='original'
+ if(asked==='original'){chosen='original';applyFormLocale('zh-CN')}
  const languageBar=()=>Object.keys(versions).length?`<label class="answerLanguage">问卷语言<select id="answerLanguage"><option value="">跟随界面</option><option value="original">原文</option>${editorRawOptions(Object.keys(versions).map(k=>[k,interfaceLanguages[k]]))}</select></label>`:''
  function useText(){
   const target=chosen||document.documentElement.lang
@@ -264,10 +273,27 @@ async function form({editNow=false}={}){
   if(!paginated)$$('.form .steps span').forEach((n,i)=>n.textContent=(i+1)+'. '+(display['step.'+steps[i].source]||steps[i].name))
   for(const q of steps[step].questions){
    const box=$('#q'+q.id)
-   localizeQuestion(box,q,display,contentLang,peak())
-   if(box)fill111.localize(box,q,display)
+   const labels=logic119.translated(q,display)
+   localizeQuestion(box,q,labels,contentLang,peak())
+   if(box)fill111.localize(box,q,labels)
+   if(box&&info.fullOptions?.[q.id]?.length){
+    const full=info.fullOptions[q.id]
+    for(const input of box.querySelectorAll('input[type=radio],input[type=checkbox],option')){
+     if(full.includes(input.value)&&!input.checked&&!input.selected){
+      input.disabled=true;input.dataset.quotaFull='1'
+     }
+    }
+    const note=box.querySelector('.quotaFull119')||document.createElement('small')
+    note.className='quotaFull119';note.dataset.raw=''
+    note.textContent=logic119.t('full')+' · '+full.map(v=>{
+     const i=q.options.indexOf(v),label=labels[q.id+'.options.'+i]||v
+     return q.kind==='yesno'&&label===v?booleanText(q.optionIndex?.[i]??i,contentLang):label
+    }).join(' / ')
+    if(!note.isConnected)box.querySelector('.error').before(note)
+   }
   }
  }
+ window.addEventListener('followinterface',()=>{chosen='';if($('#survey')){useText();remember()}},{signal:life.signal})
  window.addEventListener('languagechange',()=>{if($('#survey')){useText();applySurveyCopyPolicy(!!card.noCopy)}},{signal:life.signal})
  let step=0,answers={},end=info.deadline,count=0
  offset=Date.parse(info.now)-Date.now()
@@ -308,6 +334,7 @@ async function form({editNow=false}={}){
    if((check.previous?.revision||0)!==revision||version!==await fill111.version(check.form)||(check.distribution?.responseMode||'repeat')!==mode||check.distribution?.allowResume===false&&saved)return location.reload()
    info.started=check.started;info.signature=check.signature;end=check.deadline
    if(check.distribution)Object.assign(card,check.distribution)
+   info.fullOptions=check.fullOptions
    if(mode==='edit')previous=check.previous
   }catch(e){return unavailable(e.message)}
   if(choice==='resume'){
@@ -317,13 +344,15 @@ async function form({editNow=false}={}){
     if(first>=0){resumeSensitive=true;step=Math.min(step,first)}
    }
    info.started=saved.started;info.signature=saved.signature
-   if(!asked&&!chosen&&(saved.language==='original'||Object.hasOwn(versions,saved.language)))chosen=saved.language
+   if(!asked&&!chosen&&(saved.language==='original'||Object.hasOwn(versions,saved.language))){chosen=saved.language;applyFormLocale(chosen==='original'?'zh-CN':chosen)}
    channel=/^[a-f0-9]{12}$/.test(saved.channel)?saved.channel:''
   }else{
    if(choice==='edit')answers=safeAnswers(previous.answers)
    if(saved)discard()
   }
  }
+ // Keep questions in canonical order for skip evaluation. Only the rendered pages move.
+ if(!preset(page))steps=logic119.arrange(steps,info.form.shuffleQuestions,previous?.orderSeed??token)
  let savedAt=stored?saved?.savedAt||Date.now():0
  function remember(change=false){
   if(!live||!resume||!storage||!dirty||stale)return
@@ -361,7 +390,7 @@ async function form({editNow=false}={}){
  function lock(state){
   busy=state
   $('#survey').setAttribute('aria-busy',String(state))
-  $$('#survey input,#survey textarea,#survey select,#survey button').forEach(el=>el.disabled=state)
+  $$('#survey input,#survey textarea,#survey select,#survey button').forEach(el=>el.disabled=state||!!el.dataset.quotaFull)
  }
  function uncertain(){
   $('#next').disabled=false;$('#next').textContent='核对收卷状态并重试'
@@ -404,6 +433,21 @@ async function form({editNow=false}={}){
    pending=null;lock(false);remember()
    status.textContent=''
    if(e.status===428)return challengeAnswer(data=>submit(data))
+   if(e.status===422){
+    const [,id,option]=/^Q([0-9]+) · .*[(]([0-9]+)[)]$/.exec(e.message)||[]
+    const target=steps.findIndex(s=>s.questions.some(q=>q.id===id))
+    if(target>=0){
+     const blocked=questions.find(q=>q.id===id).options[Number(option)-1]
+     const full=info.fullOptions[id]||[]
+     if(!full.includes(blocked))info.fullOptions[id]=[...full,blocked]
+     if(step!==target){step=target;render();remember()}
+     else useText()
+     const box=$('#q'+id)
+     box.querySelector('.error').textContent=logic119.t('full')
+     box.scrollIntoView({block:'center'})
+     return
+    }
+   }
    status.textContent=e.message
   }
  }
@@ -421,14 +465,15 @@ async function form({editNow=false}={}){
   const stage=steps[step],last=step===pages().at(-1)
   main.innerHTML=`<div class="narrow ${page} theme-${info.form.theme||'blue'}"><div class="panel form">
   <div class="spread"><a class="back" href="/">${icon('ChevronLeft',16)} 问卷首页</a></div>
-    ${window.showBrand111?.(info.distribution)||''}${languageBar()}<h1 data-raw>${titles[page]}</h1>${step===0?`<p id="surveyIntro" data-raw>${esc(intro.replace('问卷匿名填写，不收集姓名与联系方式，','问卷无需登录，').replace('匿名处理，',''))}</p>
+    ${experience119.survey(info.distribution)}${window.showBrand111?.(info.distribution)||''}${languageBar()}<h1 data-raw>${titles[page]}</h1>${step===0?`<p id="surveyIntro" data-raw>${esc(intro.replace('问卷匿名填写，不收集姓名与联系方式，','问卷无需登录，').replace('匿名处理，',''))}</p>
   <p class="hint" id="surveyHint" data-raw>${page==='operator'?'每家住宿设施填写一份。旺季为 5—10 月，淡季为 11 月至次年 4 月。':page==='tourist'?'请年满 18 周岁、2023 年 11 月以来到访过迪庆州的游客填写。':''}</p>`:''}
   ${step===0||last?'<p class="privacy">提交后将记录 IP 地址、开始时间、提交时间和填写时长，用于回收核验。发布者和平台管理员可查看这些信息。发布者可向团队成员或统计链接访问者单独授权查看 IP。</p>':''}
   <p class="hint" id="time"></p>
   ${mode==='repeat'?'':`<div class="f111edit">${icon('FileText',18)}<div>${browserNote}${msg(previous?'editHint':mode==='once'?'onceDone':'editLater')}${previous?.reenter?.length?msg('sign'):''}</div></div>`}
   ${card.allowResume===false?'':`<div id="dsResumeRow"><label class="ds-check"><input type="checkbox" id="dsResume" ${resume?'checked':''} ${storage?'':'disabled'}>${storage?msg('local'):'此浏览器无法暂存进度，请勿关闭页面'}</label>
-  <button class="link" id="dsErase" ${resume&&stored?'':'hidden'}>清除暂存</button>
-  <span id="f111saved" ${resume&&stored?'':'hidden'}>已自动暂存</span>
+  <div class="draftLine119"><div role="status" class="draftIndicator119">
+   <span data-autosave="ready">等待填写</span><span data-autosave="saved" id="f111saved">已自动暂存</span><span data-autosave="off">未开启暂存</span>
+  </div><button type="button" class="link" id="dsErase" disabled>${icon('Trash2',14)}<span>清除暂存</span></button></div>
   ${restrictedIds.size?'<p class="hint">仅在自己的设备开启。签名和附件不在本机暂存，恢复后需重新提供。</p>':''}</div>`}
   ${paginated?'<div class="f111pages"><span>本页进度</span><b></b><progress></progress></div>':`<div class="steps">${steps.map((s,i)=>`<span data-raw class="${i<=step?'filled':''}">${i+1}. ${esc(s.name)}</span>`).join('')}</div>`}
   <form id="survey" autocomplete="off" novalidate>${stage.questions.map(q=>questionMarkup(q,peak())).join('')}
@@ -437,9 +482,10 @@ async function form({editNow=false}={}){
   design115.decorate(main.querySelector('.panel.form'),info.form.design,step===0)
   $('#survey').insertAdjacentHTML('afterbegin','<div class="completion"><span></span><progress></progress></div>')
   syncPolicy(card)
-  if($('#answerLanguage'))$('#answerLanguage').onchange=e=>{chosen=e.target.value;useText();remember()}
+  if($('#answerLanguage'))$('#answerLanguage').onchange=e=>{chosen=e.target.value;applyFormLocale(chosen==='original'?'zh-CN':chosen);useText();remember()}
   $('#dsFeedback').onclick=()=>sendFeedback(page)
   if($('#dsResume')){
+   draftStatus()
    $('#dsResume').onchange=e=>{
     resume=e.target.checked
     try{if(resume)localStorage.removeItem(key+'.off');else localStorage.setItem(key+'.off','1')}catch{}
@@ -447,8 +493,8 @@ async function form({editNow=false}={}){
     draftStatus()
    }
    $('#dsErase').onclick=()=>{
-    discard();resume=false
-    $('#dsResume').checked=false;$('#dsErase').hidden=true;$('#f111saved').hidden=true;toast('本机暂存已清除，当前页面可继续填写')
+    resume=false;discard()
+    $('#dsResume').checked=false;toast('本机暂存已清除，当前页面可继续填写')
    }
   }
   showTime()

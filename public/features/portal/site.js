@@ -65,6 +65,11 @@ function websiteSettings(){
  ${field('description','网页描述',160,'用于网页摘要')}
  ${field('domain','网站域名',150,'www.example.com','保存后，分享链接和二维码将使用此域名及 HTTPS。留空则使用当前访问地址。')}
  ${field('company','主办单位或版权方',80,'填写完整名称','留空时使用网站名称。')}</div></section>
+ <section class="box"><h3>${icon('Palette',19)}品牌页面</h3><div class="settingFields">
+ ${field('loginTitle','登录页标题',40)}${field('loginIntro','登录页说明',90)}
+ ${field('surveyBrand','问卷页署名',48)}${field('accent','品牌色',7,'#2459CF')}
+ ${field('doneTitle','提交成功标题',36)}${field('doneNote','提交成功说明',120)}
+ </div><div id="brandPreview119" data-raw></div></section>
  <section class="box"><h3>${icon('ShieldCheck',19)}备案信息</h3><div class="settingFields">
  ${field('icp','ICP备案号',48,'请输入完整的备案号','页脚链接至工信部备案查询。')}
  ${field('police','公安联网备案号',60,'请输入完整的公安备案号','页脚按备案号中的数字生成查询链接。')}</div></section>
@@ -79,6 +84,7 @@ function websiteSettings(){
  const getValues=()=>Object.fromEntries(new FormData(form))
  function preview(){
   const info=getValues()
+  experience119.preview(info)
   $('#sitePreview').innerHTML=`${brand(info.name)}<p>${esc(info.tagline)}</p><div class="previewHost">${esc(info.domain)}</div>
    <div class="contactList">${contacts(info)}</div>${legalLine(info)}`
  }
@@ -214,6 +220,7 @@ guides[0][2].push(
  ['模板收藏保存在什么位置？','在模板中心点击星标，收藏会保留在当前浏览器。切换设备或清理浏览器数据后需要重新收藏。','/templates?category=5','打开我的收藏'])
 // Archive dates follow the product roadmap, independently of server deployment dates.
 const productHistory=[
+ ["1.19.0", "", "新增", "批量编辑、分组分析与账号安全", "支持题组编辑、组合条件、随机顺序和选项配额。新增分组报表、品牌页面与二次验证，优化手机填写与暂存体验。"],
  ["1.18.0", "", "新增", "问卷整理、团队任务与报告订阅", "批量整理问卷，分派团队任务，订阅周报和月报。新增报告排版、问卷主题预设和管理员运营数据。"],
  ["1.17.0", "", "新增", "报告对比、逻辑视图与大屏设置", "并排查看两期报告，试走问卷分支，自定义大屏布局与轮播，在团队动态中定位问卷。"],
  ["1.16.0", "", "新增", "发布检查、答卷复核与数据大屏", "检查题目与跳题路径，按提示复核答卷。新增自动刷新大屏、多语言分享链接和日志筛选导出。"],

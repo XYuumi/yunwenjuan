@@ -59,6 +59,39 @@ DESIGN_VALUES = {
 }
 
 
+CONDITION_SOURCES=CHOICES|{'picture'}
+
+
+def display_condition(raw,items,i):
+    """Preserve single-rule payloads from older publications and drafts."""
+    error=f'请重新设置第 {i} 题的显示条件'
+    check(type(raw)==dict,error)
+    group='rules' in raw
+    rules=raw['rules'] if group else [raw]
+    check(type(rules)==list and 1<=len(rules)<=30,error)
+    check(not group or raw.get('match') in ('all','any'),error)
+    normalized=[]
+    for rule in rules:
+        check(type(rule)==dict and re.fullmatch(r'[1-9][0-9]?',str(rule.get('id',''))) and
+              0<int(rule['id'])<i,'关联题必须在当前题前面')
+        src=items[int(rule['id'])-1]
+        check(src['kind'] in CONDITION_SOURCES and rule.get('value') in src['options'],error)
+        pair=dict(id=src['id'],value=rule['value'])
+        check(pair not in normalized,error)
+        if raw.get('match')=='all' and src['kind']!='multi':
+            check(all(r['id']!=src['id'] for r in normalized),error)
+        normalized.append(pair)
+    return dict(match=raw['match'],rules=normalized) if group else normalized[0]
+
+
+def shown(when,allowed,answers):
+    def matches(rule):
+        value=answers.get(rule['id'])
+        return rule['id'] in allowed and rule['value'] in (value if type(value)==list else [value])
+    combine=any if when.get('match')=='any' else all
+    return combine(matches(r) for r in when.get('rules',[when]))
+
+
 def custom_schema(body):
     qs=body.get('questions')
     check(valid_text(body.get('title'),64) and type(qs)==list and 1<=len(qs)<=30,'请填写标题，并设置 1 至 30 道题')
@@ -74,7 +107,7 @@ def custom_schema(body):
     items=[]
     total_bytes=len(decode_blob(cover,163840,('image/jpeg','image/png'))[1]) if cover else 0
     for i,q in enumerate(qs,1):
-        check(type(q)==dict and valid_text(q.get('title'),120) and q.get('kind') in TYPES,f'请检查第 {i} 题标题')
+        check(type(q)==dict and valid_text(q.get('title'),120) and type(q.get('kind'))==str and q['kind'] in TYPES,f'请检查第 {i} 题标题')
         mode=q['kind']
         item=dict(id=str(i),title=q['title'],kind=mode,required=q.get('required',True) is not False)
         if q.get('pageBreak') is True: item['pageBreak']=True
@@ -98,12 +131,23 @@ def custom_schema(body):
             lo,hi=q.get('minimum'),q.get('maximum')
             check(type(lo) in (int,float) and type(hi) in (int,float) and -1e12<=lo<hi<=1e12,f'第 {i} 题数字范围无效')
             item.update(minimum=lo,maximum=hi)
-        if q.get('when'):
-            rule=q['when']
-            check(type(rule)==dict and re.fullmatch(r'[1-9][0-9]?',str(rule.get('id',''))) and 0<int(rule['id'])<i,'关联题必须在当前题前面')
-            src=items[int(rule['id'])-1]
-            check(src['kind'] in CHOICES|{'picture'} and rule.get('value') in src['options'],f'请重新设置第 {i} 题的显示条件')
-            item['when']={'id':src['id'],'value':rule['value']}
+        if 'when' in q and q['when'] is not None:
+            item['when']=display_condition(q['when'],items,i)
+        check(type(q.get('shuffleOptions',False))==bool)
+        if q.get('shuffleOptions'):
+            check(mode in CONDITION_SOURCES|{'rank'},'该题型不支持选项随机')
+            item['shuffleOptions']=True
+        quotas=q.get('quotas',[])
+        check(type(quotas)==list and len(quotas)<=20,'选项配额无效')
+        if quotas:
+            seen=set()
+            item['quotas']=[]
+            for quota in quotas:
+                check(mode in CONDITION_SOURCES and type(quota)==dict and quota.get('value') in item['options']
+                      and quota['value'] not in seen and type(quota.get('limit'))==int and 1<=quota['limit']<=1000000,
+                      '选项配额无效')
+                seen.add(quota['value'])
+                item['quotas'].append(dict(value=quota['value'],limit=quota['limit']))
         if q.get('jump'):
             jump=q['jump']
             check(type(jump)==dict and mode in CHOICES|{'picture'} and jump.get('value') in item['options']
@@ -112,6 +156,9 @@ def custom_schema(body):
             item['jump']=dict(value=jump['value'],to=jump['to'])
         items.append(item)
     schema=dict(title=body['title'],intro=intro,theme=theme,steps=[dict(name='问卷内容',questions=items)],total=len(items))
+    check(type(body.get('shuffleQuestions',False))==bool)
+    if body.get('shuffleQuestions'):
+        schema['shuffleQuestions']=True
     if design:
         schema['design']=dict(accent=accent,font=font,cover=cover,back=back)
         # Keep older designs intact when reopening snapshots or saving a copy.
@@ -128,11 +175,8 @@ def validate_custom(schema,a):
         key=q['id']
         if int(key)<skip:
             continue
-        if 'when' in q:
-            rule=q['when']
-            ans=a.get(rule['id'])
-            if rule['value'] not in (ans if isinstance(ans,list) else [ans]):
-                continue
+        if 'when' in q and not shown(q['when'],allowed,a):
+            continue
         allowed.add(key)
         if key not in a and not q.get('required',True):
             continue

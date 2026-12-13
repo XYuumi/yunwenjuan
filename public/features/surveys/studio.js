@@ -144,9 +144,12 @@ function studioClean(raw,fallback={}){
   const picture=q.kind==='picture'
   const images=picture?choices(q.options).map((v,i)=>builderImageSize(q.images?.[i])?q.images[i]:''):[]
   return {uid:q.uid,kind:q.kind,pageBreak:q.pageBreak===true,...(picture?{images}:{}),title:str(q.title),required:q.required!==false,options:q.kind==='yesno'?['是','否']:choices(q.options),factors:choices(q.factors),
+   shuffleOptions:q.shuffleOptions===true&&['one','multi','yesno','dropdown','picture','rank'].includes(q.kind),
+   quotas:Array.isArray(q.quotas)?q.quotas.slice(0,20).map(r=>({value:str(r?.value),limit:num(r?.limit)})):[],
+   match:q.match==='any'?'any':'all',extraRules:q.source&&Array.isArray(q.extraRules)?q.extraRules.slice(0,29).map(r=>({source:num(r?.source),value:str(r?.value)})):[],
    minimum:num(q.minimum),maximum:num(q.maximum??100),source:num(q.source),value:str(q.value),jumpTo:num(q.jumpTo),jumpValue:str(q.jumpValue)}
  })
- return {...studioRules(raw,fallback),title:str(raw.title),design:design115.clean(raw.design),intro:str(raw.intro),theme:['blue','purple','green','orange'].includes(raw.theme)?raw.theme:'blue',questions}
+ return {...studioRules(raw,fallback),shuffleQuestions:raw.shuffleQuestions===true,title:str(raw.title),design:design115.clean(raw.design),intro:str(raw.intro),theme:['blue','purple','green','orange'].includes(raw.theme)?raw.theme:'blue',questions}
 }
 function studioId(){
  return 'd-'+Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(16).padStart(2,'0')).join('')
@@ -326,28 +329,28 @@ function studioIssues(items){
   }
   if(q.kind==='number'&&!(q.minimum>=-1e12&&q.minimum<q.maximum&&q.maximum<=1e12))issue('请检查数字范围')
   if(q.jumpTo&&!design115.validJump(q,i,items))issue('跳题目标或选项无效')
-  if(q.source){
-   const src=items.slice(0,i).find(x=>x.uid===q.source)
-   if(!src||!['one','multi','yesno','dropdown','picture'].includes(src.kind)||!src.options.includes(q.value))issue('请重新选择前置题和触发项')
-  }
+  if(!logic119.valid(q,i,items))issue(q.extraRules?.length?logic119.t('conflict'):'请重新选择前置题和触发项')
+  if(!logic119.validQuota(q))issue(logic119.t('invalid'))
  })
  if(builderTotal(items)>builderTotalMax)issues.push({i:items.findIndex(q=>q.kind==='picture'),msg:'图片总量超过 3 MB，请删除部分图片'})
  return issues
 }
 function studioPreview(def){
- const content=`<h2 data-raw>${esc(def.title)}</h2><p data-raw>${esc(def.intro)}</p>${def.questions.map(q=>questionMarkup(q)).join('')}`
+ const steps=logic119.arrange(fill111.stepsOf([def]),def.shuffleQuestions,studioId())
+ const preview=steps.flatMap(s=>s.questions)
+ const content=`<h2 data-raw>${esc(def.title)}</h2><p data-raw>${esc(def.intro)}</p>${preview.map(q=>questionMarkup(q)).join('')}`
  popup('试填预览',`<p class="hint">左右独立试填，不会写入答卷。窄屏可向下滚动查看手机版。</p><div class="studioPair theme-${def.theme}">${['电脑端','手机端'].map((label,i)=>`<div><b>${label}</b><form class="studioTest">${i?content.replace(/id="q(\d+)"/g,'id="mobileq$1"').replace(/(id|aria-labelledby)="f111title(\d+)"/g,'$1="mobilef111title$2"'):content}</form></div>`).join('')}</div>`)
  modal.className='detailDialog preview studioPreview'
  modal.scrollTop=0
  $$('.studioTest').forEach((form,i)=>{
   design115.decorate(form,def.design)
   const el=id=>form.querySelector((i?'#mobileq':'#q')+id)
-  let pageIndex=0,selected=0
-  const pages=def.questions.map((q,index)=>{
-   if(index&&q.pageBreak)pageIndex++
+  let selected=0
+  const pageIndex=steps.length-1
+  const pages=steps.flatMap((s,index)=>s.questions.map(q=>{
    window.fill111?.mount(el(q.id),q,null)
-   return pageIndex
-  })
+   return index
+  }))
   let nav
   if(pageIndex){
    nav=document.createElement('div');nav.className='btns previewNav'
@@ -357,7 +360,7 @@ function studioPreview(def){
   function show(){
    const active=design115.visible(def.questions,(id,value)=>[...el(id).querySelectorAll('input:checked,option:checked')].some(x=>x.value===value))
    const available=new Set()
-   def.questions.forEach((q,k)=>{
+   preview.forEach((q,k)=>{
     const box=el(q.id)
     if(active.has(q.id))available.add(pages[k])
     else if(fill111.custom(box))fill111.reset(box)

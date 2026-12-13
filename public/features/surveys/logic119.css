@@ -1,0 +1,23 @@
+dialog.logic119{width:min(96vw,660px)}
+.logic119 #logicCards{max-height:50dvh}
+#flow115 .logicToggle{display:flex;align-items:center;gap:8px;margin:10px 0}
+#flow115 .logicToggle input{flex:none;width:17px;height:17px;accent-color:var(--brand)}
+#flow115 small{display:block;color:var(--muted);line-height:1.6}
+#flow115 .hint{margin:6px 0}
+.conditions119{margin-top:8px}
+.conditions119 .skinLine{align-items:end}
+.conditions119 [data-remove]{flex:0 0 42px;font-size:18px;padding:6px}
+.quota119{margin-top:12px;padding:10px 12px;background:var(--soft);border-radius:10px}
+.quota119 summary{cursor:pointer;color:var(--brand);font-weight:600}
+.quota119 label{display:grid;grid-template-columns:minmax(0,1fr) minmax(86px,30%);gap:10px;align-items:center;margin:8px 0 0}
+.quota119 input{min-width:0;padding:7px 9px}
+.quota119 small{margin-top:8px}
+.quota119 .invalid119{color:var(--danger,#ba3535)}
+.quotaFull119{display:block;color:var(--muted);margin-top:10px;overflow-wrap:anywhere}
+@media(max-width:530px){
+ #logicCards section{padding:12px}
+ .conditions119 .skinLine,.jump119 .skinLine{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+ .conditions119 .skinLine:has([data-remove]){grid-template-columns:minmax(0,1fr) 40px}
+ .conditions119 .skinLine:has([data-remove]) label:first-child{grid-column:1/-1}
+ #flow115 .hint,#flow115 small{font-size:12px}
+}

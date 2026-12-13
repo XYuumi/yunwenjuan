@@ -132,7 +132,7 @@ function decideRequest(id,state){
 async function inboxPage(){
  const [rows,teams]=await Promise.all([api('inbox'),platform?null:api('teams',{action:'list'})])
  if(view!=='inbox')return
- work().innerHTML=heading('消息中心',(platform?'':'<button id="subscribe118">报告订阅</button>')+'<button id="onlyUnread" aria-pressed="false">只看未读</button><button id="readAll">全部标为已读</button>')+center118.inboxTools()+'<div class="inbox118">'+teamWorkspace.inbox(teams)+`<section class="box">${soonKeys().map(k=>'<div class="inboxSoon118">'+opLink('forms','CalendarClock',titles[k],fmt(deadline(k)),'&due=1')+'</div>').join('')}${rows.map(r=>`<a class="opLine" data-inbox-id="${r.id}" data-seen="${r.seen}" href="${r.title.startsWith('收到新的')&&platform?route('cases'):r.title.endsWith('申请查看问卷结果')?route('approval'):r.kind&&session.forms[r.kind]?reportLink(r.kind):route('overview')}">${icon(r.seen?'Mail':'BellRing')}<span>${esc(r.title)}<small>${titles[r.kind]||''}　${r.created}</small></span>${r.seen?'':badge('未读')}</a>`).join('')}</section></div>`
+ work().innerHTML=heading('消息中心',(platform?'':'<button id="subscribe118">报告订阅</button>')+'<button id="onlyUnread" aria-pressed="false">只看未读</button><button id="readAll">全部标为已读</button>')+center118.inboxTools()+'<div class="inbox118">'+teamWorkspace.inbox(teams)+`<section class="box">${soonKeys().map(k=>'<div class="inboxSoon118">'+opLink('forms','CalendarClock',titles[k],fmt(deadline(k)),'&due=1')+'</div>').join('')}${rows.map(r=>`<a class="opLine" data-inbox-id="${r.id}" data-seen="${r.seen}" href="${r.title==='检测到新的登录环境，请核对登录设备'?route('account'):r.title.startsWith('收到新的')&&platform?route('cases'):r.title.endsWith('申请查看问卷结果')?route('approval'):r.kind&&session.forms[r.kind]?reportLink(r.kind):route('overview')}">${icon(r.seen?'Mail':'BellRing')}<span>${esc(r.title)}<small>${titles[r.kind]||''}　${r.created}</small></span>${r.seen?'':badge('未读')}</a>`).join('')}</section></div>`
  center118.inbox(rows,teams)
  for(const a of $$('[data-inbox-id]'))a.onclick=async e=>{
   if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button||a.dataset.seen==='1')return
@@ -269,22 +269,35 @@ function policyPage(){
 }
 async function devicePanel(){
  const area=work()
+ const anchor=$('#passwd')
  const d=await api('devices')
- if(view!=='account'||!area.isConnected)return
- area.insertAdjacentHTML('beforeend',`<section class="box accountBox"><div class="spread"><h3>登录设备</h3><button class="link" id="offDevices">退出其他设备</button></div>${d.devices.map(i=>`<div class="opLine">${icon('Monitor')}<span>${esc(i.label||'浏览器')}<small>${i.created||''}</small></span>${i.current?badge('当前设备'):''}</div>`).join('')}</section>
- <section class="box accountBox"><h3>${platform?'管理员二次验证':'账号找回'}</h3>${platform?`<p>${d.mfa?'登录时需要动态口令或一次性恢复码。':'启用后，使用验证器 App 的 6 位动态口令登录。'}</p><button id="factorSetup">${d.mfa?'关闭':'启用'}二次验证</button>`:`<p>${esc(d.email||'尚未绑定邮箱')}</p>${session.ops.mail?'<button id="mailSetup">验证邮箱</button>':'<small>管理员开启邮件服务后可绑定邮箱。</small>'}`}</section>`)
+ if(view!=='account'||!area.isConnected||!anchor?.isConnected)return
+ area.insertAdjacentHTML('beforeend',`<section class="box accountBox">
+ <div class="spread"><h3>登录设备</h3><button class="link" id="offDevices" ${d.devices.length<=1?'disabled':''}>退出其他设备</button></div>
+ <p>从新的浏览器或网络登录时，消息中心会提醒你。</p>
+ ${d.devices.map(i=>`<div class="opLine session119">${icon('Monitor')}<span>${esc(i.label||'浏览器')}<small data-raw>${esc(i.created)}</small></span>${i.current?badge('当前设备'):`<button type="button" class="link" data-session="${i.id}">退出此设备</button>`}</div>`).join('')}</section>
+ <section class="box accountBox"><div class="spread"><h3>${platform?'管理员二次验证':'二次验证'}</h3>${badge(d.mfa?'已启用':'未启用')}</div>
+ <p>${d.mfa?'登录时需要动态口令或一次性恢复码。':'启用后，使用验证器 App 的 6 位动态口令登录。'}</p><button id="factorSetup">${d.mfa?'关闭':'启用'}二次验证</button></section>
+ ${platform?'':`<section class="box accountBox"><h3>账号找回</h3><p>${esc(d.email||'尚未绑定邮箱')}</p>${session.ops.mail?'<button id="mailSetup">验证邮箱</button>':'<small>管理员开启邮件服务后可绑定邮箱。</small>'}</section>`}`)
  $('#offDevices').onclick=()=>opDialog('退出其他设备','<p>其他设备需重新登录。</p>',()=>api('devices',{}))
+ for(const b of $$('[data-session]'))b.onclick=()=>opDialog('退出此设备',`<p data-raw>${esc(b.previousElementSibling.innerText)}</p>`,()=>api('devices',{device:b.dataset.session}))
  if($('#mailSetup'))$('#mailSetup').onclick=()=>mailForm(false)
  if($('#factorSetup'))$('#factorSetup').onclick=()=>opDialog('二次验证',passwordInput('password','当前密码')+(d.mfa?'<label>动态口令或恢复码<input name="code" required></label>':''),async v=>{
+  const form=$('#opDialog')
   const result=await api('factor',{...v,disable:d.mfa})
+  if(!form.isConnected||!modal.open)return false
   if(d.mfa)return
   if(result.seed){
    const btn=$('#opDialog button.primary')
-   btn.insertAdjacentHTML('beforebegin',`<p>把此密钥手动录入验证器（基于时间，6 位）。</p><code>${result.seed}</code><input name="seed" type="hidden" value="${result.seed}"><label>当前动态口令<input name="code" required inputmode="numeric"></label>`)
+   btn.insertAdjacentHTML('beforebegin',`<canvas id="otp119" aria-label="验证器二维码"></canvas><p>扫码或将密钥手动录入验证器，10 分钟内有效。</p><code data-raw class="seed119">${esc(result.seed)}</code><input name="seed" type="hidden" value="${result.seed}"><label>当前动态口令<input name="code" required inputmode="numeric"></label>`)
+   const issuer=site.name.replace(/:/g,'').slice(0,20)||'Survey'
+   const label=encodeURIComponent(issuer)+':'+encodeURIComponent(session.user)
+   shareCode($('#otp119'),`otpauth://totp/${label}?secret=${result.seed}&issuer=${encodeURIComponent(issuer)}`)
+   form.elements.code.focus()
    btn.textContent='验证并启用';return false
   }
-  popup('请离线保存恢复码',`<p>每个恢复码仅能使用一次。关闭弹窗后不再显示。首次登录请等待下一组动态口令。</p><pre>${result.codes.join('\n')}</pre><button class="primary wide" id="factorDone">已保存</button>`)
-  modal.addEventListener('close',()=>refreshView(),{once:true})
+  popup('请离线保存恢复码',`<p>每个恢复码仅能使用一次。关闭弹窗后不再显示。首次登录请等待下一组动态口令。</p><pre data-raw class="recovery119">${result.codes.join('\n')}</pre><button class="primary wide" id="factorDone">已保存</button>`)
+  modal.addEventListener('close',()=>{if($('.recovery119'))modal.replaceChildren();refreshView()},{once:true})
   $('#factorDone').onclick=()=>modal.close()
   return false
  })

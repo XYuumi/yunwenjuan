@@ -117,57 +117,19 @@ const design115=(()=>{
   $('#skinApply').onclick=()=>{model.design=d;modal.close();commit()}
   sync()
  }
- function logic(items,commit){
-  popup('逻辑编辑器','<div id="flow115"></div>')
-  const root=$('#flow115'),rows=items.map(q=>({...q}))
-  const name=q=>'Q'+(rows.indexOf(q)+1)+' · '+(q.title||types[q.kind])
-  const opts=list=>list.map(q=>[q.uid,name(q)])
-  function draw(){
-   root.innerHTML=`<p class="hint">跳题会略过中间题目，目标题仍按显示条件判断。</p>
-    <div id="logicCards">${rows.map((q,i)=>{
-     const before=rows.slice(0,i).filter(choice),after=rows.slice(i+2)
-     const src=before.find(p=>p.uid===q.source)
-     const block=(key,label,first,list,val)=>`<label>${label}<select data-key="${key}">${optionsHTML([['',first]],val)}${editorRawOptions(list,val)}${val&&!list.some(([k])=>k===val)?'<option selected disabled value="">条件失效，请重选</option>':''}</select></label>`
-     return `<section><strong data-raw>${esc(name(q))}</strong>
-      ${before.length||q.source?`<div class="skinLine">${block('source','显示条件','始终显示',opts(before),q.source)}${src?block('value','触发选项','选择触发项',src.options.map(v=>[v,v]),q.value):''}</div>`:''}
-      ${choice(q)&&after.length||q.jumpTo?`<div class="skinLine">${block('jumpTo','跳至','顺序作答',choice(q)?opts(after):[],q.jumpTo)}${q.jumpTo?block('jumpValue','触发选项','选择触发项',q.options.map(v=>[v,v]),q.jumpValue):''}</div>`:''}
-      </section>`
-    }).join('')}</div><button id="saveLogic" class="primary wide">保存设置</button>`
-   root.querySelectorAll('section').forEach((card,i)=>card.onchange=e=>{
-    const key=e.target.dataset.key
-    if(!key)return
-    const q=rows[i]
-    if(key==='source'||key==='jumpTo'){
-     q[key]=Number(e.target.value);q[key==='source'?'value':'jumpValue']=''
-     const top=$('#logicCards').scrollTop
-     draw();$('#logicCards').scrollTop=top
-     root.querySelectorAll('section')[i].querySelector('[data-key="'+key+'"]').focus({preventScroll:true})
-    }else q[key]=e.target.value
-   })
-   $('#saveLogic').onclick=()=>{
-    const invalid=rows.findIndex((q,i)=>q.jumpTo&&!validJump(q,i,rows)||q.source&&!rows.slice(0,i).some(x=>x.uid===q.source&&choice(x)&&q.value&&x.options.includes(q.value)))
-    if(invalid>=0){
-     modal.querySelector('.error').textContent='Q'+(invalid+1)+' · '+translateText('条件失效，请重选')
-     root.querySelectorAll('section')[invalid].scrollIntoView({block:'center'});return
-    }
-    rows.forEach((row,i)=>Object.assign(items[i],row));modal.close();commit()
-   }
-  }
-  draw()
- }
  const validJump=(q,i,items)=>!!(choice(q)&&q.jumpValue&&q.options.includes(q.jumpValue)&&items.slice(i+2).some(x=>x.uid===q.jumpTo))
  function visible(questions,has){
   let next=0
   const active=new Set()
   for(const q of questions){
    if(Number(q.id)<next)continue
-   if(q.when&&(!active.has(q.when.id)||!has(q.when.id,q.when.value)))continue
+   if(q.when&&!logic119.matches(q.when,active,has))continue
    active.add(q.id)
    if(q.jump&&has(q.id,q.jump.value))next=Number(q.jump.to)
   }
   return active
  }
- return {clean,decorate,theme,logic,visible,validJump}
+ return {clean,decorate,theme,visible,validJump}
 })()
 
 ;(()=>{

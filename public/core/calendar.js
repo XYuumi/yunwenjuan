@@ -7,6 +7,7 @@
   if(!field.matches?.(inputs)||field.disabled||field.readOnly||!window.flatpickr||event.defaultPrevented)return
   if(event.type==='keydown'&&!(event.key==='F4'||event.altKey&&event.key==='ArrowDown'))return
   event.preventDefault()
+  const pointer=event.type==='click'&&event.detail>0
   if(document.querySelector('.datePanel'))return
   const time=field.type!=='date',date=field.type!=='time'
   const lang=document.documentElement.lang
@@ -59,7 +60,11 @@
     picker.setDate(value,true,fmt)
    }
   }
-  root.addEventListener('close',()=>{picker.destroy();root.remove()},{once:true})
+  root.addEventListener('close',()=>{
+   picker.destroy();root.remove()
+   // Native date controls reselect the first segment when the modal returns focus.
+   if(pointer&&document.activeElement===field)field.blur()
+  },{once:true})
   root.onclick=e=>{
    if(e.target!==root)return
    const rect=root.getBoundingClientRect()

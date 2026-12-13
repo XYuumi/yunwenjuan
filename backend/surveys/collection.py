@@ -6,6 +6,10 @@ from backend.platform import operations
 def init(db):
     db.executescript("""
     CREATE TABLE IF NOT EXISTS fill_rules(kind TEXT PRIMARY KEY,salt TEXT,verifier TEXT,users TEXT,maximum INTEGER,rev INTEGER);
+    CREATE TABLE IF NOT EXISTS option_usage(
+        kind TEXT, qid TEXT, value TEXT, quantity INTEGER NOT NULL CHECK(quantity>=0),
+        PRIMARY KEY(kind,qid,value)
+    );
     CREATE TABLE IF NOT EXISTS participation(kind TEXT,name TEXT,quantity INTEGER,PRIMARY KEY(kind,name));
     CREATE TABLE IF NOT EXISTS binaries(answer INTEGER,qid TEXT,name TEXT,mime TEXT,content BLOB,PRIMARY KEY(answer,qid));
     CREATE TABLE IF NOT EXISTS upload_proofs(token TEXT PRIMARY KEY,proof TEXT);
@@ -110,3 +114,46 @@ def download(h,db,k,user,row,qid):
 def brand(db,k):
     logo,accent,banner=db.execute('SELECT logo,accent,banner FROM survey_brand WHERE kind=?',(k,)).fetchone() or ('','',0)
     return dict(logo=logo,accent=accent,banner=bool(banner))
+
+
+def quota_rules(schema):
+    for q in schema['steps'][0]['questions']:
+        for rule in q.get('quotas',()):
+            yield q['id'],rule['value'],rule['limit']
+
+
+def selected(answers,key,value):
+    answer=answers.get(key)
+    return value in answer if isinstance(answer,list) else value==answer
+
+
+def full_options(db,kind,schema,prior):
+    limits={(key,value):limit for key,value,limit in quota_rules(schema)}
+    if not limits:
+        return {}
+    previous=json.loads(prior['content']) if prior else {}
+    full={}
+    for key,value,n in db.execute('SELECT qid,value,quantity FROM option_usage WHERE kind=?',(kind,)):
+        limit=limits.get((key,value))
+        if limit and n>=limit and not selected(previous,key,value):
+            full.setdefault(key,[]).append(value)
+    return full
+
+
+def check_quotas(db,kind,schema,answers,prior):
+    # Reserve only changes, in the same BEGIN IMMEDIATE as the answer and its receipt.
+    rules=list(quota_rules(schema))
+    if not rules:
+        return
+    previous=json.loads(prior['content']) if prior else {}
+    for key,value,limit in rules:
+        delta=selected(answers,key,value)-selected(previous,key,value)
+        if not delta:
+            continue
+        params=(kind,key,value)
+        db.execute('INSERT OR IGNORE INTO option_usage VALUES (?,?,?,0)',params)
+        changed=db.execute('''UPDATE option_usage SET quantity=quantity+?
+            WHERE kind=? AND qid=? AND value=? AND quantity+?<=?''',(delta,*params,delta,limit))
+        if not changed.rowcount:
+            index=schema['steps'][0]['questions'][int(key)-1]['options'].index(value)
+            check(False,f'Q{key} · 选项配额已满 ({index+1})',422)

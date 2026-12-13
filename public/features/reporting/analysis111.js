@@ -207,57 +207,8 @@ const analysis111=(()=>{
     return true
    })
   }
-  function cross(rows){
-   const target=$('#reportBody')
-   if(axes.length<2){target.innerHTML=empty('至少需要两个可分组的字段。');return}
-   const s=axesState
-   s.by??=axes[0].key
-   s.against??=axes.find(x=>x.key!==s.by).key
-   s.basis??='row'
-   target.innerHTML=`<section class="box anCross"><h3>交叉分析</h3><div class="anAxes">
-    <label>按此题分组<select id="by">${reportOptions(titleOptions(axes),s.by)}</select></label>
-    <button id="swapAxes" title="交换行列" aria-label="交换行列">${icon('RefreshCw',17)}</button>
-    <label>比较这道题<select id="against"></select></label>
-    <label>计算方式<select id="crossBasis">${optionsHTML([['row','行占比'],['column','列占比'],['all','总体占比'],['count','仅人数']],s.basis)}</select></label>
-    </div><div class="btns"><button id="crossChart" type="button"></button><label class="brCheck"><input type="checkbox" id="crossNonzero">隐藏空分组</label></div><div id="crossTable" tabindex="-1"></div></section>`
-   function draw(){
-    const a=dict.get(s.by),b=dict.get(s.against)
-    $('#by').value=s.by
-    $('#against').innerHTML=reportOptions(titleOptions(axes.filter(f=>f.key!==s.by)),s.against)
-    const {left,right,counts,rowCounts,colCounts,total}=compute(a,b,rows)
-    const legend={row:'行占比以该行人数为分母。',column:'列占比以该列人数为分母。',all:'总体占比以有效配对人数为分母。',count:''}
-    const cell=(count,i,j)=>{
-     const den=s.basis==='column'?colCounts[j]:s.basis==='row'?rowCounts[i]:total
-     const label=left[i].label+' × '+right[j].label+' · '+count
-     return `<td><button class="anCell" id="crossHit${i}-${j}" data-raw data-x="${i}" data-y="${j}" ${!count?'disabled':''}
-      aria-label="${esc(label)}" style="--heat:${den?Math.round(42*count/den):0}%"><b>${count}</b>${s.basis==='count'?'':`<small>${ratio(count,den)}</small>`}</button></td>`
-    }
-    const host=$('#crossTable')
-    $('#crossChart').textContent=s.bars?'显示表格':'分组条形图'
-    $('#crossNonzero').checked=!!s.hideEmpty
-    const groups=left.map((r,i)=>({r,i})).filter(({i})=>!s.hideEmpty||rowCounts[i])
-    const bars=()=>`<div class="brCross">${groups.map(({r,i})=>`<div><strong data-raw>${esc(r.label)} · n = ${rowCounts[i]}</strong>
-     ${counts[i].map((n,j)=>{
-      const den=s.basis==='column'?colCounts[j]:s.basis==='row'?rowCounts[i]:total
-      return `<button type="button" class="brOption" id="crossHit${i}-${j}" data-x="${i}" data-y="${j}" ${n?'':'disabled'}>
-       <span data-raw>${esc(right[j].label)}</span><b>${n}</b><span>${s.basis==='count'?'':ratio(n,den)}</span>
-       <i><em style="width:${100*n/(den||1)}%"></em></i></button>`
-     }).join('')}</div>`).join('')}</div>`
-    host.innerHTML=`<div class="anN"><span>有效配对</span><b>${total}</b><span>未配对</span><b>${rows.length-total}</b></div>
-     <p class="hint"><span>${legend[s.basis]}</span><span>两题都作答的样本才参与计算。多选题每格按答卷去重，合计比例可能超过 100%。点击有数据的单元格可查看明细。</span></p>
-     ${total?s.bars?bars():`<div class="scroll" tabindex="0"><table><thead><tr><th>分组选项</th><th>样本</th>${right.map((c,j)=>`<th scope="col"><span data-raw>${esc(c.label)}</span><small>n = ${colCounts[j]}</small></th>`).join('')}</tr></thead>
-     <tbody>${groups.map(({r,i})=>`<tr><th scope="row" data-raw>${esc(r.label)}</th><td>${rowCounts[i]}</td>${counts[i].map((n,j)=>cell(n,i,j)).join('')}</tr>`).join('')}</tbody></table></div>`:empty('暂无回答')}`
-    host.querySelectorAll('button[data-x]:not(:disabled)').forEach(btn=>btn.onclick=()=>{
-     drill([...left[+btn.dataset.x].rules,...right[+btn.dataset.y].rules],btn,'cross')
-    })
-   }
-   $('#crossChart').onclick=()=>{s.bars=!s.bars;draw()}
-   $('#crossNonzero').onchange=e=>{s.hideEmpty=e.target.checked;draw()}
-   $('#by').onchange=e=>{if(e.target.value===s.against)s.against=s.by;s.by=e.target.value;draw()}
-   $('#against').onchange=e=>{s.against=e.target.value;draw()}
-   $('#crossBasis').onchange=e=>{s.basis=e.target.value;draw()}
-   $('#swapAxes').onclick=()=>{[s.by,s.against]=[s.against,s.by];draw()}
-   draw()
+  function cross(rows,context){
+   analysis119.render($('#reportBody'),axes,rows,axesState,drill,context)
   }
   function charts(){
    function action(node,rules,label,id){
@@ -364,5 +315,5 @@ const analysis111=(()=>{
   }
   return {badge,panel}
  }
- return {create,dimensions,compute,test,ranking,attachment,revisions}
+ return {create,dimensions,compute,groups,test,ranking,attachment,revisions}
 })()

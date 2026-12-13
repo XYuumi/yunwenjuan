@@ -127,7 +127,7 @@ function builderBindPicture(q,card,items,render,save){
 }
 
 async function builderSaveQuestion(q,button){
- const issue=studioIssues([{...q,source:null}])[0]
+ const issue=studioIssues([{...q,source:null,extraRules:[],jumpTo:0,quotas:[]}])[0]
  if(issue)return toast(issue.msg)
  button.disabled=true
  try{
@@ -139,26 +139,47 @@ async function builderSaveQuestion(q,button){
 async function builderBank(insert,search=''){
  const request=(action,id)=>api('question-bank',{action,id,user:session.user})
  popup('常用题库',`<p class="hint">题库仅自己可见，最多保存 100 题，共 20 MB。显示条件与分页不随题目保存。</p>
-  <input id="bankQuery" aria-label="搜索常用题" placeholder="搜索常用题" type="search" maxlength="120" value="${esc(search)}"><div id="bankList" aria-live="polite">…</div>`)
+  <input id="bankQuery" aria-label="搜索常用题" placeholder="搜索常用题" type="search" maxlength="120" value="${esc(search)}"><div id="bankList" aria-live="polite">…</div>
+  <button id="bankInsert119" class="primary wide" data-raw hidden></button>`)
  modal.scrollTop=0
  const list=$('#bankList'),query=$('#bankQuery')
  try{
   const {items}=await request('list')
   if(!list.isConnected||!modal.open)return
+  const selected=new Set(),batch=$('#bankInsert119')
+  const count=()=>{
+   batch.hidden=!selected.size
+   batch.textContent=editor119.t('bank')+' · '+selected.size
+  }
+  async function load(ids){
+   if(ids.length>30)return errorText(Error('最多添加 30 道题'))
+   const rows=[]
+   query.disabled=batch.disabled=true
+   list.inert=true
+   try{
+    for(const id of ids){
+     const {question}=await request('load',id)
+     if(!list.isConnected||!modal.open)return
+     rows.push(question)
+    }
+    insert(rows)
+   }catch(e){if(list.isConnected&&modal.open)errorText(e)}
+   finally{query.disabled=batch.disabled=false;list.inert=false}
+  }
+  batch.onclick=()=>load([...selected])
   const display=()=>{
    const found=items.filter(q=>q.title.toLowerCase().includes(query.value.toLowerCase().trim()))
    list.innerHTML=found.map((q,i)=>`<div class="studioLine">
-    <div><small>${esc(types[q.kind])}</small><div data-raw>${esc(q.title)}</div></div>
+    <div><label><input type="checkbox" data-pick-bank="${i}" ${selected.has(q.id)?'checked':''}><small>${esc(types[q.kind])}</small><span data-raw>${esc(q.title)}</span></label></div>
     <button class="soft" data-insert="${i}">插入题目</button>
     <button class="plain" data-remove="${i}" aria-label="删除" title="删除">${icon('Trash2',17)}</button>
    </div>`).join('')||`<p class="hint">${items.length?'没有匹配的常用题':'还没有常用题，在题目下方点「存入题库」即可收藏。'}</p>`
-   list.querySelectorAll('[data-insert]').forEach(button=>button.onclick=async()=>{
-    button.disabled=true
-    try{
-     const {question}=await request('load',found[+button.dataset.insert].id)
-     if(button.isConnected&&modal.open)insert(question)
-    }catch(e){errorText(e)}
-    finally{button.disabled=false}
+   list.querySelectorAll('[data-insert]').forEach(button=>button.onclick=()=>load([found[+button.dataset.insert].id]))
+   list.querySelectorAll('[data-pick-bank]').forEach(box=>box.onchange=()=>{
+    const id=found[+box.dataset.pickBank].id
+    if(box.checked)selected.add(id)
+    else selected.delete(id)
+    count()
    })
    list.querySelectorAll('[data-remove]').forEach(button=>button.onclick=()=>{
     const q=found[+button.dataset.remove]
@@ -189,9 +210,12 @@ function builderTouch(handle,index,move){
   function highlight(){
    const hit=document.elementFromPoint(x,y)?.closest('.editCard')
    if(hit!==target){
-    target?.classList.remove('dropHere')
+    target?.classList.remove('dropHere','after119')
     target=hit
-    if(hit!==cards[index])hit?.classList.add('dropHere')
+    if(hit&&hit!==cards[index]){
+     hit.classList.add('dropHere')
+     hit.classList.toggle('after119',cards.indexOf(hit)>index)
+    }
    }
   }
   function scroll(){
@@ -210,7 +234,7 @@ function builderTouch(handle,index,move){
    cancelAnimationFrame(frame)
    handle.onpointerup=handle.onpointercancel=handle.onpointermove=handle.onlostpointercapture=null
    handle.classList.remove('dragActive')
-   target?.classList.remove('dropHere')
+   target?.classList.remove('dropHere','after119')
    if(ev.type==='pointerup'&&target&&handle.isConnected)move(index,Array.from(cards).indexOf(target))
   }
  }

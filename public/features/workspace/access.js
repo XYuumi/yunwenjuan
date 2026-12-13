@@ -52,6 +52,7 @@ function login(reg=false){
  ${passwordInput('password','密码',reg)}
  ${reg?'<div id="strength"></div>'+passwordInput('repeat','确认密码',true):''}
  ${platform?'<label>动态口令或恢复码（未启用可留空）<input name="factor" autocomplete="one-time-code" maxlength="12"></label>':''}
+ ${!reg&&!platform?'<details class="loginFactor119"><summary>使用二次验证</summary><label>动态口令或恢复码<input name="factor" autocomplete="one-time-code" maxlength="12"></label></details>':''}
  <div id="cv" hidden></div>
  ${reg?'<label class="consent"><input type="checkbox" required>我已阅读并同意<a target="_blank" href="/privacy">隐私说明</a></label>':''}
  <button type="submit" class="primary wide">${reg?'注册并继续':'登 录'} ${icon('ArrowRight',16)}</button></form>
@@ -63,6 +64,7 @@ function login(reg=false){
   main.innerHTML=`<div class="accessShell"><div class="accessHero">${logo}<div><span>${platform?'平台管理中心':'用户工作台'}</span><h1>${platform?'掌握平台动态，<br>管理每一次收集。':'让每一份反馈，<br>都有清晰的答案。'}</h1><p>${platform?'问卷运营　 /　 访问审批　 /　 数据管理':'问卷设计　 /　 多端收集　 /　 统计分析'}</p></div><div class="accessWave">${Array.from({length:37},(_,i)=>`<i style="height:${30+20*Math.cos(.35*i)+i*1.1}%"></i>`).join('')}</div><small data-raw>${esc(site.company||site.name)}</small></div>
   <section class="accessPanel"><a href="/" class="link">${icon('ArrowLeft',15)} 返回官网</a><h2>${title}</h2>${fields}<div role="alert" class="error"></div></section></div>`
  }else popup(title,fields)
+ if(!platform)experience119.login()
  const f=$('#login'),cv=$('#cv'),scope=platform?'admin':reg?'register':'login'
  if(reg||platform||o.always)loadChallenge(cv,scope)
  if(reg)f.elements.password.oninput=e=>{
@@ -82,6 +84,10 @@ function login(reg=false){
    location.replace(!page||page==='templates'?'/mine':location.href)
   }catch(e){
    err.textContent=e.message
+   if(e.factorRequired&&f.elements.factor){
+    if(f.querySelector('details'))f.querySelector('details').open=true
+    f.elements.factor.select();f.elements.factor.focus()
+   }
    if(cv.hidden&&e.status===428)loadChallenge(cv,scope)
    else if(!cv.hidden)await cv.refresh()
    btn.disabled=false

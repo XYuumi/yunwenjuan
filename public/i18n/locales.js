@@ -17,7 +17,7 @@ function localizeQuestion(box,q,data,lang,peak=true){
  }else{
   box.querySelectorAll('.options').forEach((group,idx)=>{
    const field=idx?'secondOptions':q.offseason&&!peak?'offseason':'options'
-   group.querySelectorAll('label').forEach((node,i)=>{const s=get(field+'.'+i);if(s)node.lastChild.data=q.kind==='yesno'&&s===q.options[i]?booleanText(i,lang):s})
+   group.querySelectorAll('label').forEach((node,i)=>{const s=get(field+'.'+i);if(s)node.lastChild.data=q.kind==='yesno'&&s===q.options[i]?booleanText(q.optionIndex?.[i]??i,lang):s})
   })
  }
  box.querySelectorAll('select option:not([value=""])').forEach((node,i)=>put(node,get('options.'+i)))

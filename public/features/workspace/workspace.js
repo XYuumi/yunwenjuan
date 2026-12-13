@@ -49,7 +49,7 @@ function workspace(next,sameDesk){
   else a.removeAttribute('aria-current')
  })
  if(!work())main.innerHTML='<div id="work"></div>'
- augmentShell();const routes={...consoleRoutes,teams:()=>teamWorkspace.render(next.data),site:websiteSettings,overview:()=>dashboard(next.data||{}),forms:catalog,shared:()=>catalog(true),users:()=>userList(next.data),approval,account:()=>{account();devicePanel()},create:()=>builder(next.data),results:()=>report(false,next),records:()=>report(true,next)}
+ augmentShell();const routes={...consoleRoutes,teams:()=>teamWorkspace.render(next.data),site:websiteSettings,overview:()=>dashboard(next.data||{}),forms:catalog,shared:()=>catalog(true),users:()=>userList(next.data),approval,account:()=>{account();return devicePanel()},create:()=>builder(next.data),results:()=>report(false,next),records:()=>report(true,next)}
  Promise.resolve(routes[view]()).catch(errorText)
 }
 // Daily keys are Beijing calendar dates. Fill empty periods before computing changes.
